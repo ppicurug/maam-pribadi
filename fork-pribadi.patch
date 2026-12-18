@@ -1,0 +1,127 @@
+diff --git a/package.json b/package.json
+index 92f98a6..9cdea4d 100644
+--- a/package.json
++++ b/package.json
+@@ -2,7 +2,6 @@
+   "name": "multi-agent-account-manager",
+   "private": true,
+   "version": "0.9.4",
+-  "homepage": "https://diehao.ldjx7.qzz.io",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index b4dc2c0..5ee9a15 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -3,7 +3,6 @@ name = "multi-agent-account-manager"
+ version = "0.9.4"
+ edition = "2021"
+ rust-version = "1.85"
+-homepage = "https://diehao.ldjx7.qzz.io"
+ 
+ [lib]
+ name = "multi_agent_account_manager_lib"
+diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
+index 977d072..cf7bcc2 100644
+--- a/src-tauri/src/storage.rs
++++ b/src-tauri/src/storage.rs
+@@ -741,7 +741,7 @@ pub struct AppSettings {
+   pub minimize_to_tray: bool,
+   #[serde(default)]
+   pub prevent_sleep: bool,
+-  #[serde(default = "default_true")]
++  #[serde(default)]
+   pub telemetry_enabled: bool,
+   #[serde(default = "default_global_shortcut")]
+   pub global_shortcut: String,
+@@ -810,7 +810,7 @@ impl Default for AppSettings {
+     Self {
+       minimize_to_tray: true,
+       prevent_sleep: false,
+-      telemetry_enabled: true,
++      telemetry_enabled: false,
+       global_shortcut: default_global_shortcut(),
+       ui_zoom_percent: default_ui_zoom_percent(),
+       download_directory: None,
+diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
+index 56b614a..cd41d54 100644
+--- a/src-tauri/src/updater.rs
++++ b/src-tauri/src/updater.rs
+@@ -396,6 +396,22 @@ fn manifest_to_update_result(
+ }
+ 
+ pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
++  // MAAM Pribadi fork: upstream auto-update disabled; never contact
++  // upstream release servers. Updates are built manually from the fork.
++  let current_version = app.package_info().version.to_string();
++  return Ok(UpdateCheckResult {
++    current_version: current_version.clone(),
++    latest_version: current_version,
++    has_update: false,
++    release_notes: "Update otomatis dimatikan di MAAM Pribadi.".to_string(),
++    pub_date: None,
++    download_url: None,
++    sha256: None,
++    filename: None,
++    size: None,
++    release_page_url: String::new(),
++  });
++  #[allow(unreachable_code)]
+   let current_version = app.package_info().version.to_string();
+   let platform_key = crate::platform::current_platform_name();
+   let user_agent = format!("multi-agent-account-manager/{current_version}");
+@@ -1204,10 +1220,8 @@ pub async fn fetch_community_qr(force: bool) -> Result<CommunityQrInfo, String>
+     }
+   }
+ 
+-  let info = match load_remote_community_qr().await {
+-    Ok(remote) => remote,
+-    Err(_) => fallback_community_qr(),
+-  };
++  // MAAM Pribadi fork: no upstream community fetch.
++  let info = fallback_community_qr();
+   let mut guard = cache_lock.lock().await;
+   *guard = Some((std::time::Instant::now(), info.clone()));
+   Ok(info)
+@@ -1552,10 +1566,8 @@ pub async fn fetch_special_thanks(force: bool) -> Result<SpecialThanksInfo, Stri
+     }
+   }
+ 
+-  let info = match load_remote_special_thanks().await {
+-    Ok(remote) => remote,
+-    Err(_) => fallback_special_thanks(),
+-  };
++  // MAAM Pribadi fork: no upstream thanks fetch.
++  let info = fallback_special_thanks();
+   let mut guard = cache_lock.lock().await;
+   *guard = Some((std::time::Instant::now(), info.clone()));
+   Ok(info)
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index feaa48d..cd67a89 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,8 +1,8 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+-  "productName": "叠号",
++  "productName": "MAAM Pribadi",
+   "version": "0.9.4",
+-  "identifier": "com.ldjx.accountmanager",
++  "identifier": "com.yandu.maampribadi",
+   "build": {
+     "beforeDevCommand": "npm run dev",
+     "devUrl": "http://localhost:1420",
+diff --git a/src/main.ts b/src/main.ts
+index 531003f..7cfb935 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -19743,7 +19743,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       tab: initialTab,
+       minimizeToTray: state.settings.minimizeToTray,
+       preventSleep: Boolean(state.settings.preventSleep),
+-      telemetryEnabled: state.settings.telemetryEnabled ?? true,
++      telemetryEnabled: state.settings.telemetryEnabled ?? false,
+       diagSummary: "",
+       diagPreview: null,
+       diagBusy: false,
