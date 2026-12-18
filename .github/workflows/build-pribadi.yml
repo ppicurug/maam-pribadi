@@ -140,7 +140,7 @@ jobs:
         run: |
           cd app
           npm run tauri -- android build --debug --apk --target aarch64 --ci
-          debug_apk=$(find app/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
+          debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
           : "${debug_apk:?Missing debug APK}"
           cp "$debug_apk" "$RUNNER_TEMP/maam-pribadi-debug.apk"
       - uses: actions/upload-artifact@v7
