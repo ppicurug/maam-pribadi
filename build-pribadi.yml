@@ -1,0 +1,150 @@
+name: Build MAAM Pribadi (Windows + Android)
+
+# Private fork build: no Pro overlay, no upstream secrets, no release publish.
+# Run manually from the Actions tab; artifacts are uploaded to the run.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64 installer
+    runs-on: windows-2025
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ambil kode MAAM asli pada commit terkunci
+        uses: actions/checkout@v7
+        with:
+          repository: ldjx7/multi-agent-account-manager
+          ref: 04372a1e7ed69e35cfaa4dd855b6eebac478bd6b
+          path: app
+          persist-credentials: false
+      - name: Tempel patch MAAM Pribadi
+        shell: bash
+        run: git -C app apply --whitespace=nowarn ../fork-pribadi.patch
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./app/src-tauri -> target
+      - run: npm ci
+        working-directory: app
+      - name: Fetch sing-box sidecar binary
+        working-directory: app
+        run: node scripts/fetch-sing-box.mjs --targets x86_64-pc-windows-msvc
+      - name: Build Windows NSIS installer
+        working-directory: app
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.desktop.conf.json --ci
+      - uses: actions/upload-artifact@v7
+        with:
+          name: maam-pribadi-windows-x64-nsis
+          path: app/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+
+  android:
+    name: Android debug APK (arm64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      NDK_VERSION: 28.2.13676358
+      BUILD_TOOLS: 36.0.0
+      SINGBOX_ANDROID_ABIS: arm64-v8a
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: z
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
+      CARGO_PROFILE_RELEASE_PANIC: abort
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ambil kode MAAM asli pada commit terkunci
+        uses: actions/checkout@v7
+        with:
+          repository: ldjx7/multi-agent-account-manager
+          ref: 04372a1e7ed69e35cfaa4dd855b6eebac478bd6b
+          path: app
+          persist-credentials: false
+      - name: Tempel patch MAAM Pribadi
+        shell: bash
+        run: git -C app apply --whitespace=nowarn ../fork-pribadi.patch
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: app/src-tauri/mobile-sing-box/go.sum
+      - name: Install Android SDK and NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./app/src-tauri -> target
+      - run: npm ci
+        working-directory: app
+      - run: npm run tauri -- android init --ci --skip-targets-install
+        working-directory: app
+      - name: Set Android launcher name
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          res_dir = pathlib.Path("app/src-tauri/gen/android/app/src/main/res")
+          en_strings = res_dir / "values" / "strings.xml"
+          txt = en_strings.read_text(encoding="utf-8")
+          for key in ("app_name", "main_activity_title"):
+              txt = re.sub(rf'(<string name="{key}">)[^<]*(</string>)', r'\1MAAM Pribadi\2', txt)
+          en_strings.write_text(txt, encoding="utf-8")
+          PY
+      - name: Pin Android compileSdk/targetSdk to 36
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("app/src-tauri/gen/android/app/build.gradle.kts")
+          txt = p.read_text(encoding="utf-8")
+          txt = re.sub(r"\bcompileSdk\s*=\s*\d+", "compileSdk = 36", txt)
+          txt = re.sub(r"\btargetSdk\s*=\s*\d+", "targetSdk = 36", txt)
+          if "useLegacyPackaging = true" not in txt:
+              txt = txt.replace(
+                  "    compileOptions {",
+                  "    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }\n    compileOptions {",
+                  1,
+              )
+          p.write_text(txt, encoding="utf-8")
+          PY
+      - name: Build debug APK (installable test build, debug-signed)
+        run: |
+          cd app
+          npm run tauri -- android build --debug --apk --target aarch64 --ci
+          debug_apk=$(find app/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
+          : "${debug_apk:?Missing debug APK}"
+          cp "$debug_apk" "$RUNNER_TEMP/maam-pribadi-debug.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: maam-pribadi-android-debug-apk
+          path: ${{ runner.temp }}/maam-pribadi-debug.apk
+          if-no-files-found: error
