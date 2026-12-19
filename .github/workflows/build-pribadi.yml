@@ -1,4 +1,4 @@
-name: Build Rumpun (Windows + Android)
+name: Build Multimora (Windows + Android)
 
 # Private fork build: no Pro overlay, no upstream secrets, no release publish.
 # Run manually from the Actions tab; artifacts are uploaded to the run.
@@ -27,7 +27,7 @@ jobs:
           ref: 04372a1e7ed69e35cfaa4dd855b6eebac478bd6b
           path: app
           persist-credentials: false
-      - name: Tempel patch Rumpun
+      - name: Tempel patch Multimora
         shell: bash
         run: git -C app apply --whitespace=nowarn ../fork-pribadi.patch
       - uses: actions/setup-node@v6
@@ -43,9 +43,9 @@ jobs:
           workspaces: ./app/src-tauri -> target
       - run: npm ci
         working-directory: app
-      - name: Generate ikon Rumpun
+      - name: Generate ikon Multimora
         working-directory: app
-        run: npm run tauri -- icon ../assets/rumpun-icon.png
+        run: npm run tauri -- icon ../assets/multimora-icon.png
       - name: Fetch sing-box sidecar binary
         working-directory: app
         run: node scripts/fetch-sing-box.mjs --targets x86_64-pc-windows-msvc
@@ -54,7 +54,7 @@ jobs:
         run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.desktop.conf.json --ci
       - uses: actions/upload-artifact@v7
         with:
-          name: rumpun-windows-x64-nsis
+          name: multimora-windows-x64-nsis
           path: app/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
 
@@ -82,7 +82,7 @@ jobs:
           ref: 04372a1e7ed69e35cfaa4dd855b6eebac478bd6b
           path: app
           persist-credentials: false
-      - name: Tempel patch Rumpun
+      - name: Tempel patch Multimora
         shell: bash
         run: git -C app apply --whitespace=nowarn ../fork-pribadi.patch
       - uses: actions/setup-node@v6
@@ -110,9 +110,9 @@ jobs:
           workspaces: ./app/src-tauri -> target
       - run: npm ci
         working-directory: app
-      - name: Generate ikon Rumpun
+      - name: Generate ikon Multimora
         working-directory: app
-        run: npm run tauri -- icon ../assets/rumpun-icon.png
+        run: npm run tauri -- icon ../assets/multimora-icon.png
       - run: npm run tauri -- android init --ci --skip-targets-install
         working-directory: app
       - name: Set Android launcher name
@@ -123,7 +123,7 @@ jobs:
           en_strings = res_dir / "values" / "strings.xml"
           txt = en_strings.read_text(encoding="utf-8")
           for key in ("app_name", "main_activity_title"):
-              txt = re.sub(rf'(<string name="{key}">)[^<]*(</string>)', r'\1Rumpun\2', txt)
+              txt = re.sub(rf'(<string name="{key}">)[^<]*(</string>)', r'\1Multimora\2', txt)
           en_strings.write_text(txt, encoding="utf-8")
           PY
       - name: Pin Android compileSdk/targetSdk to 36
@@ -148,9 +148,9 @@ jobs:
           npm run tauri -- android build --debug --apk --target aarch64 --ci
           debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
           : "${debug_apk:?Missing debug APK}"
-          cp "$debug_apk" "$RUNNER_TEMP/rumpun-debug.apk"
+          cp "$debug_apk" "$RUNNER_TEMP/multimora-debug.apk"
       - uses: actions/upload-artifact@v7
         with:
-          name: rumpun-android-debug-apk
-          path: ${{ runner.temp }}/rumpun-debug.apk
+          name: multimora-android-debug-apk
+          path: ${{ runner.temp }}/multimora-debug.apk
           if-no-files-found: error
