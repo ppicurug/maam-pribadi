@@ -130,7 +130,8 @@ index feaa48d..7bb112f 100644
    "$schema": "https://schema.tauri.app/config/2",
 -  "productName": "叠号",
 +  "productName": "Multimora",
-   "version": "0.9.4",
+-  "version": "0.9.4",
++  "version": "0.9.5",
 -  "identifier": "com.ldjx.accountmanager",
 +  "identifier": "com.yandu.rumpun",
    "build": {
