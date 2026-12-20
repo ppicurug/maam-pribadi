@@ -268,33 +268,162 @@ index 977d072..cf7bcc2 100644
        ui_zoom_percent: default_ui_zoom_percent(),
        download_directory: None,
 diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
-index 56b614a..cd41d54 100644
+index 56b614a..b3a5bc0 100644
 --- a/src-tauri/src/updater.rs
 +++ b/src-tauri/src/updater.rs
-@@ -396,6 +396,22 @@ fn manifest_to_update_result(
+@@ -6,12 +6,33 @@ use tauri::AppHandle;
+ use tauri::Emitter;
+ use url::Url;
+ 
++// Multimora fork: update hanya dari repo rilis publik kita sendiri
++// (ppicurug/multimora-releases), tidak pernah ke server upstream.
++// Manifest selalu aset latest.json pada GitHub Release terbaru; unduhan
++// mengikuti redirect GitHub ke host asetnya (sha256 tetap diverifikasi).
+ const LATEST_MANIFEST_URL: &str =
+-  "https://github.com/ldjx7/multi-agent-account-manager/releases/latest/download/latest.json";
+-const GITHUB_LATEST_API_URL: &str =
+-  "https://api.github.com/repos/ldjx7/multi-agent-account-manager/releases/latest";
++  "https://github.com/ppicurug/multimora-releases/releases/latest/download/latest.json";
+ const RELEASES_PAGE_URL: &str =
+-  "https://github.com/ldjx7/multi-agent-account-manager/releases";
++  "https://github.com/ppicurug/multimora-releases/releases";
++const UPDATE_HOST: &str = "github.com";
++const UPDATE_PATH_PREFIX: &str = "/ppicurug/multimora-releases/releases/download/";
++// Nomor build disuntik workflow GitHub (run_number). Versi tampil tetap
++// mengikuti MAAM (mis. 0.9.5); pembeda update adalah segmen keempat:
++// 0.9.5.<build>. parse_version upstream sudah mendukung segmen berapa pun.
++const MULTIMORA_BUILD: &str = match option_env!("MULTIMORA_BUILD") {
++  Some(v) => v,
++  None => "0",
++};
++
++fn current_version_with_build(app: &AppHandle) -> String {
++  let base = app.package_info().version.to_string();
++  let build = MULTIMORA_BUILD.trim();
++  if build.is_empty() || build == "0" {
++    base
++  } else {
++    format!("{base}.{build}")
++  }
++}
+ const RAW_SERVER_URL: &str = match option_env!("DIEHAO_SERVER_URL") {
+   Some(v) => v,
+   None => "",
+@@ -216,7 +237,10 @@ fn validate_download_url(raw: &str) -> Result<Url, String> {
+     return Err("仅允许通过 HTTPS 下载更新包".to_string());
+   }
+   let host = parsed.host_str().ok_or_else(|| "更新地址缺少主机名".to_string())?;
+-  if !is_allowed_github_host(host) && !is_allowed_server_host(host) {
++  if !(host.eq_ignore_ascii_case(UPDATE_HOST)
++    && parsed.path().starts_with(UPDATE_PATH_PREFIX))
++    && !is_allowed_server_host(host)
++  {
+     return Err(format!("不支持的更新源主机: {host}"));
+   }
+   Ok(parsed)
+@@ -396,87 +420,30 @@ fn manifest_to_update_result(
  }
  
  pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
-+  // MAAM Pribadi fork: upstream auto-update disabled; never contact
-+  // upstream release servers. Updates are built manually from the fork.
-+  let current_version = app.package_info().version.to_string();
-+  return Ok(UpdateCheckResult {
-+    current_version: current_version.clone(),
-+    latest_version: current_version,
-+    has_update: false,
-+    release_notes: "Update otomatis dimatikan di MAAM Pribadi.".to_string(),
-+    pub_date: None,
-+    download_url: None,
-+    sha256: None,
-+    filename: None,
-+    size: None,
-+    release_page_url: String::new(),
-+  });
-+  #[allow(unreachable_code)]
-   let current_version = app.package_info().version.to_string();
+-  let current_version = app.package_info().version.to_string();
++  // Multimora fork: cek manifest di server update kita saja.
++  let current_version = current_version_with_build(app);
    let platform_key = crate::platform::current_platform_name();
-   let user_agent = format!("multi-agent-account-manager/{current_version}");
-@@ -1204,10 +1220,8 @@ pub async fn fetch_community_qr(force: bool) -> Result<CommunityQrInfo, String>
+-  let user_agent = format!("multi-agent-account-manager/{current_version}");
+-
+-  if let Some(srv_url) = server_releases_url() {
+-    if let Ok((200..=299, body)) =
+-      fetch_text_with_status(app, &srv_url, &user_agent, Some("application/json")).await
+-    {
+-      if let Ok(val) = serde_json::from_str::<serde_json::Value>(&body) {
+-        let manifest_val = val.get("manifest").cloned().unwrap_or(val);
+-        if let Ok(manifest) = serde_json::from_value::<LatestManifest>(manifest_val) {
+-          if let Some(res) = manifest_to_update_result(app, &current_version, platform_key, manifest)
+-          {
+-            return Ok(res);
+-          }
+-        }
+-      }
+-    }
+-  }
+-
+-  if let Ok((200..=299, body)) =
+-    fetch_text_with_status(app, LATEST_MANIFEST_URL, &user_agent, Some("application/json")).await
+-  {
+-    if let Ok(manifest) = serde_json::from_str::<LatestManifest>(&body) {
+-      if let Some(res) = manifest_to_update_result(app, &current_version, platform_key, manifest) {
+-        return Ok(res);
+-      }
+-    }
+-  }
++  let user_agent = format!("multimora/{current_version}");
+ 
+   let (status, body) = fetch_text_with_status(
+     app,
+-    GITHUB_LATEST_API_URL,
++    LATEST_MANIFEST_URL,
+     &user_agent,
+-    Some("application/vnd.github+json"),
++    Some("application/json"),
+   )
+-  .await?;
+-
+-  if status == 404 {
+-    return Ok(UpdateCheckResult {
+-      current_version: current_version.clone(),
+-      latest_version: current_version,
+-      has_update: false,
+-      release_notes: "当前仓库尚未发布任何 GitHub Release 版本。".to_string(),
+-      pub_date: None,
+-      download_url: None,
+-      sha256: None,
+-      filename: None,
+-      size: None,
+-      release_page_url: RELEASES_PAGE_URL.to_string(),
+-    });
+-  }
++  .await
++  .map_err(|e| format!("Gagal mengecek update: {e}"))?;
+ 
+   if !(200..=299).contains(&status) {
+-    return Err(format!("检查更新失败（GitHub API HTTP {status}）"));
++    return Err(format!(
++      "Gagal mengecek update (server update HTTP {status})"
++    ));
+   }
+ 
+-  let release: GithubRelease =
+-    serde_json::from_str(&body).map_err(|e| format!("解析更新信息失败: {e}"))?;
+-  let latest_version = clean_version(&release.tag_name).to_string();
+-  let has_update = is_newer_version(&current_version, &latest_version);
+-  let asset = select_github_asset(&release.assets, platform_key);
+-
+-  Ok(UpdateCheckResult {
+-    current_version: current_version.clone(),
+-    latest_version: if latest_version.is_empty() {
+-      current_version
+-    } else {
+-      latest_version
+-    },
+-    has_update,
+-    release_notes: release.body.unwrap_or_default(),
+-    pub_date: release.published_at,
+-    download_url: asset.map(|a| a.browser_download_url.clone()),
+-    sha256: asset.and_then(|a| extract_sha256_digest(a.digest.as_deref())),
+-    filename: asset.map(|a| a.name.clone()),
+-    size: asset.map(|a| a.size),
+-    release_page_url: release
+-      .html_url
+-      .unwrap_or_else(|| RELEASES_PAGE_URL.to_string()),
+-  })
++  let manifest: LatestManifest = serde_json::from_str(&body)
++    .map_err(|e| format!("Data update dari server tidak terbaca: {e}"))?;
++  manifest_to_update_result(app, &current_version, platform_key, manifest)
++    .ok_or_else(|| "Data update dari server kosong.".to_string())
+ }
+ 
+ #[cfg(desktop)]
+@@ -1204,10 +1171,8 @@ pub async fn fetch_community_qr(force: bool) -> Result<CommunityQrInfo, String>
      }
    }
  
@@ -307,7 +436,7 @@ index 56b614a..cd41d54 100644
    let mut guard = cache_lock.lock().await;
    *guard = Some((std::time::Instant::now(), info.clone()));
    Ok(info)
-@@ -1552,10 +1566,8 @@ pub async fn fetch_special_thanks(force: bool) -> Result<SpecialThanksInfo, Stri
+@@ -1552,10 +1517,8 @@ pub async fn fetch_special_thanks(force: bool) -> Result<SpecialThanksInfo, Stri
      }
    }
  
