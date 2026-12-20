@@ -142,13 +142,32 @@ jobs:
               )
           p.write_text(txt, encoding="utf-8")
           PY
-      - name: Build debug APK (installable test build, debug-signed)
+      - name: Build debug APK (installable test build)
         run: |
           cd app
           npm run tauri -- android build --debug --apk --target aarch64 --ci
           debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
           : "${debug_apk:?Missing debug APK}"
-          cp "$debug_apk" "$RUNNER_TEMP/multimora-debug.apk"
+          cp "$debug_apk" "$RUNNER_TEMP/multimora-unsigned.apk"
+      - name: Tanda tangani APK dengan kunci tetap Multimora
+        env:
+          MULTIMORA_KEYSTORE_BASE64: ${{ secrets.MULTIMORA_KEYSTORE_BASE64 }}
+          MULTIMORA_KEYSTORE_PASSWORD: ${{ secrets.MULTIMORA_KEYSTORE_PASSWORD }}
+        run: |
+          : "${MULTIMORA_KEYSTORE_BASE64:?Secret MULTIMORA_KEYSTORE_BASE64 belum dipasang}"
+          : "${MULTIMORA_KEYSTORE_PASSWORD:?Secret MULTIMORA_KEYSTORE_PASSWORD belum dipasang}"
+          echo "$MULTIMORA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/multimora.keystore"
+          build_tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          "$build_tools/zipalign" -f -p 4 "$RUNNER_TEMP/multimora-unsigned.apk" "$RUNNER_TEMP/multimora-aligned.apk"
+          "$build_tools/apksigner" sign \
+            --ks "$RUNNER_TEMP/multimora.keystore" \
+            --ks-key-alias multimora \
+            --ks-pass env:MULTIMORA_KEYSTORE_PASSWORD \
+            --key-pass env:MULTIMORA_KEYSTORE_PASSWORD \
+            --out "$RUNNER_TEMP/multimora-debug.apk" \
+            "$RUNNER_TEMP/multimora-aligned.apk"
+          rm -f "$RUNNER_TEMP/multimora.keystore"
+          "$build_tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/multimora-debug.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: multimora-android-debug-apk
