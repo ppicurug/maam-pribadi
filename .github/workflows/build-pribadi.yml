@@ -16,6 +16,8 @@ jobs:
     name: Windows x64 installer
     runs-on: windows-2025
     timeout-minutes: 70
+    env:
+      MULTIMORA_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,6 +65,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
+      MULTIMORA_BUILD: ${{ github.run_number }}
       NDK_VERSION: 28.2.13676358
       BUILD_TOOLS: 36.0.0
       SINGBOX_ANDROID_ABIS: arm64-v8a
@@ -173,3 +176,70 @@ jobs:
           name: multimora-android-debug-apk
           path: ${{ runner.temp }}/multimora-debug.apk
           if-no-files-found: error
+
+  publish-update:
+    name: Terbitkan ke repo rilis publik
+    needs: [windows, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MULTIMORA_BUILD: ${{ github.run_number }}
+      RELEASES_REPO: ppicurug/multimora-releases
+      # Fine-grained PAT khusus repo rilis (Contents: write), dipasang bray
+      # sebagai secret; GITHUB_TOKEN bawaan tidak bisa menulis repo lain.
+      GH_TOKEN: ${{ secrets.MULTIMORA_RELEASES_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: multimora-android-debug-apk
+          path: dist/android
+      - uses: actions/download-artifact@v7
+        with:
+          name: multimora-windows-x64-nsis
+          path: dist/windows
+      - name: Buat manifest latest.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, datetime
+          build = os.environ["MULTIMORA_BUILD"]
+          repo = os.environ["RELEASES_REPO"]
+          tag = f"v0.9.5.{build}"
+          base = f"https://github.com/{repo}/releases/download/{tag}"
+          apk = next(pathlib.Path("dist/android").glob("*.apk"))
+          exe = next(pathlib.Path("dist/windows").glob("*-setup.exe"))
+          def info(p, name):
+              data = p.read_bytes()
+              return {"url": f"{base}/{name}",
+                      "sha256": hashlib.sha256(data).hexdigest(),
+                      "filename": name, "size": len(data)}
+          apk_name = f"multimora-0.9.5-{build}-android.apk"
+          exe_name = f"multimora-0.9.5-{build}-windows-setup.exe"
+          apk.rename(apk_name); exe.rename(exe_name)
+          manifest = {
+              "version": f"0.9.5.{build}",
+              "notes": f"Multimora 0.9.5 build {build}",
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "release_page_url": f"https://github.com/{repo}/releases/tag/{tag}",
+              "platforms": {
+                  "android": info(pathlib.Path(apk_name), apk_name),
+                  "windows": info(pathlib.Path(exe_name), exe_name),
+              },
+          }
+          pathlib.Path("latest.json").write_text(json.dumps(manifest, indent=2))
+          pathlib.Path("names.env").write_text(
+              f"APK_NAME={apk_name}\nEXE_NAME={exe_name}\nTAG={tag}\n")
+          print(json.dumps(manifest, indent=2))
+          PY
+          cat names.env >> "$GITHUB_ENV"
+      - name: Terbitkan GitHub Release (manifest ikut di rilis terbaru)
+        run: |
+          : "${GH_TOKEN:?Secret MULTIMORA_RELEASES_TOKEN belum dipasang}"
+          if gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" "$EXE_NAME" latest.json \
+              --repo "$RELEASES_REPO" --clobber
+          else
+            gh release create "$TAG" "$APK_NAME" "$EXE_NAME" latest.json \
+              --repo "$RELEASES_REPO" \
+              --title "Multimora 0.9.5 build $MULTIMORA_BUILD" \
+              --notes "Build $MULTIMORA_BUILD. Update otomatis Multimora membaca latest.json dari rilis terbaru repo ini."
+          fi
