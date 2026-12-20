@@ -464,7 +464,7 @@ index bc81e4c..b4cee09 100644
  
  export function tError(err: unknown): string {
 diff --git a/src/locales/en.ts b/src/locales/en.ts
-index e99154b..3192161 100644
+index e99154b..b64e8e3 100644
 --- a/src/locales/en.ts
 +++ b/src/locales/en.ts
 @@ -37,7 +37,7 @@ export const english = {
@@ -583,12 +583,27 @@ index e99154b..3192161 100644
    "紧凑": "Compact",
    "翻译引擎": "Translation Engine",
    "自定义分类显示与排序": "Customize category visibility & order",
+@@ -1795,4 +1795,14 @@ export const english = {
+   "暖橙": "Warm Orange",
+   "霓虹粉": "Neon Pink",
+   "极简灰": "Minimal Gray",
++  "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理": "{0} account(s) · {1} group chat(s) · Cloud sync & device management",
++  "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益": "{0} account(s) · {1} group chat(s) · Multi-device sync & member benefits",
++  "四端通用账号，用于多端云同步、远程控制与 Pro 会员权益漫游": "One account for all your devices: cloud sync, remote control, and Pro benefits everywhere",
++  "四端通用账号，用于多端云同步、远程控制与登录设备管理": "One account for all your devices: cloud sync, remote control, and login device management",
++  "注册叠号账号": "Register Multimora Account",
++  "登录叠号账号": "Sign In to Multimora",
++  "注册中...": "Registering...",
++  "登录中...": "Signing in...",
++  "立即注册并登录": "Register & Sign In",
++  "立即登录": "Sign In Now",
+ } as const;
 diff --git a/src/locales/id.ts b/src/locales/id.ts
 new file mode 100644
-index 0000000..1471ac7
+index 0000000..ccbaa43
 --- /dev/null
 +++ b/src/locales/id.ts
-@@ -0,0 +1,1869 @@
+@@ -0,0 +1,1879 @@
 +export const indonesian = {
 +  "界面语言": "Bahasa",
 +  "跟随系统": "Default sistem",
@@ -2457,9 +2472,19 @@ index 0000000..1471ac7
 +  "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。": "Urutan tidak menunjukkan peringkat; daftar terus diperbarui.",
 +  "--- Halaman {0} ---": "--- Halaman {0} ---",
 +  "...(PDF {0} halaman, {1} halaman pertama diambil)": "...(PDF {0} halaman, {1} halaman pertama diambil)",
++  "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理": "{0} akun · {1} obrolan grup · Sinkronisasi cloud multi-perangkat & manajemen perangkat",
++  "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益": "{0} akun · {1} obrolan grup · Sinkronisasi multi-perangkat & manfaat anggota",
++  "四端通用账号，用于多端云同步、远程控制与 Pro 会员权益漫游": "Satu akun untuk semua perangkat: sinkronisasi cloud, kontrol jarak jauh, dan manfaat Pro di mana saja",
++  "四端通用账号，用于多端云同步、远程控制与登录设备管理": "Satu akun untuk semua perangkat: sinkronisasi cloud, kontrol jarak jauh, dan manajemen perangkat login",
++  "注册叠号账号": "Daftar Akun Multimora",
++  "登录叠号账号": "Masuk Akun Multimora",
++  "注册中...": "Mendaftar...",
++  "登录中...": "Masuk...",
++  "立即注册并登录": "Daftar & Masuk Sekarang",
++  "立即登录": "Masuk Sekarang",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index 1839bd8..bdebd0e 100644
+index 1839bd8..6ad942a 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -874,7 +874,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
@@ -2480,6 +2505,15 @@ index 1839bd8..bdebd0e 100644
        }
        return chunks.join("\n\n").slice(0, 50_000);
      } finally {
+@@ -4277,7 +4277,7 @@ async function openSpecialThanksModal(force = false): Promise<void> {
+ }
+ 
+ function renderAppLogoSvg(className: string): string {
+-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("叠号")}" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
++  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("叠号")}" role="img"><defs><linearGradient id="multimora-logo-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d9488"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs><rect x="16" y="16" width="480" height="480" rx="110" fill="url(#multimora-logo-grad)"/><rect x="70" y="150" width="176" height="212" rx="34" fill="#064e48"/><rect x="266" y="150" width="176" height="212" rx="34" fill="#ffffff"/><circle cx="158" cy="228" r="30" fill="#a7f3d0"/><path d="M 110 312 a 48 48 0 0 1 96 0 Z" fill="#6ee7b7"/><circle cx="354" cy="228" r="30" fill="#0d766e"/><path d="M 306 312 a 48 48 0 0 1 96 0 Z" fill="#22c55e"/><circle cx="256" cy="150" r="38" fill="#ffce13" stroke="#0d766e" stroke-width="7"/><path d="M 256 130 v 40 M 236 150 h 40" stroke="#78350f" stroke-width="14" stroke-linecap="round"/></svg>`;
+ }
+ 
+ function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
 @@ -8830,6 +8830,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
