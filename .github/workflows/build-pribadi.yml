@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ldjx7/multi-agent-account-manager
-          ref: 04372a1e7ed69e35cfaa4dd855b6eebac478bd6b
+          ref: 118c4b7aa588ad9853645565b24e1abde49038c3
           path: app
           persist-credentials: false
       - name: Tempel patch Multimora
@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ldjx7/multi-agent-account-manager
-          ref: 04372a1e7ed69e35cfaa4dd855b6eebac478bd6b
+          ref: 118c4b7aa588ad9853645565b24e1abde49038c3
           path: app
           persist-credentials: false
       - name: Tempel patch Multimora
