@@ -1,5 +1,98 @@
+diff --git a/community.json b/community.json
+index 7b337d4..a84c1ef 100644
+--- a/community.json
++++ b/community.json
+@@ -1,6 +1,6 @@
+ {
+-  "title": "加入「叠号」AI交流群",
+-  "subtitle": "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法",
++  "title": "Gabung komunitas AI Multimora",
++  "subtitle": "Laporkan masalah, minta integrasi AI, atau bagikan kiat mengelola banyak akun.",
+   "qrUrl": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-qr.jpg",
+   "wechatQrUrl": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-wechat-qr.jpg?v=20261207",
+   "qrUrl2": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-qr-2.jpg?v=20261217",
+@@ -8,7 +8,7 @@
+   "wechatId": "1134249277",
+   "qqGroup2": "1130656944",
+   "telegramUrl": "https://t.me/+MvesIGdQFGxiODk9",
+-  "groupTip": "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。",
++  "groupTip": "Grup 1 penuh — gabung Grup 2: QQ 1130656944 / Grup 1 1134249277, atau pindai WeChat / gabung Telegram.",
+   "githubUrl": "https://github.com/ldjx7/multi-agent-account-manager/discussions",
+   "updatedAt": "2026-12-17"
+ }
+diff --git a/index.html b/index.html
+index 659cab4..a45d6c5 100644
+--- a/index.html
++++ b/index.html
+@@ -1,10 +1,10 @@
+ <!doctype html>
+-<html lang="zh-CN">
++<html lang="id">
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+     <link rel="icon" type="image/svg+xml" href="/logos/app-logo.svg" />
+-    <title>叠号</title>
++    <title>Multimora</title>
+     <style>
+       html, body {
+         margin: 0;
+@@ -70,7 +70,7 @@
+     <div id="app">
+       <div id="maam-boot-shell" class="maam-boot-shell">
+         <div class="maam-boot-spinner" aria-hidden="true"></div>
+-        <div style="font-size:13px;opacity:0.75;">正在加载叠号… / Loading…</div>
++        <div style="font-size:13px;opacity:0.75;">Memuat Multimora…</div>
+       </div>
+     </div>
+     <script>
+@@ -82,7 +82,7 @@
+           var shell = document.getElementById("maam-boot-shell");
+           if (!shell) return;
+           var ua = (navigator && navigator.userAgent) ? navigator.userAgent : "";
+-          var msg = [reason || "首屏初始化超时", bootErrors.join("\n"), ua ? ("UA: " + ua) : ""]
++          var msg = [reason || "Layar awal terlalu lama dimuat", bootErrors.join("\n"), ua ? ("UA: " + ua) : ""]
+             .filter(Boolean)
+             .join("\n\n");
+           shell.innerHTML = "";
+@@ -91,7 +91,7 @@
+           var title = document.createElement("div");
+           title.style.fontWeight = "700";
+           title.style.marginBottom = "8px";
+-          title.textContent = "页面加载受阻 / Page Failed to Render";
++          title.textContent = "Halaman gagal dimuat";
+           var pre = document.createElement("pre");
+           pre.style.margin = "0";
+           pre.style.whiteSpace = "pre-wrap";
+@@ -101,7 +101,7 @@
+           var btn = document.createElement("button");
+           btn.type = "button";
+           btn.className = "maam-boot-btn";
+-          btn.textContent = "重新加载 / Reload";
++          btn.textContent = "Muat ulang";
+           btn.onclick = function () { location.reload(); };
+           box.appendChild(title);
+           box.appendChild(pre);
+@@ -112,7 +112,7 @@
+           if (window.__maamAppMounted) return;
+           var text = (ev && ev.message) ? ev.message : "Script error";
+           bootErrors.push(text);
+-          showFallback("脚本启动异常");
++          showFallback("Skrip gagal dimulai");
+         });
+         window.addEventListener("unhandledrejection", function (ev) {
+           if (window.__maamAppMounted) return;
+@@ -120,7 +120,7 @@
+           bootErrors.push(r && r.message ? r.message : String(r || "Promise rejected"));
+         });
+         window.setTimeout(function () {
+-          showFallback("首屏初始化超过 12 秒，系统 WebView 可能被省电策略挂起或版本过旧。");
++          showFallback("Layar awal lebih dari 12 detik. WebView sistem mungkin ditahan mode hemat daya atau versinya terlalu lama.");
+         }, 12000);
+       })();
+     </script>
 diff --git a/package.json b/package.json
-index 92f98a6..9cdea4d 100644
+index 7d062f0..fd9a0f1 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,7 +2,6 @@
@@ -10,8 +103,23 @@ index 92f98a6..9cdea4d 100644
    "type": "module",
    "scripts": {
      "dev": "vite",
+diff --git a/scripts/sync-android-resources.mjs b/scripts/sync-android-resources.mjs
+index 61984c7..e6361a4 100644
+--- a/scripts/sync-android-resources.mjs
++++ b/scripts/sync-android-resources.mjs
+@@ -4,8 +4,8 @@ const source = new URL("../src-tauri/icons/android/", import.meta.url);
+ const destination = new URL("../src-tauri/gen/android/app/src/main/res/", import.meta.url);
+ const configPath = new URL("../src-tauri/tauri.conf.json", import.meta.url);
+ const { productName } = JSON.parse(readFileSync(configPath, "utf8"));
+-const zhAppLabel = (productName || "叠号").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+-const enAppLabel = "Diehao";
++const zhAppLabel = (productName || "Multimora").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
++const enAppLabel = "Multimora";
+ 
+ cpSync(source, destination, { recursive: true });
+ 
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index b4dc2c0..5ee9a15 100644
+index 661786a..2053708 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -3,7 +3,6 @@ name = "multi-agent-account-manager"
@@ -22,11 +130,24 @@ index b4dc2c0..5ee9a15 100644
  
  [lib]
  name = "multi_agent_account_manager_lib"
+diff --git a/src-tauri/nsis/installer.nsi b/src-tauri/nsis/installer.nsi
+index 8857abc..6cc9950 100644
+--- a/src-tauri/nsis/installer.nsi
++++ b/src-tauri/nsis/installer.nsi
+@@ -40,7 +40,7 @@ ${StrLoc}
+ 
+ !define MANUFACTURER "{{manufacturer}}"
+ !define PRODUCTNAME "{{product_name}}"
+-!define INSTALLDIRNAME "Diehao"
++!define INSTALLDIRNAME "Multimora"
+ !define VERSION "{{version}}"
+ !define VERSIONWITHBUILD "{{version_with_build}}"
+ !define HOMEPAGE "{{homepage}}"
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index ba535a4..bba9b78 100644
+index ed85e94..0324f7f 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -1039,7 +1039,7 @@ async fn set_app_language(
+@@ -1340,7 +1340,7 @@ async fn set_app_language(
      return Err("Only the account manager can change the app language".to_string());
    }
    let english = match language.as_str() {
@@ -35,17 +156,95 @@ index ba535a4..bba9b78 100644
      "zh-CN" => false,
      _ => return Err("Unsupported app language".to_string()),
    };
-@@ -1047,7 +1047,9 @@ async fn set_app_language(
+@@ -1348,10 +1348,12 @@ async fn set_app_language(
  
    #[cfg(desktop)]
    {
 -    let (toggle, quit, tooltip) = if english {
+-      ("Show / Hide Window", "Quit 叠号", "叠号 · AI Account Manager")
 +    let (toggle, quit, tooltip) = if language == "id-ID" {
-+      ("Tampilkan / Sembunyikan Jendela", "Keluar MAAM Pribadi", "MAAM Pribadi · Pengelola Akun AI")
++      ("Tampilkan / Sembunyikan Jendela", "Keluar Multimora", "Multimora · Pengelola Akun AI")
 +    } else if english {
-       ("Show / Hide Window", "Quit 叠号", "叠号 · AI Account Manager")
++      ("Show / Hide Window", "Quit Multimora", "Multimora · AI Account Manager")
      } else {
-       ("显示 / 隐藏窗口", "退出叠号", "叠号 · AI 助手账号切换器")
+-      ("显示 / 隐藏窗口", "退出叠号", "叠号 · AI 助手账号切换器")
++      ("Tampilkan / Sembunyikan Jendela", "Keluar Multimora", "Multimora · Pengelola Akun AI")
+     };
+     let items = app.state::<TrayItems>();
+     items.toggle.set_text(toggle).map_err(|err| err.to_string())?;
+@@ -3538,9 +3540,9 @@ pub fn run() {
+         use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+         use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+ 
+-        let toggle_item = MenuItem::with_id(app, "tray_toggle", "显示 / 隐藏窗口", true, None::<&str>)?;
++        let toggle_item = MenuItem::with_id(app, "tray_toggle", "Tampilkan / Sembunyikan Jendela", true, None::<&str>)?;
+         let sep_item = PredefinedMenuItem::separator(app)?;
+-        let quit_item = MenuItem::with_id(app, "tray_quit", "退出叠号", true, None::<&str>)?;
++        let quit_item = MenuItem::with_id(app, "tray_quit", "Keluar Multimora", true, None::<&str>)?;
+         let tray_menu = Menu::with_items(app, &[&toggle_item, &sep_item, &quit_item])?;
+         let tray_icon = match app.default_window_icon().cloned() {
+           Some(icon) => icon,
+@@ -3549,7 +3551,7 @@ pub fn run() {
+         let _tray = TrayIconBuilder::with_id("main-tray")
+           .icon(tray_icon)
+           .menu(&tray_menu)
+-          .tooltip("叠号 · AI 助手账号切换器")
++          .tooltip("Multimora · Pengelola Akun AI")
+           .show_menu_on_left_click(false)
+           .on_menu_event(|app_handle, event| match event.id().as_ref() {
+             "tray_toggle" => SessionManager::toggle_main_window(app_handle),
+diff --git a/src-tauri/src/session_manager/group_chat.rs b/src-tauri/src/session_manager/group_chat.rs
+index d9aa850..59785cb 100644
+--- a/src-tauri/src/session_manager/group_chat.rs
++++ b/src-tauri/src/session_manager/group_chat.rs
+@@ -120,8 +120,8 @@ impl SessionManager {
+     #[cfg(desktop)]
+     if let Some(main_win) = app.get_window("main") {
+       let title = match group_name {
+-        Some(name) if !name.trim().is_empty() => format!("{APP_TITLE} · 群聊 · {}", name.trim()),
+-        _ => format!("{APP_TITLE} · 群聊"),
++        Some(name) if !name.trim().is_empty() => format!("{APP_TITLE} · Grup · {}", name.trim()),
++        _ => format!("{APP_TITLE} · Grup"),
+       };
+       let _ = main_win.set_title(&title);
+     }
+diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
+index e22a1f3..2577977 100644
+--- a/src-tauri/src/session_manager/mod.rs
++++ b/src-tauri/src/session_manager/mod.rs
+@@ -39,7 +39,7 @@ use tokio::sync::Mutex;
+ use url::Url;
+ use uuid::Uuid;
+ 
+-pub const APP_TITLE: &str = "叠号";
++pub const APP_TITLE: &str = "Multimora";
+ const MAX_GROUP_MEMBERS: usize = 30;
+ const BROWSER_LOGIN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(600);
+ const REVIEW_INLINE_CHAR_LIMIT: usize = 1200;
+@@ -1268,7 +1268,7 @@ impl SessionManager {
+       ui_zoom_percent: AtomicU16::new(initial_ui_zoom),
+       protocol_capture: AtomicBool::new(false),
+       main_window_focused: AtomicBool::new(true),
+-      ui_english: AtomicBool::new(false),
++      ui_english: AtomicBool::new(true),
+       notification_seq: std::sync::atomic::AtomicI32::new(100),
+       notification_targets: std::sync::Mutex::new(HashMap::new()),
+       alerted_account_states: std::sync::Mutex::new(HashSet::new()),
+@@ -2215,11 +2215,11 @@ impl SessionManager {
+         "Enable system notifications or a notification sound.",
+       ).to_string());
+     }
+-    let title = self.notification_text("叠号 · 通知测试", "叠号 · Test notification");
+-    let body = self.notification_text("AI 回复通知已启用", "AI reply notifications are enabled.");
++    let title = self.notification_text("Multimora · Tes notifikasi", "Multimora · Tes notifikasi");
++    let body = self.notification_text("Notifikasi balasan AI aktif.", "Notifikasi balasan AI aktif.");
+     let permission_error = self.notification_text(
+       "系统通知权限未授予，请在系统设置中允许「叠号」发送通知",
+-      "Allow notifications for 叠号 in your system settings.",
++      "Izinkan notifikasi untuk Multimora di pengaturan sistem.",
+     );
+     let send_error = self.notification_text("发送测试通知失败", "Failed to send test notification");
+     let task_error = self.notification_text("通知任务异常", "Notification task failed");
 diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
 index 977d072..cf7bcc2 100644
 --- a/src-tauri/src/storage.rs
@@ -122,7 +321,7 @@ index 56b614a..cd41d54 100644
    *guard = Some((std::time::Instant::now(), info.clone()));
    Ok(info)
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index feaa48d..7bb112f 100644
+index d07143a..e1f262b 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -136,11 +335,20 @@ index feaa48d..7bb112f 100644
    "build": {
      "beforeDevCommand": "npm run dev",
      "devUrl": "http://localhost:1420",
+@@ -17,7 +17,7 @@
+   },
+   "bundle": {
+     "active": true,
+-    "shortDescription": "AI 助手账号切换器",
++    "shortDescription": "Pengelola akun AI",
+     "targets": ["dmg", "nsis"],
+     "macOS": {
+       "minimumSystemVersion": "14.0"
 diff --git a/src/i18n.ts b/src/i18n.ts
-index bc81e4c..ddc06af 100644
+index bc81e4c..b4cee09 100644
 --- a/src/i18n.ts
 +++ b/src/i18n.ts
-@@ -1,22 +1,25 @@
+@@ -1,22 +1,26 @@
  import { english } from "./locales/en";
 +import { indonesian } from "./locales/id";
  
@@ -158,52 +366,76 @@ index bc81e4c..ddc06af 100644
 +    if (saved === "zh-CN" || saved === "en" || saved === "id-ID") return saved;
    } catch {
    }
-+  if (/^id(?:-|$)/i.test(navigator.language)) return "id-ID";
-   return /^zh(?:-|$)/i.test(navigator.language) ? "zh-CN" : "en";
+-  return /^zh(?:-|$)/i.test(navigator.language) ? "zh-CN" : "en";
++  // Multimora adalah fork pribadi: bawaan Bahasa Indonesia kecuali pengguna
++  // pernah memilih bahasa lain di Pengaturan (tersimpan di atas).
++  return "id-ID";
  }
  
  let language = loadLanguage();
  document.documentElement.lang = language;
 -document.title = language === "en" ? "Diehao · AI Account Manager" : "叠号";
-+document.title = language === "id-ID" ? "Multimora · Pengelola Akun AI" : language === "en" ? "Multimora · AI Account Manager" : "叠号";
++document.title = language === "en" ? "Multimora · AI Account Manager" : "Multimora · Pengelola Akun AI";
  
  export function getLanguage(): AppLanguage {
    return language;
-@@ -25,7 +28,7 @@ export function getLanguage(): AppLanguage {
+@@ -25,7 +29,7 @@ export function getLanguage(): AppLanguage {
  export function setLanguage(next: AppLanguage): void {
    language = next;
    document.documentElement.lang = next;
 -  document.title = next === "en" ? "Diehao · AI Account Manager" : "叠号";
-+  document.title = next === "id-ID" ? "Multimora · Pengelola Akun AI" : next === "en" ? "Multimora · AI Account Manager" : "叠号";
++  document.title = next === "en" ? "Multimora · AI Account Manager" : "Multimora · Pengelola Akun AI";
    try {
      localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
    } catch {
-@@ -51,12 +54,22 @@ function interpolate(message: string, values: MessageValue[]): string {
+@@ -50,14 +54,42 @@ function interpolate(message: string, values: MessageValue[]): string {
+   );
  }
  
++
++const HAN_RE = /[\u4e00-\u9fff]/;
++
++// Jaring pengaman fork pribadi: teks antarmuka yang belum punya terjemahan
++// tidak boleh tampil sebagai bahasa Cina. Buang karakter Han/tanda baca Cina;
++// bila tidak ada sisa yang berarti, pakai pesan generik Bahasa Indonesia/Inggris.
++function stripHan(message: string): string {
++  if (language === "zh-CN" || !HAN_RE.test(message)) return message;
++  const stripped = message
++    .replace(/[\u4e00-\u9fff]+/g, " ")
++    .replace(/[，。；：、！？「」『』《》【】（）·…—]/g, " ")
++    .replace(/\s+/g, " ")
++    .replace(/^[-–—:：·\s]+|[-–—:：·\s]+$/g, "")
++    .trim();
++  if (/[A-Za-z0-9]/.test(stripped)) return stripped;
++  return language === "en" ? "Something went wrong. Please try again." : "Terjadi kesalahan, coba lagi.";
++}
++
  export function t(source: string, ...values: MessageValue[]): string {
 -  const message = language === "en" && Object.hasOwn(translations, source) ? translations[source] : source;
+-  return interpolate(message, values);
 +  const message =
 +    language === "id-ID" && Object.hasOwn(translationsId, source)
 +      ? translationsId[source]
 +      : language !== "zh-CN" && Object.hasOwn(translations, source)
 +        ? translations[source]
 +        : source;
-   return interpolate(message, values);
++  return stripHan(interpolate(message, values));
  }
  
  export function tHtml(source: string, ...values: MessageValue[]): string {
 -  const message = language === "en" && Object.hasOwn(translations, source) ? escapeHtml(translations[source]) : source;
+-  return interpolate(message, values);
 +  const message =
 +    language === "id-ID" && Object.hasOwn(translationsId, source)
 +      ? escapeHtml(translationsId[source])
 +      : language !== "zh-CN" && Object.hasOwn(translations, source)
 +        ? escapeHtml(translations[source])
 +        : source;
-   return interpolate(message, values);
++  return stripHan(interpolate(message, values));
  }
  
-@@ -516,10 +529,13 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
+ const CJK_RE = /[\u4e00-\u9fff]/;
+@@ -516,10 +548,13 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
  ];
  
  export function tBackend(source: string): string {
@@ -218,12 +450,145 @@ index bc81e4c..ddc06af 100644
    if (Object.hasOwn(translations, trimmed)) {
      return translations[trimmed];
    }
+@@ -529,10 +564,10 @@ export function tBackend(source: string): string {
+   for (const [re, formatter] of BACKEND_PATTERN_RULES) {
+     const match = trimmed.match(re);
+     if (match) {
+-      return formatter(...match);
++      return stripHan(formatter(...match));
+     }
+   }
+-  return source;
++  return stripHan(source);
+ }
+ 
+ export function tError(err: unknown): string {
+diff --git a/src/locales/en.ts b/src/locales/en.ts
+index e99154b..3192161 100644
+--- a/src/locales/en.ts
++++ b/src/locales/en.ts
+@@ -37,7 +37,7 @@ export const english = {
+   "新版": "New",
+   "更新": "Update",
+   "托盘常驻与全局快捷键设置": "System tray and global shortcut settings",
+-  "叠号 · AI 助手多账号工作台": "Diehao · AI Account Manager",
++  "叠号 · AI 助手多账号工作台": "Multimora · AI Account Manager",
+   "主导航": "Main navigation",
+   "消息与对话": "Messages and conversations",
+   "消息": "Messages",
+@@ -268,7 +268,7 @@ export const english = {
+   "微信交流 1群": "WeChat group 1",
+   "微信交流 2群": "WeChat group 2",
+   "微信交流群二维码": "WeChat community QR code",
+-  "加入「叠号」AI交流群": "Join the Diehao AI community",
++  "加入「叠号」AI交流群": "Join the Multimora AI community",
+   "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法": "Report issues, request AI integrations, or share tips on managing multiple accounts.",
+   "可扫码加入 QQ 群（群号 1134249277）或微信群，也可直接加入 Telegram 群组。": "Scan a code to join QQ (group 1134249277) or WeChat, or join the Telegram group directly.",
+   "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。": "Group 1 is full — join Group 2: QQ 1130656944 / Group 1 1134249277, or scan WeChat / join Telegram.",
+@@ -868,12 +868,12 @@ export const english = {
+   "正在加载「{0}」": "Loading “{0}”",
+   "首次打开正在渲染 {0} 页面，加载完成后再次切换将瞬间直达…": "Opening {0} for the first time. Future switches will be faster.",
+   "正在等待系统浏览器完成 Google 授权…": "Waiting for Google sign-in in your browser…",
+-  "请在默认浏览器中选择 Google 账号并确认返回「叠号」，授权完成后将自动接入原生协议单聊。": "Select a Google account and confirm returning to Diehao to start chatting.",
++  "请在默认浏览器中选择 Google 账号并确认返回「叠号」，授权完成后将自动接入原生协议单聊。": "Select a Google account and confirm returning to Multimora to start chatting.",
+   "返回登录页": "Back to sign-in",
+   "重新打开默认浏览器": "Reopen default browser",
+   "粘贴 Token": "Paste Token",
+   "正在等待系统浏览器完成授权…": "Waiting for sign-in in your browser…",
+-  "请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「叠号」。": "Choose an account in your browser. Your session will sync when you return to Diehao.",
++  "请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「叠号」。": "Choose an account in your browser. Your session will sync when you return to Multimora.",
+   "{0} · 待接入": "{0} · Coming soon",
+   "首版暂未启用应用内嵌会话。访问官网不会覆盖上次已打开的账号记录。": "You can visit the official site while keeping your current account selection.",
+   "打开 {0} 官网": "Open the {0} website",
+@@ -1190,7 +1190,7 @@ export const english = {
+   "外部消息通道（微信 iLink / QQ 机器人）": "External IM Channels (WeChat iLink / QQ Bot)",
+   "+ 添加微信 iLink": "+ Add WeChat iLink",
+   "+ 添加 QQ 机器人": "+ Add QQ Bot",
+-  "暂未配置外部消息通道。接入后可在微信或 QQ 里直接给叠号群聊或单聊账号发指令并接收回复。": "No external IM channels configured. Connect WeChat or QQ to command Diehao groups/accounts remotely.",
++  "暂未配置外部消息通道。接入后可在微信或 QQ 里直接给叠号群聊或单聊账号发指令并接收回复。": "No external IM channels configured. Connect WeChat or QQ to command Multimora groups/accounts remotely.",
+   "已处理 {0} 条": "{0} handled",
+   "最近访客：{0}": "Last sender: {0}",
+   "加入白名单": "Allow",
+@@ -1255,7 +1255,7 @@ export const english = {
+   "已保存到下载目录：{0}": "Saved to Downloads: {0}",
+   "已保存：{0}": "Saved: {0}",
+   "已复制全文": "Copied full text",
+-  "叠号": "Diehao",
++  "叠号": "Multimora",
+   "常规": "General",
+   "文件下载位置": "Download location",
+   "系统默认下载目录": "System default Downloads folder",
+@@ -1273,7 +1273,7 @@ export const english = {
+   "Token 赞助": "Token Sponsor",
+   "Token 赞助 · 支持项目持续维护": "Token Sponsor · Support ongoing development",
+   "微信支付 · 支付宝 · 币安支付": "WeChat Pay · Alipay · Binance Pay",
+-  "如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕": "If Diehao saves you time, feel free to sponsor a few AI tokens ☕",
++  "如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕": "If Multimora saves you time, feel free to sponsor a few AI tokens ☕",
+   "开源免费、纯属自愿，感谢每一份支持！": "Free & open source, completely optional. Thank you for every bit of support!",
+   "微信支付": "WeChat Pay",
+   "支付宝": "Alipay",
+@@ -1400,7 +1400,7 @@ export const english = {
+   "内置大脑 · API / CLI": "Built-in Brain · API / CLI",
+   "Magpie 本地": "Magpie Local",
+   "内置大脑": "Built-in Brain",
+-  "为叠号配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。": "Configure a single primary LLM for Diehao (supports Vision & Computer Use) in direct and group chats.",
++  "为叠号配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。": "Configure a single primary LLM for Multimora (supports Vision & Computer Use) in direct and group chats.",
+   "模型配置": "Model",
+   "电脑控制": "Desktop Control",
+   "显示名称": "Display Name",
+@@ -1410,7 +1410,7 @@ export const english = {
+   "模型名称": "Model Name",
+   "例如 gpt-4o / claude-sonnet-4 / qwen2.5vl:7b": "e.g. gpt-4o / claude-sonnet-4 / qwen2.5vl:7b",
+   "支持视觉识图 (Vision · 控电脑截屏识图必需)": "Supports Vision (required for screen understanding)",
+-  "允许叠号中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）": "Allow AI assistants in Diehao to control this computer (Muse / Hark / Cue / Built-in Brain, no Brain required)",
++  "允许叠号中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）": "Allow AI assistants in Multimora to control this computer (Muse / Hark / Cue / Built-in Brain, no Brain required)",
+   "急停快捷键：Cmd/Ctrl+Shift+Esc（执行中可随时一键中止）": "Emergency stop shortcut: Cmd/Ctrl+Shift+Esc",
+   "开始单聊": "Start Chat",
+   "其他外部 API/CLI →": "Other API / CLI →",
+@@ -1426,7 +1426,7 @@ export const english = {
+   "已发现 {0} 个工具：{1}": "Discovered {0} tools: {1}",
+   "长按拖动排序": "Hold to drag & reorder",
+   "连接失败": "Connection failed",
+-  "本地 MCP Server（开放叠号能力给 Claude Code / Codex）": "Local MCP Server (expose Diehao desktop tools to Claude Code / Codex)",
++  "本地 MCP Server（开放叠号能力给 Claude Code / Codex）": "Local MCP Server (expose Multimora desktop tools to Claude Code / Codex)",
+   "运行中": "Running",
+   "未启动": "Stopped",
+   "开启本地 HTTP MCP 服务（仅监听 127.0.0.1，需开启桌面控制后调用）": "Enable local HTTP MCP server (binds 127.0.0.1 only; requires Desktop Control enabled)",
+@@ -1459,7 +1459,7 @@ export const english = {
+   "远程控制 · 端到端加密": "Remote Control · E2E Encrypted",
+   "目标电脑离线": "Target PC Offline",
+   "通过自建端到端加密通道远程控制 {0}": "Remote-controlling {0} over E2E encrypted sync",
+-  "目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接自建实时同步。": "Target computer “{0}” is offline. Keep Diehao running on desktop with Real-Time Sync connected.",
++  "目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接自建实时同步。": "Target computer “{0}” is offline. Keep Multimora running on desktop with Real-Time Sync connected.",
+   "目标电脑「{0}」未开启「允许远程控制」，请在电脑端 内置大脑 → 电脑控制 中勾选。": "Target computer “{0}” has not enabled “Allow remote control”. Enable it in Desktop Brain -> Desktop Control.",
+   "仅当前设备": "This device only",
+   "自定义显示与排序": "Customize tabs & order",
+@@ -1678,14 +1678,14 @@ export const english = {
+   "界面密度": "Density",
+   "界面缩放": "UI Zoom",
+   "登录": "Sign In",
+-  "登录 / 注册叠号账号": "Sign In / Register Diehao Account",
++  "登录 / 注册叠号账号": "Sign In / Register Multimora Account",
+   "登录成功": "Signed in",
+-  "登录或注册叠号账号": "Sign in or register a Diehao account",
++  "登录或注册叠号账号": "Sign in or register a Multimora account",
+   "白天": "Light",
+-  "目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接官方实时同步。": "Target computer “{0}” is offline. Keep Diehao running with official realtime sync connected.",
++  "目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接官方实时同步。": "Target computer “{0}” is offline. Keep Multimora running with official realtime sync connected.",
+   "确认密码": "Confirm Password",
+-  "管理叠号账号与设备": "Manage Diehao account & devices",
+-  "管理叠号账号：{0}": "Manage Diehao account: {0}",
++  "管理叠号账号与设备": "Manage Multimora account & devices",
++  "管理叠号账号：{0}": "Manage Multimora account: {0}",
+   "紧凑": "Compact",
+   "翻译引擎": "Translation Engine",
+   "自定义分类显示与排序": "Customize category visibility & order",
 diff --git a/src/locales/id.ts b/src/locales/id.ts
 new file mode 100644
-index 0000000..116e2d1
+index 0000000..1471ac7
 --- /dev/null
 +++ b/src/locales/id.ts
-@@ -0,0 +1,1863 @@
+@@ -0,0 +1,1869 @@
 +export const indonesian = {
 +  "界面语言": "Bahasa",
 +  "跟随系统": "Default sistem",
@@ -2086,12 +2451,36 @@ index 0000000..116e2d1
 +  "验证并更新": "Verifikasi dan perbarui",
 +  "（含 {0} 个 MCP）": "(termasuk {0} MCP)",
 +  "，已恢复全量配置{0}": ", konfigurasi penuh dipulihkan{0}",
++  "切回左右分屏": "Kembali ke layar terbagi kiri-kanan",
++  "已从文件载入大体积备份，直接输入口令点击「解密并导入」即可": "Cadangan besar sudah dimuat dari berkas. Masukkan kata sandi lalu ketuk \u201cDekripsi dan Impor\u201d.",
++  "感谢每一位赞赏与支持「叠号」的朋友": "Terima kasih kepada semua yang mendukung Multimora",
++  "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。": "Urutan tidak menunjukkan peringkat; daftar terus diperbarui.",
++  "--- Halaman {0} ---": "--- Halaman {0} ---",
++  "...(PDF {0} halaman, {1} halaman pertama diambil)": "...(PDF {0} halaman, {1} halaman pertama diambil)",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index 531003f..cb05f5a 100644
+index 1839bd8..bdebd0e 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -8620,6 +8620,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -874,7 +874,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
+             .replace(/\s+/g, " ")
+             .trim();
+           if (line) {
+-            const part = `--- 第 ${pageNum} 页 ---\n${line}`;
++            const part = `${t("--- Halaman {0} ---", pageNum)}\n${line}`;
+             chunks.push(part);
+             totalLen += part.length;
+             if (totalLen >= 50_000) break;
+@@ -884,7 +884,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
+         }
+       }
+       if (pdf.numPages > maxPages && chunks.length > 0) {
+-        chunks.push(`...（PDF 共 ${pdf.numPages} 页，已提取前 ${maxPages} 页）`);
++        chunks.push(t("...(PDF {0} halaman, {1} halaman pertama diambil)", pdf.numPages, maxPages));
+       }
+       return chunks.join("\n\n").slice(0, 50_000);
+     } finally {
+@@ -8830,6 +8830,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -2099,7 +2488,7 @@ index 531003f..cb05f5a 100644
          </select>
        </label>
        <div class="appearance-section">
-@@ -19743,7 +19744,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20016,7 +20017,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -2108,7 +2497,7 @@ index 531003f..cb05f5a 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -19831,7 +19832,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20104,7 +20105,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -2117,14 +2506,18 @@ index 531003f..cb05f5a 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-diff --git a/scripts/sync-android-resources.mjs b/scripts/sync-android-resources.mjs
---- a/scripts/sync-android-resources.mjs
-+++ b/scripts/sync-android-resources.mjs
-@@ -5,6 +5,6 @@ const destination = new URL("../src-tauri/gen/android/app/src/main/res/", import
- const configPath = new URL("../src-tauri/tauri.conf.json", import.meta.url);
- const { productName } = JSON.parse(readFileSync(configPath, "utf8"));
- const zhAppLabel = (productName || "叠号").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
--const enAppLabel = "Diehao";
-+const enAppLabel = "Multimora";
- 
- cpSync(source, destination, { recursive: true });
+diff --git a/thanks.json b/thanks.json
+index 4ff8d54..19b933e 100644
+--- a/thanks.json
++++ b/thanks.json
+@@ -1,7 +1,7 @@
+ {
+-  "title": "特别感谢",
+-  "subtitle": "感谢每一位赞赏与支持「叠号」的朋友",
+-  "footerTip": "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。",
++  "title": "Terima kasih khusus",
++  "subtitle": "Terima kasih kepada semua yang mendukung Multimora",
++  "footerTip": "Urutan tidak menunjukkan peringkat; daftar terus diperbarui.",
+   "updatedAt": "2026-12-17",
+   "qq": [],
+   "wechat": [],
