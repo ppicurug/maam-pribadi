@@ -2763,7 +2763,7 @@ index 0000000000000000000000000000000000000000..d2cf8e68e967e2e609585a2ef4f19fcb
 +  "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。": "Grup 1 dan 2 penuh — gabung Grup 3: QQ 1138663613, pindai WeChat Grup 3, atau tambah QQ penulis 550964438 / WeChat.",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c349a8839 100644
+index bb5fa235656dd34b7251be0644eef88515a1d9d4..f94be360ceac0fee29943ac538df3e887fdafdc5 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -699,6 +699,8 @@ type ModalMode =
@@ -2806,78 +2806,82 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
  const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
  const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
 -const ICON_SPONSOR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
-+// PLACEHOLDER: ganti dengan URL lynk.id bray yang sebenarnya sebelum rilis.
++// Traktir kopi pengembang Multimora (lynk.id bray).
 +const LYNK_TREAT_URL = "https://lynk.id/yansenid/vxk7q8lgjy0e";
 +const ICON_ABOUT = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
  const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
  const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
  const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
-@@ -4514,6 +4517,8 @@ let welfareRefreshSeq = 0;
+@@ -4513,7 +4516,12 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
+ let welfareRefreshSeq = 0;
  let welfareRefreshInFlight: Promise<void> | null = null;
  
++// Multimora: sponsor/undian upstream disembunyikan. Flag boolean (bukan
++// return langsung) agar badan fungsi upstream tetap lolos pemeriksaan tipe.
++const MULTIMORA_HIDE_UPSTREAM_WELFARE: boolean = true;
++
  async function refreshWelfareData(force = false, silent = true): Promise<void> {
-+  // Multimora: sponsor/undian upstream disembunyikan, jangan ambil data welfare.
-+  return;
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return;
    if (welfareRefreshInFlight && !force) {
      return welfareRefreshInFlight;
    }
-@@ -4594,6 +4599,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
+@@ -4594,6 +4602,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
  }
  
  async function openSponsorsModal(force = false): Promise<void> {
-+  return; // Multimora: sponsor upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return;
    trackSponsorImpressions(getActiveWelfareSponsors(), "welfare");
    await setModal({
      kind: "sponsors",
-@@ -4617,6 +4623,7 @@ async function openSponsorsModal(force = false): Promise<void> {
+@@ -4617,6 +4626,7 @@ async function openSponsorsModal(force = false): Promise<void> {
  }
  
  async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false): Promise<void> {
-+  return; // Multimora: undian upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return;
    const hasRound = hasActiveLotteryRound();
    const unclaimed = getUnclaimedWinsCount();
    const forceWinsAllowed = preferredTab === "wins";
-@@ -4655,6 +4662,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
+@@ -4655,6 +4665,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
  }
  
  function renderSponsorsTopbarChip(): string {
-+  return ""; // Multimora: sponsor/undian upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
    const entry = getSponsorsEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -4664,6 +4672,7 @@ function renderSponsorsTopbarChip(): string {
+@@ -4664,6 +4675,7 @@ function renderSponsorsTopbarChip(): string {
  }
  
  function renderWelfareTopbarChip(): string {
-+  return ""; // Multimora: sponsor/undian upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
    const entry = getWelfareEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -4673,6 +4682,7 @@ function renderWelfareTopbarChip(): string {
+@@ -4673,6 +4685,7 @@ function renderWelfareTopbarChip(): string {
  }
  
  function renderMobileWelfareEntry(): string {
-+  return ""; // Multimora: sponsor/undian upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
    const spEntry = getSponsorsEntryDisplay();
    const wfEntry = getWelfareEntryDisplay();
    const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
-@@ -4819,6 +4829,7 @@ function renderSponsorCardsHtml(
+@@ -4819,6 +4832,7 @@ function renderSponsorCardsHtml(
  }
  
  function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
-+  return ""; // Multimora: sponsor IP upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    const hasCoupon = items.some((it) => Boolean(it.couponCode));
-@@ -4831,6 +4842,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
+@@ -4831,6 +4845,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
  }
  
  function renderProxyPoolIpSponsorPanel(): string {
-+  return ""; // Multimora: sponsor IP upstream disembunyikan.
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    return `
-@@ -4845,7 +4857,7 @@ function renderProxyPoolIpSponsorPanel(): string {
+@@ -4845,7 +4860,7 @@ function renderProxyPoolIpSponsorPanel(): string {
  }
  
  function renderAppLogoSvg(className: string): string {
@@ -2886,7 +2890,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
  }
  
  function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
-@@ -5068,8 +5080,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+@@ -5068,8 +5083,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
          <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1138663613")}" type="button">
            ${ICON_COMMUNITY}
          </button>
@@ -2897,7 +2901,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
          </button>
          <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
            ${ICON_SETTINGS}
-@@ -5247,7 +5259,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+@@ -5247,7 +5262,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
                : `<span class="computer-control-dot" aria-hidden="true"></span>`;
            return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
          })()}
@@ -2906,7 +2910,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
-@@ -8762,27 +8774,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -8762,27 +8777,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        </div>
      `;
    }
@@ -2953,7 +2957,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
            </div>
-@@ -8854,7 +8867,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -8854,7 +8870,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
@@ -2962,7 +2966,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
              <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
            </div>
          </div>
-@@ -9966,6 +9979,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9966,6 +9982,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -2970,7 +2974,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
          </select>
        </label>
        <div class="appearance-section">
-@@ -10535,9 +10549,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10535,9 +10552,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                      <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
                      <span>${tHtml("AI 交流群")}</span>
                    </button>
@@ -2987,7 +2991,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
                    </button>
                    <button id="settings-update-btn" class="settings-nav-link" type="button">
                      <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
-@@ -12866,7 +12884,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12866,7 +12887,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
        { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
        { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
@@ -2997,7 +3001,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
      ];
      for (const qc of quickCmds) {
        if (!q || qc.label.toLowerCase().includes(q)) {
-@@ -13024,21 +13043,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13024,21 +13046,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
            </div>
  
@@ -3019,7 +3023,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
  
            ${
              proPluginAvailable && showProUi
-@@ -14179,11 +14183,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -14179,11 +14186,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
@@ -3043,7 +3047,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -19594,17 +19606,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19594,17 +19609,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      void openCommunityModal(false);
    });
  
@@ -3084,7 +3088,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
    });
  
    document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
-@@ -19639,7 +19670,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19639,7 +19673,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
@@ -3093,7 +3097,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
    });
  
    document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
-@@ -21674,7 +21705,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -21674,7 +21708,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -3102,7 +3106,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -21762,7 +21793,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -21762,7 +21796,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -3111,7 +3115,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -28942,8 +28973,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -28942,8 +28976,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          cycleThemeMode();
        } else if (act === "open-community") {
          await openCommunityModal(false);
