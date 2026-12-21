@@ -3082,7 +3082,7 @@ index 0000000..d2cf8e6
 +  "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。": "Grup 1 dan 2 penuh — gabung Grup 3: QQ 1138663613, pindai WeChat Grup 3, atau tambah QQ penulis 550964438 / WeChat.",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index bb5fa23..5605724 100644
+index bb5fa23..a52aa56 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -699,6 +699,8 @@ type ModalMode =
@@ -3133,6 +3133,15 @@ index bb5fa23..5605724 100644
  const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
  const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
  const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
+@@ -4136,7 +4139,7 @@ function renderSidebarQuotaStrip(acc: AccountRecord, summary: SidebarQuotaSummar
+   if (!summary) return "";
+   const barHtml =
+     summary.barPct !== null
+-      ? `<span class="wx-quota-bar ${summary.tone}"><i style="width:${summary.barPct}%"></i></span>`
++      ? `<span class="wx-quota-bar ${summary.tone}" style="--quota-pct:${summary.barPct}%"><i style="width:${summary.barPct}%"></i></span>`
+       : "";
+   const resetHtml = summary.resetText
+     ? `<span class="wx-quota-reset">${escapeHtml(summary.resetText)}</span>`
 @@ -4302,6 +4305,7 @@ function renderGroupAvatarGrid(
  }
  
@@ -3244,6 +3253,15 @@ index bb5fa23..5605724 100644
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
+@@ -7833,7 +7848,7 @@ function renderQuotaDetailPanel(
+       : null;
+   const barHtml =
+     clamped !== null
+-      ? `<div class="quota-bar-track ${status}"><div class="quota-bar-fill ${status} ${clamped > 0 ? "has-fill" : ""}" style="width:${clamped}%"></div></div>`
++      ? `<div class="quota-bar-track ${status}" style="--quota-pct:${clamped}%"><div class="quota-bar-fill ${status} ${clamped > 0 ? "has-fill" : ""}" style="width:${clamped}%"></div></div>`
+       : `<div class="quota-compact-spacer"></div>`;
+ 
+   const rawReset = tBackend(detail.planSubtext ?? "");
 @@ -8654,7 +8669,6 @@ function renderUpdateModal(): string {
          ${bodyHtml}
          <div class="modal-footer">
@@ -3592,10 +3610,115 @@ index bb5fa23..5605724 100644
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
 diff --git a/src/styles.css b/src/styles.css
-index 233b0d4..c35f41f 100644
+index 233b0d4..9545f82 100644
 --- a/src/styles.css
 +++ b/src/styles.css
-@@ -9868,35 +9868,6 @@ body,
+@@ -1105,7 +1105,13 @@ body,
+   min-width: 36px;
+   height: 4px;
+   border-radius: 999px;
+-  background: #e4eaf3;
++  --quota-fill: var(--primary);
++  --quota-track: #e4eaf3;
++  background: linear-gradient(
++    to right,
++    var(--quota-fill) 0 var(--quota-pct, 0%),
++    var(--quota-track) var(--quota-pct, 0%) 100%
++  );
+   overflow: hidden;
+ }
+ 
+@@ -1114,21 +1120,24 @@ body,
+ }
+ 
+ .quota-bar-track.extra {
+-  background: #ede9fe;
++  --quota-fill: #8b5cf6;
++  --quota-track: #ede9fe;
+ }
+ 
+ .quota-bar-track.low {
+-  background: #fdecc8;
++  --quota-fill: #f59e0b;
++  --quota-track: #fdecc8;
+ }
+ 
+ .quota-bar-track.critical {
+-  background: #fecaca;
++  --quota-fill: var(--danger);
++  --quota-track: #fecaca;
+ }
+ 
+ .quota-bar-fill {
+   height: 100%;
+   border-radius: 999px;
+-  background: var(--primary);
++  background: transparent;
+   transition: width 0.25s ease;
+ }
+ 
+@@ -1137,15 +1146,15 @@ body,
+ }
+ 
+ .quota-bar-fill.extra {
+-  background: #8b5cf6;
++  background: transparent;
+ }
+ 
+ .quota-bar-fill.low {
+-  background: #f59e0b;
++  background: transparent;
+ }
+ 
+ .quota-bar-fill.critical {
+-  background: var(--danger);
++  background: transparent;
+ }
+ 
+ .row-ops {
+@@ -8376,28 +8385,36 @@ body,
+   width: 38px;
+   height: 4px;
+   border-radius: 999px;
+-  background: rgba(148, 163, 184, 0.24);
++  --quota-fill: #07c160;
++  background: linear-gradient(
++    to right,
++    var(--quota-fill) 0 var(--quota-pct, 0%),
++    rgba(148, 163, 184, 0.24) var(--quota-pct, 0%) 100%
++  );
+   overflow: hidden;
+   flex-shrink: 0;
+ }
++.wx-quota-bar.low { --quota-fill: #f59e0b; }
++.wx-quota-bar.extra { --quota-fill: #6366f1; }
++.wx-quota-bar.limited { --quota-fill: #fa5151; }
+ 
+ .wx-quota-bar > i {
+   display: block;
+   height: 100%;
+   border-radius: 999px;
+-  background: #07c160;
++  background: transparent;
+ }
+ 
+ .wx-quota-bar.low > i {
+-  background: #f59e0b;
++  background: transparent;
+ }
+ 
+ .wx-quota-bar.extra > i {
+-  background: #6366f1;
++  background: transparent;
+ }
+ 
+ .wx-quota-bar.limited > i {
+-  background: #fa5151;
++  background: transparent;
+ }
+ 
+ .wx-quota-text {
+@@ -9868,35 +9885,6 @@ body,
    }
  }
  
@@ -3631,7 +3754,7 @@ index 233b0d4..c35f41f 100644
  .community-qr-placeholder {
    width: 216px;
    height: 160px;
-@@ -10032,10 +10003,6 @@ body,
+@@ -10032,10 +10020,6 @@ body,
    width: min(860px, calc(100vw - 48px));
  }
  
