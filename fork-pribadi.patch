@@ -1,5 +1,5 @@
 diff --git a/community.json b/community.json
-index 48a3bc35a475a85d7e9b8f0acccdf216e2c3a1c2..8e8446972cae733003c2a374494b8043e35860f5 100644
+index 48a3bc3..8e84469 100644
 --- a/community.json
 +++ b/community.json
 @@ -1,6 +1,6 @@
@@ -21,7 +21,7 @@ index 48a3bc35a475a85d7e9b8f0acccdf216e2c3a1c2..8e8446972cae733003c2a374494b8043
    "updatedAt": "2026-12-20"
  }
 diff --git a/index.html b/index.html
-index 659cab4cee8abcc7f13cce266b71480d619090b0..a45d6c5a921fb15a51115595ace7d16ce6b01154 100644
+index 659cab4..a45d6c5 100644
 --- a/index.html
 +++ b/index.html
 @@ -1,10 +1,10 @@
@@ -92,7 +92,7 @@ index 659cab4cee8abcc7f13cce266b71480d619090b0..a45d6c5a921fb15a51115595ace7d16c
        })();
      </script>
 diff --git a/package.json b/package.json
-index e4c78a64c0cd5b06c490040fdb2c03d580f108ec..464f21f0a68ffd16163eccf73f144a65122e514a 100644
+index e4c78a6..464f21f 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,7 +2,6 @@
@@ -104,7 +104,7 @@ index e4c78a64c0cd5b06c490040fdb2c03d580f108ec..464f21f0a68ffd16163eccf73f144a65
    "scripts": {
      "dev": "vite",
 diff --git a/scripts/sync-android-resources.mjs b/scripts/sync-android-resources.mjs
-index 61984c70cd523de06f24d6c4205a3c17d6143a5a..e6361a41335d3662feeb7f1122c2bb2b4710dddd 100644
+index 61984c7..e6361a4 100644
 --- a/scripts/sync-android-resources.mjs
 +++ b/scripts/sync-android-resources.mjs
 @@ -4,8 +4,8 @@ const source = new URL("../src-tauri/icons/android/", import.meta.url);
@@ -119,7 +119,7 @@ index 61984c70cd523de06f24d6c4205a3c17d6143a5a..e6361a41335d3662feeb7f1122c2bb2b
  cpSync(source, destination, { recursive: true });
  
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index c235c1acb4c79337bd77e7451e7d3e0dd04d8ee5..9045ab6a40fcf82ea82bec7127c7174c97995f94 100644
+index c235c1a..9045ab6 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -3,7 +3,6 @@ name = "multi-agent-account-manager"
@@ -131,7 +131,7 @@ index c235c1acb4c79337bd77e7451e7d3e0dd04d8ee5..9045ab6a40fcf82ea82bec7127c7174c
  [lib]
  name = "multi_agent_account_manager_lib"
 diff --git a/src-tauri/nsis/installer.nsi b/src-tauri/nsis/installer.nsi
-index 8857abc2f4fe0269c62f22b4e8bca5805fac6dba..6cc99500dc3d9469a906da512ef2962cf1eb1dc9 100644
+index 8857abc..6cc9950 100644
 --- a/src-tauri/nsis/installer.nsi
 +++ b/src-tauri/nsis/installer.nsi
 @@ -40,7 +40,7 @@ ${StrLoc}
@@ -144,7 +144,7 @@ index 8857abc2f4fe0269c62f22b4e8bca5805fac6dba..6cc99500dc3d9469a906da512ef2962c
  !define VERSIONWITHBUILD "{{version_with_build}}"
  !define HOMEPAGE "{{homepage}}"
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index a0da0b99a47e101ba1c78f481ef10a7e6e66d404..ef5a83a11190fef5bd5807dbfc528bce3f117067 100644
+index a0da0b9..ef5a83a 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
 @@ -1341,7 +1341,7 @@ async fn set_app_language(
@@ -193,8 +193,24 @@ index a0da0b99a47e101ba1c78f481ef10a7e6e66d404..ef5a83a11190fef5bd5807dbfc528bce
            .show_menu_on_left_click(false)
            .on_menu_event(|app_handle, event| match event.id().as_ref() {
              "tray_toggle" => SessionManager::toggle_main_window(app_handle),
+diff --git a/src-tauri/src/session_manager/cloud_sync.rs b/src-tauri/src/session_manager/cloud_sync.rs
+index 58dbe6d..b99b54a 100644
+--- a/src-tauri/src/session_manager/cloud_sync.rs
++++ b/src-tauri/src/session_manager/cloud_sync.rs
+@@ -444,7 +444,10 @@ impl SessionManager {
+         crate::providers::sync_custom_providers(&locked.store.custom_providers);
+       }
+ 
+-      for tpl in payload.prompt_templates {
++      for mut tpl in payload.prompt_templates {
++        // Multimora: templat bawaan Cina dari perangkat versi lama tidak
++        // boleh masuk lagi lewat sinkronisasi.
++        crate::storage::migrate_builtin_prompt_templates(std::slice::from_mut(&mut tpl));
+         if tpl.id.trim().is_empty()
+           || tpl.shortcut.trim().is_empty()
+           || tpl.title.trim().is_empty()
 diff --git a/src-tauri/src/session_manager/group_chat.rs b/src-tauri/src/session_manager/group_chat.rs
-index 7458e30c06e657fce26a7b7fc3ec5bf0eb0f04d8..d2d822bad046e92ee6344fcee6609d506e2582b5 100644
+index 7458e30..d2d822b 100644
 --- a/src-tauri/src/session_manager/group_chat.rs
 +++ b/src-tauri/src/session_manager/group_chat.rs
 @@ -120,8 +120,8 @@ impl SessionManager {
@@ -209,7 +225,7 @@ index 7458e30c06e657fce26a7b7fc3ec5bf0eb0f04d8..d2d822bad046e92ee6344fcee6609d50
        let _ = main_win.set_title(&title);
      }
 diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
-index 8b67eb643485b9ff0a1003a8124c5685d2129cae..f5161690e9cded728cec158b46cccd441226dbdb 100644
+index 8b67eb6..f516169 100644
 --- a/src-tauri/src/session_manager/mod.rs
 +++ b/src-tauri/src/session_manager/mod.rs
 @@ -39,7 +39,7 @@ use tokio::sync::Mutex;
@@ -245,11 +261,88 @@ index 8b67eb643485b9ff0a1003a8124c5685d2129cae..f5161690e9cded728cec158b46cccd44
      );
      let send_error = self.notification_text("发送测试通知失败", "Failed to send test notification");
      let task_error = self.notification_text("通知任务异常", "Notification task failed");
+diff --git a/src-tauri/src/session_manager/notes_desktop_tools.rs b/src-tauri/src/session_manager/notes_desktop_tools.rs
+index 97f6745..5771f77 100644
+--- a/src-tauri/src/session_manager/notes_desktop_tools.rs
++++ b/src-tauri/src/session_manager/notes_desktop_tools.rs
+@@ -3659,6 +3659,7 @@ impl SessionManager {
+       .filter(|s| !s.is_empty())
+       .unwrap_or(smart_default);
+     let target_lang_name = match target_lang {
++      "id" | "id-ID" => "Bahasa Indonesia",
+       "zh-CN" | "zh" => "简体中文",
+       "zh-TW" => "繁體中文",
+       "en" | "en-US" => "English",
+@@ -3823,6 +3824,10 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
+       "en" | "en-US" => latin >= 3 && latin * 100 >= letters * 60,
+       "ja" => kana >= 2,
+       "ko" => hangul >= 2,
++      // Multimora: Bahasa Indonesia dan Inggris sama-sama Latin, bedakan dari
++      // kata umum agar tulisan Indonesia diterjemahkan ke bahasa sekunder,
++      // sedangkan pesan Inggris tetap diterjemahkan ke Indonesia.
++      "id" | "id-ID" => looks_indonesian(text),
+       _ => false,
+     }
+   };
+@@ -3833,9 +3838,40 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
+   if !secondary.is_empty() && secondary != primary {
+     return secondary;
+   }
+-  if matches!(primary, "zh-CN" | "zh" | "zh-TW") {
+-    "en"
++  if matches!(primary, "en" | "en-US") {
++    "id"
+   } else {
+-    "zh-CN"
++    "en"
++  }
++}
++
++fn looks_indonesian(text: &str) -> bool {
++  const ID_WORDS: &[&str] = &[
++    "yang", "dan", "di", "ke", "dari", "ini", "itu", "saya", "aku", "kamu",
++    "tidak", "nggak", "ada", "untuk", "dengan", "adalah", "akan", "sudah",
++    "udah", "bisa", "atau", "juga", "pada", "dalam", "karena", "kalau",
++    "jadi", "mau", "lagi", "saja", "aja", "banget", "tolong", "terima",
++    "kasih", "besok", "hari", "nanti", "belum", "harus", "lebih", "sangat",
++  ];
++  const EN_WORDS: &[&str] = &[
++    "the", "and", "is", "are", "you", "i", "to", "of", "in", "that", "it",
++    "was", "for", "on", "with", "as", "be", "at", "have", "this", "from",
++    "or", "an", "by", "not", "but", "what", "all", "were", "when", "we",
++    "there", "can", "will", "your", "how", "do", "if", "please", "thanks",
++    "thank", "tomorrow", "today",
++  ];
++  let mut id_hits = 0usize;
++  let mut en_hits = 0usize;
++  for word in text
++    .split(|c: char| !c.is_ascii_alphabetic())
++    .filter(|w| !w.is_empty())
++  {
++    let lower = word.to_ascii_lowercase();
++    if ID_WORDS.contains(&lower.as_str()) {
++      id_hits += 1;
++    } else if EN_WORDS.contains(&lower.as_str()) {
++      en_hits += 1;
++    }
+   }
++  id_hits >= 2 && id_hits > en_hits
+ }
 diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
-index 977d0720e3426527a42cf4c1a7824706cde80024..cf7bcc283adc57356e1759a672ba1e6428495ee5 100644
+index 977d072..249bbd9 100644
 --- a/src-tauri/src/storage.rs
 +++ b/src-tauri/src/storage.rs
-@@ -741,7 +741,7 @@ pub struct AppSettings {
+@@ -263,7 +263,8 @@ fn default_translation_engine() -> String {
+ }
+ 
+ fn default_translation_target_lang() -> String {
+-  "zh-CN".to_string()
++  // Multimora: bahasa tujuan terjemahan bawaan Bahasa Indonesia.
++  "id".to_string()
+ }
+ 
+ fn default_translation_secondary_lang() -> String {
+@@ -741,7 +742,7 @@ pub struct AppSettings {
    pub minimize_to_tray: bool,
    #[serde(default)]
    pub prevent_sleep: bool,
@@ -258,7 +351,18 @@ index 977d0720e3426527a42cf4c1a7824706cde80024..cf7bcc283adc57356e1759a672ba1e64
    pub telemetry_enabled: bool,
    #[serde(default = "default_global_shortcut")]
    pub global_shortcut: String,
-@@ -810,7 +810,7 @@ impl Default for AppSettings {
+@@ -803,6 +804,10 @@ pub struct AppSettings {
+   pub translation_secondary_lang: String,
+   #[serde(default, skip_serializing_if = "Vec::is_empty")]
+   pub translation_muse_uuids: Vec<String>,
++  // Multimora: penanda migrasi sekali jalan bawaan terjemahan zh-CN -> id,
++  // agar pilihan bahasa eksplisit pengguna sesudahnya tidak ditimpa lagi.
++  #[serde(default)]
++  pub multimora_translation_default_migrated: bool,
+ }
+ 
+ impl Default for AppSettings {
+@@ -810,7 +815,7 @@ impl Default for AppSettings {
      Self {
        minimize_to_tray: true,
        prevent_sleep: false,
@@ -267,8 +371,192 @@ index 977d0720e3426527a42cf4c1a7824706cde80024..cf7bcc283adc57356e1759a672ba1e64
        global_shortcut: default_global_shortcut(),
        ui_zoom_percent: default_ui_zoom_percent(),
        download_directory: None,
+@@ -841,6 +846,7 @@ impl Default for AppSettings {
+       translation_target_lang: default_translation_target_lang(),
+       translation_secondary_lang: default_translation_secondary_lang(),
+       translation_muse_uuids: Vec::new(),
++      multimora_translation_default_migrated: false,
+     }
+   }
+ }
+@@ -1595,30 +1601,75 @@ pub fn default_prompt_templates() -> Vec<PromptTemplate> {
+     PromptTemplate {
+       id: "builtin-sum".to_string(),
+       shortcut: "sum".to_string(),
+-      title: "总结核心要点".to_string(),
+-      content: "请用条理清晰的分点方式总结以上内容的核心结论、关键数据与待办事项：\n".to_string(),
++      title: "Ringkas poin penting".to_string(),
++      content: "Ringkas isi di atas menjadi poin-poin yang rapi: kesimpulan utama, data penting, dan tindak lanjutnya:\n".to_string(),
+     },
+     PromptTemplate {
+       id: "builtin-tr".to_string(),
+       shortcut: "tr".to_string(),
+-      title: "中英专业翻译".to_string(),
+-      content: "请将以下内容自然准确地翻译为简体中文（如原文已是中文则译为地道英文），保留专业术语：\n".to_string(),
++      title: "Terjemahan profesional".to_string(),
++      content: "Terjemahkan isi berikut ke Bahasa Indonesia secara alami dan akurat (kalau aslinya sudah Bahasa Indonesia, terjemahkan ke Bahasa Inggris yang luwes), istilah teknisnya dipertahankan:\n".to_string(),
+     },
+     PromptTemplate {
+       id: "builtin-code".to_string(),
+       shortcut: "code".to_string(),
+-      title: "代码审查与优化".to_string(),
+-      content: "请审查以下代码或报错信息，指出潜在 bug、性能隐患并给出直接可运行的修改方案：\n".to_string(),
++      title: "Tinjau dan optimalkan kode".to_string(),
++      content: "Tinjau kode atau pesan error berikut, tunjukkan potensi bug dan risiko performanya, lalu beri perbaikan yang langsung bisa dijalankan:\n".to_string(),
+     },
+     PromptTemplate {
+       id: "builtin-polish".to_string(),
+       shortcut: "polish".to_string(),
+-      title: "润色与精简表达".to_string(),
+-      content: "请在不改变原意的前提下润色以下文案，使表达更简洁、专业且重点突出：\n".to_string(),
++      title: "Rapikan dan padatkan tulisan".to_string(),
++      content: "Rapikan tulisan berikut tanpa mengubah maknanya, buat lebih ringkas, profesional, dan poin utamanya menonjol:\n".to_string(),
+     },
+   ]
+ }
+ 
++// Multimora: templat bawaan lama berbahasa Cina yang tersimpan di perangkat
++// pengguna diganti versi Bahasa Indonesia. Hanya judul/isi yang masih persis
++// bawaan lama yang diganti; editan pengguna dipertahankan, templat yang sudah
++// dihapus tidak dimunculkan lagi.
++pub fn migrate_builtin_prompt_templates(templates: &mut [PromptTemplate]) {
++  const OLD_BUILTIN: [(&str, &str, &str); 4] = [
++    (
++      "builtin-sum",
++      "总结核心要点",
++      "请用条理清晰的分点方式总结以上内容的核心结论、关键数据与待办事项：\n",
++    ),
++    (
++      "builtin-tr",
++      "中英专业翻译",
++      "请将以下内容自然准确地翻译为简体中文（如原文已是中文则译为地道英文），保留专业术语：\n",
++    ),
++    (
++      "builtin-code",
++      "代码审查与优化",
++      "请审查以下代码或报错信息，指出潜在 bug、性能隐患并给出直接可运行的修改方案：\n",
++    ),
++    (
++      "builtin-polish",
++      "润色与精简表达",
++      "请在不改变原意的前提下润色以下文案，使表达更简洁、专业且重点突出：\n",
++    ),
++  ];
++  let defaults = default_prompt_templates();
++  for tpl in templates.iter_mut() {
++    let Some((_, old_title, old_content)) = OLD_BUILTIN.iter().find(|(id, _, _)| *id == tpl.id)
++    else {
++      continue;
++    };
++    let Some(fresh) = defaults.iter().find(|d| d.id == tpl.id) else {
++      continue;
++    };
++    if tpl.title == *old_title {
++      tpl.title = fresh.title.clone();
++    }
++    if tpl.content == *old_content {
++      tpl.content = fresh.content.clone();
++    }
++  }
++}
++
+ #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+ pub struct CustomProviderRecord {
+@@ -2394,6 +2445,13 @@ fn migrate_from_value(root: impl std::borrow::Borrow<Value>) -> Result<(Accounts
+     {
+       settings.translation_secondary_lang = lang2.chars().take(24).collect();
+     }
++    if let Some(migrated) = settings_obj
++      .get("multimoraTranslationDefaultMigrated")
++      .or_else(|| settings_obj.get("multimora_translation_default_migrated"))
++      .and_then(|v| v.as_bool())
++    {
++      settings.multimora_translation_default_migrated = migrated;
++    }
+     if let Some(arr) = settings_obj
+       .get("translationMuseUuids")
+       .or_else(|| settings_obj.get("translation_muse_uuids"))
+@@ -3605,6 +3663,22 @@ fn validate_legacy_counts(raw: &Value, store: &AccountsStoreFile) -> Result<(),
+ 
+ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
+   let (storage, mut store, mut startup_notice) = AccountStorage::open(path);
++  // Multimora: migrasi sekali jalan untuk pengguna lama (templat bawaan Cina
++  // dan bawaan bahasa tujuan terjemahan zh-CN). Hasilnya ikut tersimpan pada
++  // penyimpanan metadata berikutnya; sebelum itu migrasi ini idempoten.
++  migrate_builtin_prompt_templates(&mut store.prompt_templates);
++  if !store.settings.multimora_translation_default_migrated {
++    if matches!(
++      store.settings.translation_target_lang.trim(),
++      "" | "zh" | "zh-CN"
++    ) {
++      store.settings.translation_target_lang = default_translation_target_lang();
++    }
++    if store.settings.translation_secondary_lang.trim().is_empty() {
++      store.settings.translation_secondary_lang = default_translation_secondary_lang();
++    }
++    store.settings.multimora_translation_default_migrated = true;
++  }
+   let conflicts = detect_conflicts(&store.accounts);
+   if !conflicts.is_empty() {
+     store.last_committed = None;
+@@ -3616,10 +3690,53 @@ pub fn load_or_migrate_store(path: &Path) -> LoadedAccountsStore {
+ #[cfg(test)]
+ mod tests {
+   use super::{
+-    format_cue_role_uuid, migrate_from_value, parse_cue_role_uuid, GroupWorkflowMode, STORE_VERSION,
++    default_prompt_templates, format_cue_role_uuid, migrate_builtin_prompt_templates,
++    migrate_from_value, parse_cue_role_uuid, AppSettings, GroupWorkflowMode, PromptTemplate,
++    STORE_VERSION,
+   };
+   use serde_json::json;
+ 
++  #[test]
++  fn multimora_default_templates_and_translation_lang_are_indonesian() {
++    let defaults = default_prompt_templates();
++    assert_eq!(defaults.len(), 4);
++    assert!(defaults.iter().all(|t| !t.title.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c))));
++    assert_eq!(AppSettings::default().translation_target_lang, "id");
++    assert_eq!(AppSettings::default().translation_secondary_lang, "en");
++  }
++
++  #[test]
++  fn multimora_migrates_untouched_builtin_templates_only() {
++    let mut templates = vec![
++      PromptTemplate {
++        id: "builtin-sum".to_string(),
++        shortcut: "sum".to_string(),
++        title: "总结核心要点".to_string(),
++        content: "请用条理清晰的分点方式总结以上内容的核心结论、关键数据与待办事项：\n".to_string(),
++      },
++      PromptTemplate {
++        id: "builtin-code".to_string(),
++        shortcut: "code".to_string(),
++        title: "Judul editan saya".to_string(),
++        content: "请审查以下代码或报错信息，指出潜在 bug、性能隐患并给出直接可运行的修改方案：\n".to_string(),
++      },
++      PromptTemplate {
++        id: "custom-1".to_string(),
++        shortcut: "x".to_string(),
++        title: "总结核心要点".to_string(),
++        content: "请用条理清晰的分点方式总结以上内容的核心结论、关键数据与待办事项：\n".to_string(),
++      },
++    ];
++    migrate_builtin_prompt_templates(&mut templates);
++    assert_eq!(templates[0].title, "Ringkas poin penting");
++    assert!(templates[0].content.starts_with("Ringkas isi di atas"));
++    // Judul editan dipertahankan, isi bawaan lama tetap diganti.
++    assert_eq!(templates[1].title, "Judul editan saya");
++    assert!(templates[1].content.starts_with("Tinjau kode"));
++    // Templat buatan pengguna tidak disentuh walau isinya sama.
++    assert_eq!(templates[2].title, "总结核心要点");
++  }
++
+   #[test]
+   fn migrate_proxy_url_accepts_camel_snake_and_malformed_types() {
+     let raw = json!({
 diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
-index de6eaeb06adf1d6316d6bb366fc7d2dd0adf9163..2634863cbd8439c9cd5a96727b459e62803c55ee 100644
+index de6eaeb..2634863 100644
 --- a/src-tauri/src/updater.rs
 +++ b/src-tauri/src/updater.rs
 @@ -6,12 +6,33 @@ use tauri::AppHandle;
@@ -450,7 +738,7 @@ index de6eaeb06adf1d6316d6bb366fc7d2dd0adf9163..2634863cbd8439c9cd5a96727b459e62
    *guard = Some((std::time::Instant::now(), info.clone()));
    Ok(info)
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 54104561d9cd99d68dbb021e3059842f998f03d9..2c246e6a6a82a32d294942e7daa3955c98b17029 100644
+index 5410456..2c246e6 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -474,7 +762,7 @@ index 54104561d9cd99d68dbb021e3059842f998f03d9..2c246e6a6a82a32d294942e7daa3955c
      "macOS": {
        "minimumSystemVersion": "14.0"
 diff --git a/src/i18n.ts b/src/i18n.ts
-index bc81e4cffaede579ac089f809bf5f4954b50a0d5..b4cee091b791926f97444525c7fd70f30781e868 100644
+index bc81e4c..36cbe04 100644
 --- a/src/i18n.ts
 +++ b/src/i18n.ts
 @@ -1,22 +1,26 @@
@@ -564,9 +852,52 @@ index bc81e4cffaede579ac089f809bf5f4954b50a0d5..b4cee091b791926f97444525c7fd70f3
  }
  
  const CJK_RE = /[\u4e00-\u9fff]/;
-@@ -516,10 +548,13 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
+@@ -515,11 +547,56 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
+   [/^已将\s*(\d+)\s*个账号切回网页端模式$/, (_, n) => `Switched ${n} accounts back to web view mode`],
  ];
  
++// Multimora: pesan backend gabungan (hasil uji proxy/node) diterjemahkan per
++// frasa agar tidak bocor bahasa Cina ke antarmuka.
++const BACKEND_FRAGMENTS_ID: ReadonlyArray<readonly [string, string]> = [
++  ["系统网络连通", "Jaringan sistem terhubung"],
++  ["代理连通", "Proxy terhubung"],
++  ["节点连通", "Node terhubung"],
++  ["出口 IP 获取超时", "IP keluar timeout"],
++  ["出口 IP 被限流", "IP keluar kena batas laju"],
++  ["出口 IP", "IP keluar"],
++  ["测速未返回有效延迟", "Tes kecepatan tidak mengembalikan latensi valid"],
++  ["等待响应超时（节点延迟过高或无响应）", "Timeout menunggu respons (latensi node tinggi atau tidak merespons)"],
++  ["仅账号管理页可以检测代理延迟", "Deteksi latensi proxy hanya di halaman kelola akun"],
++  ["首连", "koneksi pertama"],
++  ["延迟", "latensi"],
++  ["获取超时", "timeout"],
++  ["超时", "timeout"],
++  ["连通", "terhubung"],
++];
++const BACKEND_FRAGMENTS_EN: ReadonlyArray<readonly [string, string]> = [
++  ["系统网络连通", "System network connected"],
++  ["代理连通", "Proxy connected"],
++  ["节点连通", "Node connected"],
++  ["出口 IP 获取超时", "Exit IP timed out"],
++  ["出口 IP 被限流", "Exit IP rate limited"],
++  ["出口 IP", "Exit IP"],
++  ["测速未返回有效延迟", "Speed test returned no valid latency"],
++  ["等待响应超时（节点延迟过高或无响应）", "Response timed out (node latency too high or unresponsive)"],
++  ["仅账号管理页可以检测代理延迟", "Proxy latency test is only available on the account manager page"],
++  ["首连", "first connect"],
++  ["延迟", "latency"],
++  ["获取超时", "timed out"],
++  ["超时", "timed out"],
++  ["连通", "connected"],
++];
++
++function translateBackendFragments(source: string): string {
++  const fragments = language === "id-ID" ? BACKEND_FRAGMENTS_ID : BACKEND_FRAGMENTS_EN;
++  let out = source;
++  for (const [from, to] of fragments) out = out.split(from).join(to);
++  return out;
++}
++
  export function tBackend(source: string): string {
 -  if (language !== "en" || !source || !CJK_RE.test(source)) {
 +  if (language === "zh-CN" || !source || !CJK_RE.test(source)) {
@@ -579,21 +910,21 @@ index bc81e4cffaede579ac089f809bf5f4954b50a0d5..b4cee091b791926f97444525c7fd70f3
    if (Object.hasOwn(translations, trimmed)) {
      return translations[trimmed];
    }
-@@ -529,10 +564,10 @@ export function tBackend(source: string): string {
+@@ -529,10 +606,10 @@ export function tBackend(source: string): string {
    for (const [re, formatter] of BACKEND_PATTERN_RULES) {
      const match = trimmed.match(re);
      if (match) {
 -      return formatter(...match);
-+      return stripHan(formatter(...match));
++      return stripHan(translateBackendFragments(formatter(...match)));
      }
    }
 -  return source;
-+  return stripHan(source);
++  return stripHan(translateBackendFragments(source));
  }
  
  export function tError(err: unknown): string {
 diff --git a/src/locales/en.ts b/src/locales/en.ts
-index 8ab81ef50917c9fee2834c41d02394c1efdcfa74..9efa81d308611ba931852f5321c31025cc952da0 100644
+index 8ab81ef..9efa81d 100644
 --- a/src/locales/en.ts
 +++ b/src/locales/en.ts
 @@ -37,7 +37,7 @@ export const english = {
@@ -758,7 +1089,7 @@ index 8ab81ef50917c9fee2834c41d02394c1efdcfa74..9efa81d308611ba931852f5321c31025
  } as const;
 diff --git a/src/locales/id.ts b/src/locales/id.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..d2cf8e68e967e2e609585a2ef4f19fcbb9d28ac2
+index 0000000..d2cf8e6
 --- /dev/null
 +++ b/src/locales/id.ts
 @@ -0,0 +1,1988 @@
@@ -2751,7 +3082,7 @@ index 0000000000000000000000000000000000000000..d2cf8e68e967e2e609585a2ef4f19fcb
 +  "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。": "Grup 1 dan 2 penuh — gabung Grup 3: QQ 1138663613, pindai WeChat Grup 3, atau tambah QQ penulis 550964438 / WeChat.",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a5e8087e7 100644
+index bb5fa23..5605724 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -699,6 +699,8 @@ type ModalMode =
@@ -2789,10 +3120,11 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
        }
        return chunks.join("\n\n").slice(0, 50_000);
      } finally {
-@@ -2103,7 +2104,10 @@ const ICON_PANEL_RIGHT_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24"
+@@ -2102,8 +2103,10 @@ const ICON_PANEL_RIGHT_OPEN = `<svg width="15" height="15" viewBox="0 0 24 24" f
+ const ICON_PANEL_RIGHT_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="10 9 13 12 10 15"/></svg>`;
  const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
  const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
- const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
+-const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
 -const ICON_SPONSOR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
 +// Traktir kopi pengembang Multimora (lynk.id bray).
 +const LYNK_TREAT_URL = "https://lynk.id/yansenid/vxk7q8lgjy0e";
@@ -2801,20 +3133,30 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
  const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
  const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
  const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
-@@ -4513,7 +4517,12 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
+@@ -4302,6 +4305,7 @@ function renderGroupAvatarGrid(
+ }
+ 
+ async function openCommunityModal(force = false): Promise<void> {
++  if (MULTIMORA_HIDE_UPSTREAM_COMMUNITY) return;
+   await setModal({ kind: "community", loading: true, data: null });
+   try {
+     const data = await invoke<CommunityQrInfo>("get_community_qr", { force });
+@@ -4513,7 +4517,14 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
  let welfareRefreshSeq = 0;
  let welfareRefreshInFlight: Promise<void> | null = null;
  
 +// Multimora: sponsor/undian upstream disembunyikan. Flag boolean (bukan
 +// return langsung) agar badan fungsi upstream tetap lolos pemeriksaan tipe.
 +const MULTIMORA_HIDE_UPSTREAM_WELFARE: boolean = true;
++// Multimora: komunitas QQ/WeChat upstream disembunyikan (bukan komunitas kita).
++const MULTIMORA_HIDE_UPSTREAM_COMMUNITY: boolean = true;
 +
  async function refreshWelfareData(force = false, silent = true): Promise<void> {
 +  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return;
    if (welfareRefreshInFlight && !force) {
      return welfareRefreshInFlight;
    }
-@@ -4594,6 +4603,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
+@@ -4594,6 +4605,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
  }
  
  async function openSponsorsModal(force = false): Promise<void> {
@@ -2822,7 +3164,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    trackSponsorImpressions(getActiveWelfareSponsors(), "welfare");
    await setModal({
      kind: "sponsors",
-@@ -4617,6 +4627,7 @@ async function openSponsorsModal(force = false): Promise<void> {
+@@ -4617,6 +4629,7 @@ async function openSponsorsModal(force = false): Promise<void> {
  }
  
  async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false): Promise<void> {
@@ -2830,7 +3172,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    const hasRound = hasActiveLotteryRound();
    const unclaimed = getUnclaimedWinsCount();
    const forceWinsAllowed = preferredTab === "wins";
-@@ -4655,6 +4666,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
+@@ -4655,6 +4668,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
  }
  
  function renderSponsorsTopbarChip(): string {
@@ -2838,7 +3180,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    const entry = getSponsorsEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -4664,6 +4676,7 @@ function renderSponsorsTopbarChip(): string {
+@@ -4664,6 +4678,7 @@ function renderSponsorsTopbarChip(): string {
  }
  
  function renderWelfareTopbarChip(): string {
@@ -2846,7 +3188,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    const entry = getWelfareEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -4673,6 +4686,7 @@ function renderWelfareTopbarChip(): string {
+@@ -4673,6 +4688,7 @@ function renderWelfareTopbarChip(): string {
  }
  
  function renderMobileWelfareEntry(): string {
@@ -2854,7 +3196,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    const spEntry = getSponsorsEntryDisplay();
    const wfEntry = getWelfareEntryDisplay();
    const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
-@@ -4819,6 +4833,7 @@ function renderSponsorCardsHtml(
+@@ -4819,6 +4835,7 @@ function renderSponsorCardsHtml(
  }
  
  function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
@@ -2862,7 +3204,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    const hasCoupon = items.some((it) => Boolean(it.couponCode));
-@@ -4831,6 +4846,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
+@@ -4831,6 +4848,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
  }
  
  function renderProxyPoolIpSponsorPanel(): string {
@@ -2870,7 +3212,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    return `
-@@ -4845,7 +4861,7 @@ function renderProxyPoolIpSponsorPanel(): string {
+@@ -4845,7 +4863,7 @@ function renderProxyPoolIpSponsorPanel(): string {
  }
  
  function renderAppLogoSvg(className: string): string {
@@ -2879,10 +3221,13 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
  }
  
  function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
-@@ -5068,8 +5084,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
-         <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1138663613")}" type="button">
-           ${ICON_COMMUNITY}
-         </button>
+@@ -5065,11 +5083,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+                </button>`
+             : ""
+         }
+-        <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1138663613")}" type="button">
+-          ${ICON_COMMUNITY}
+-        </button>
 -        <button id="sponsor-btn" class="wx-rail-util-btn" title="${tHtml("Token 赞助 · 支持项目持续维护")}" type="button">
 -          ${ICON_SPONSOR}
 +        <button id="treat-btn" class="wx-rail-util-btn" title="${tHtml("请开发者喝咖啡")}" type="button">
@@ -2890,7 +3235,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
          </button>
          <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
            ${ICON_SETTINGS}
-@@ -5247,7 +5263,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+@@ -5247,7 +5262,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
                : `<span class="computer-control-dot" aria-hidden="true"></span>`;
            return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
          })()}
@@ -2899,7 +3244,43 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
-@@ -8762,27 +8778,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -8654,7 +8669,6 @@ function renderUpdateModal(): string {
+         ${bodyHtml}
+         <div class="modal-footer">
+           <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
+-          <button id="update-community-btn" class="btn" type="button">${tHtml("交流群")}</button>
+           ${pageBtn}
+           ${primaryBtn}
+         </div>
+@@ -8704,12 +8718,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+   }
+   if (modal.kind === "community") {
+     const info = modal.data;
+-    const qqQrSrc = info?.qrDataUrl || "/community-qr.jpg";
+-    const wechatQrSrc = info?.wechatQrDataUrl || "/community-wechat-qr.jpg";
+-    const qqQr2Src = info?.qr2DataUrl || "/community-qr-2.jpg";
+-    const wechatQr2Src = info?.wechatQr2DataUrl || "/community-wechat-qr-2.jpg";
+-    const groupNumber = info?.wechatId || "550964438";
+-    const groupNumber2 = info?.qqGroup2 || "1138663613";
++    const qqQrSrc = info?.qrDataUrl || "";
++    const wechatQrSrc = info?.wechatQrDataUrl || "";
++    const qqQr2Src = info?.qr2DataUrl || "";
++    const wechatQr2Src = info?.wechatQr2DataUrl || "";
++    const groupNumber = info?.wechatId || "";
++    const groupNumber2 = info?.qqGroup2 || "";
+     const telegramUrl = info?.telegramUrl || "https://t.me/+MvesIGdQFGxiODk9";
+     const qrBody = modal.loading
+       ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新交流群二维码…")}</span></div>`
+@@ -8740,7 +8754,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <div class="modal-title">${escapeHtml(t(info?.title || "加入「叠号」AI交流群"))}</div>
+           <div class="modal-desc">${escapeHtml(t(info?.subtitle || "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法"))}</div>
+           <div class="community-qr-stage">${qrBody}</div>
+-          <div class="community-tip-box">${escapeHtml(t(info?.groupTip || "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。"))}</div>
++          <div class="community-tip-box">${escapeHtml(t(info?.groupTip || ""))}</div>
+           <div class="community-wechat-row">
+             <span>${tHtml("QQ 3群：")}<code>${escapeHtml(groupNumber2)}</code></span>
+             <button class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber2)}" type="button">${tHtml("复制群号")}</button>
+@@ -8762,27 +8776,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        </div>
      `;
    }
@@ -2947,7 +3328,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
            </div>
-@@ -8854,7 +8872,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -8854,7 +8870,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
@@ -2956,7 +3337,16 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
              <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
            </div>
          </div>
-@@ -9966,6 +9984,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9353,7 +9369,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           ${modalSubtitle ? `<div class="modal-desc">${escapeHtml(modalSubtitle)}</div>` : ""}
+           ${tabsHtml}
+           ${modal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>` : ""}
+-          ${modal.message ? `<div class="relay-proxy-status">${escapeHtml(modal.message)}</div>` : ""}
++          ${modal.message ? `<div class="relay-proxy-status">${escapeHtml(tBackend(modal.message))}</div>` : ""}
+           <div class="welfare-modal-scroll">${bodyHtml}</div>
+           <div class="modal-footer">
+             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
+@@ -9966,6 +9982,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -2964,34 +3354,90 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
          </select>
        </label>
        <div class="appearance-section">
-@@ -10535,9 +10554,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
-                     <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
-                     <span>${tHtml("AI 交流群")}</span>
+@@ -9998,6 +10015,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+         <label class="setting-row" for="modal-translation-lang">
+           <span class="setting-label">${tHtml("接收消息默认译为")}</span>
+           <select id="modal-translation-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
++            <option value="id" ${modal.translationTargetLang === "id" || modal.translationTargetLang === "id-ID" ? "selected" : ""}>Bahasa Indonesia (id)</option>
+             <option value="zh-CN" ${modal.translationTargetLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
+             <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>English (en)</option>
+             <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
+@@ -10009,6 +10027,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           <span class="setting-label">${tHtml("已是默认语言时互译为（含输入框）")}</span>
+           <select id="modal-translation-secondary-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
+             <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>English (en)</option>
++            <option value="id" ${modal.translationSecondaryLang === "id" || modal.translationSecondaryLang === "id-ID" ? "selected" : ""}>Bahasa Indonesia (id)</option>
+             <option value="zh-CN" ${modal.translationSecondaryLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
+             <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
+             <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
+@@ -10531,13 +10550,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                   )
+                   .join("")}
+                 <div class="settings-nav-footer">
+-                  <button id="settings-community-btn" class="settings-nav-link" type="button" title="${tHtml("QQ 群 1138663613 · 微信群 · Telegram 群")}">
+-                    <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
+-                    <span>${tHtml("AI 交流群")}</span>
++                  <button id="settings-treat-btn" class="settings-nav-link" type="button">
++                    <span class="settings-nav-link-icon">${ICON_ABOUT}</span>
++                    <span>${tHtml("请开发者喝咖啡")}</span>
                    </button>
 -                  <button id="settings-sponsor-btn" class="settings-nav-link" type="button" title="${tHtml("微信支付 · 支付宝 · 币安支付")}">
 -                    <span class="settings-nav-link-icon">${ICON_SPONSOR}</span>
 -                    <span>${tHtml("Token 赞助")}</span>
-+                  <button id="settings-treat-btn" class="settings-nav-link" type="button">
-+                    <span class="settings-nav-link-icon">${ICON_ABOUT}</span>
-+                    <span>${tHtml("请开发者喝咖啡")}</span>
-+                  </button>
 +                  <button id="settings-about-btn" class="settings-nav-link" type="button">
 +                    <span class="settings-nav-link-icon">${ICON_ABOUT}</span>
 +                    <span>${tHtml("关于 Multimora")}</span>
                    </button>
                    <button id="settings-update-btn" class="settings-nav-link" type="button">
                      <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
-@@ -12866,7 +12889,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10718,7 +10737,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                   }
+                 `
+             }
+-            ${testRes ? `<div id="proxy-test-result" class="proxy-test-box ${testRes.ok ? "ok" : "err"}">${escapeHtml(testRes.message)}</div>` : ""}
++            ${testRes ? `<div id="proxy-test-result" class="proxy-test-box ${testRes.ok ? "ok" : "err"}">${escapeHtml(tBackend(testRes.message))}</div>` : ""}
+             <div class="modal-hint">${
+               selectedPool
+                 ? tHtml("固定节点后该账号优先走所选节点；若全部池节点挂掉则拦截直连。点击「测速查IP」可实时验证命中节点与出口 IP。")
+@@ -12053,7 +12072,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       if (!result) return "";
+       if (result.ok) {
+         const cls = result.latencyMs < 300 ? "fast" : result.latencyMs <= 1000 ? "medium" : "slow";
+-        return `<span class="pool-sub-latency ${cls}" title="${escapeHtml(result.message || `${result.latencyMs}ms`)}">${result.latencyMs}ms</span>`;
++        return `<span class="pool-sub-latency ${cls}" title="${escapeHtml(tBackend(result.message || `${result.latencyMs}ms`))}">${result.latencyMs}ms</span>`;
+       }
+       const shortErr = /403|451|受限|封锁|拦截/.test(result.message)
+         ? t("受限")
+@@ -12064,7 +12083,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+             : /\btimeout\b(?!\s*=)|超时/i.test(result.message)
+               ? t("超时")
+               : t("失败");
+-      return `<span class="pool-sub-latency err" title="${escapeHtml(result.message)}">${shortErr}</span>`;
++      return `<span class="pool-sub-latency err" title="${escapeHtml(tBackend(result.message))}">${shortErr}</span>`;
+     };
+ 
+     const relayPool = ppModal.relayPoolIdDraft
+@@ -12239,7 +12258,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                               ${ppModal.testResults
+                                 .map(
+                                   (r) =>
+-                                    `<div class="pool-test-item ${r.ok ? "ok" : "err"}"><span class="pool-test-url">${escapeHtml(r.proxy)}</span><span>${r.ok ? `${r.latencyMs}ms` : escapeHtml(r.message)}</span></div>`
++                                    `<div class="pool-test-item ${r.ok ? "ok" : "err"}"><span class="pool-test-url">${escapeHtml(r.proxy)}</span><span>${r.ok ? `${r.latencyMs}ms` : escapeHtml(tBackend(r.message))}</span></div>`
+                                 )
+                                 .join("")}
+                             </div>`
+@@ -12865,8 +12884,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
        { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
        { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
-       { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
+-      { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
 -      { label: t("Token 赞助支持"), tag: t("赞赏"), action: "open-sponsor" },
 +      { label: t("请开发者喝咖啡"), tag: t("咖啡"), action: "open-treat" },
 +      { label: t("关于 Multimora"), tag: t("关于"), action: "open-about" },
      ];
      for (const qc of quickCmds) {
        if (!q || qc.label.toLowerCase().includes(q)) {
-@@ -13024,21 +13048,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13024,21 +13043,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
            </div>
  
@@ -3013,31 +3459,49 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
  
            ${
              proPluginAvailable && showProUi
-@@ -14179,11 +14188,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -13253,11 +13257,11 @@ function renderAccountRowHtml(
+     } else if (health.ok) {
+       const msText = typeof health.latencyMs === "number" ? `${health.latencyMs}ms` : t("已连通");
+       const label = boundPool
+-        ? `${health.message}`
++        ? tBackend(health.message)
+         : t("代理正常 · {0} ({1})", msText, acc.proxyUrl);
+       proxyBadgeHtml = `<span class="proxy-status-icon is-ok" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
+     } else {
+-      const label = boundPool ? health.message : t("代理异常 · {0} ({1})", health.message, acc.proxyUrl);
++      const label = boundPool ? tBackend(health.message) : t("代理异常 · {0} ({1})", tBackend(health.message), acc.proxyUrl);
+       proxyBadgeHtml = `<span class="proxy-status-icon is-err" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
+     }
+   }
+@@ -14171,19 +14175,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+             ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
+             <span class="me-cell-arrow">›</span>
+           </button>
+-          <button id="community-btn" class="me-cell" type="button">
+-            <span class="me-cell-icon">${ICON_COMMUNITY}</span>
++          <button id="treat-btn" class="me-cell" type="button">
++            <span class="me-cell-icon">${ICON_ABOUT}</span>
+             <span class="me-cell-main">
+-              <span class="me-cell-label">${tHtml("AI 交流群")}</span>
+-              <span class="me-cell-sub">${tHtml("QQ 群 1138663613 · 微信群 · Telegram 群")}</span>
++              <span class="me-cell-label">${tHtml("请开发者喝咖啡")}</span>
++              <span class="me-cell-sub">${tHtml("通过 lynk.id 自愿支持")}</span>
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
 -          <button id="sponsor-btn" class="me-cell" type="button">
 -            <span class="me-cell-icon">${ICON_SPONSOR}</span>
-+          <button id="treat-btn" class="me-cell" type="button">
++          <button id="about-btn" class="me-cell" type="button">
 +            <span class="me-cell-icon">${ICON_ABOUT}</span>
              <span class="me-cell-main">
 -              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
 -              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
-+              <span class="me-cell-label">${tHtml("请开发者喝咖啡")}</span>
-+              <span class="me-cell-sub">${tHtml("通过 lynk.id 自愿支持")}</span>
-+            </span>
-+            <span class="me-cell-arrow">›</span>
-+          </button>
-+          <button id="about-btn" class="me-cell" type="button">
-+            <span class="me-cell-icon">${ICON_ABOUT}</span>
-+            <span class="me-cell-main">
 +              <span class="me-cell-label">${tHtml("关于 Multimora")}</span>
 +              <span class="me-cell-sub">${tHtml("开源许可证 Apache-2.0")}</span>
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -19594,17 +19611,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19594,17 +19598,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      void openCommunityModal(false);
    });
  
@@ -3078,7 +3542,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    });
  
    document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
-@@ -19639,7 +19675,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -19639,7 +19662,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
@@ -3087,7 +3551,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
    });
  
    document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
-@@ -21674,7 +21710,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -21674,7 +21697,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -3096,7 +3560,16 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -21762,7 +21798,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -21712,7 +21735,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       imWechatQrStatus: null,
+       imWechatQrPolling: false,
+       translationEngine: state.settings.translationEngine || "free",
+-      translationTargetLang: state.settings.translationTargetLang || "zh-CN",
++      translationTargetLang: state.settings.translationTargetLang || "id",
+       translationSecondaryLang: state.settings.translationSecondaryLang || "en",
+       translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
+     };
+@@ -21762,7 +21785,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -3105,7 +3578,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -28942,8 +28978,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -28942,8 +28965,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          cycleThemeMode();
        } else if (act === "open-community") {
          await openCommunityModal(false);
@@ -3119,7 +3592,7 @@ index bb5fa235656dd34b7251be0644eef88515a1d9d4..a74f124bd86501fe91026c5b28642b8a
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
 diff --git a/src/styles.css b/src/styles.css
-index 233b0d4193885ad65792a5ce337dc5face998487..c35f41f36ed2426e2c4b73eea78796674d826af9 100644
+index 233b0d4..c35f41f 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -9868,35 +9868,6 @@ body,
@@ -3170,7 +3643,7 @@ index 233b0d4193885ad65792a5ce337dc5face998487..c35f41f36ed2426e2c4b73eea7879667
    width: min(680px, calc(100vw - 48px));
  }
 diff --git a/thanks.json b/thanks.json
-index 4ff8d541feab3e5c749bd9771af799a0fa5aca2e..19b933e06de7d1f726e6b6d523a21a9909f062b9 100644
+index 4ff8d54..19b933e 100644
 --- a/thanks.json
 +++ b/thanks.json
 @@ -1,7 +1,7 @@
