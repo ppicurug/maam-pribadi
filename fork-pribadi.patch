@@ -92,13 +92,13 @@ index 659cab4..a45d6c5 100644
        })();
      </script>
 diff --git a/package.json b/package.json
-index e4c78a6..464f21f 100644
+index 641c8de..00b1ecb 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,7 +2,6 @@
    "name": "multi-agent-account-manager",
    "private": true,
-   "version": "0.9.7",
+   "version": "0.9.8",
 -  "homepage": "https://diehao.ldjx7.qzz.io",
    "type": "module",
    "scripts": {
@@ -119,11 +119,11 @@ index 61984c7..e6361a4 100644
  cpSync(source, destination, { recursive: true });
  
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index c235c1a..9045ab6 100644
+index 758b2f3..bbe2f3f 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -3,7 +3,6 @@ name = "multi-agent-account-manager"
- version = "0.9.7"
+ version = "0.9.8"
  edition = "2021"
  rust-version = "1.85"
 -homepage = "https://diehao.ldjx7.qzz.io"
@@ -458,10 +458,10 @@ index 9055abd..0714023 100644
        ImCommand::ListMembers => {
          if cfg.target_kind != ImChannelTargetKind::Group || cfg.target_group_id.is_none() {
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index a0da0b9..ef5a83a 100644
+index 2f5ecd6..6cd14d3 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -1341,7 +1341,7 @@ async fn set_app_language(
+@@ -1345,7 +1345,7 @@ async fn set_app_language(
      return Err("Only the account manager can change the app language".to_string());
    }
    let english = match language.as_str() {
@@ -470,7 +470,7 @@ index a0da0b9..ef5a83a 100644
      "zh-CN" => false,
      _ => return Err("Unsupported app language".to_string()),
    };
-@@ -1349,10 +1349,12 @@ async fn set_app_language(
+@@ -1353,10 +1353,12 @@ async fn set_app_language(
  
    #[cfg(desktop)]
    {
@@ -486,7 +486,7 @@ index a0da0b9..ef5a83a 100644
      };
      let items = app.state::<TrayItems>();
      items.toggle.set_text(toggle).map_err(|err| err.to_string())?;
-@@ -3595,9 +3597,9 @@ pub fn run() {
+@@ -3751,9 +3753,9 @@ pub fn run() {
          use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
          use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
  
@@ -498,7 +498,7 @@ index a0da0b9..ef5a83a 100644
          let tray_menu = Menu::with_items(app, &[&toggle_item, &sep_item, &quit_item])?;
          let tray_icon = match app.default_window_icon().cloned() {
            Some(icon) => icon,
-@@ -3606,7 +3608,7 @@ pub fn run() {
+@@ -3762,7 +3764,7 @@ pub fn run() {
          let _tray = TrayIconBuilder::with_id("main-tray")
            .icon(tray_icon)
            .menu(&tray_menu)
@@ -585,10 +585,10 @@ index 3dc0756..f9300fa 100644
            if finished_replies.len() == 1 {
              return Ok(finished_replies[0].2.clone());
 diff --git a/src-tauri/src/session_manager/cloud_sync.rs b/src-tauri/src/session_manager/cloud_sync.rs
-index 58dbe6d..b99b54a 100644
+index 17d255c..75d0854 100644
 --- a/src-tauri/src/session_manager/cloud_sync.rs
 +++ b/src-tauri/src/session_manager/cloud_sync.rs
-@@ -444,7 +444,10 @@ impl SessionManager {
+@@ -464,7 +464,10 @@ impl SessionManager {
          crate::providers::sync_custom_providers(&locked.store.custom_providers);
        }
  
@@ -601,7 +601,7 @@ index 58dbe6d..b99b54a 100644
            || tpl.shortcut.trim().is_empty()
            || tpl.title.trim().is_empty()
 diff --git a/src-tauri/src/session_manager/direct_chat.rs b/src-tauri/src/session_manager/direct_chat.rs
-index 7a13bde..5bed981 100644
+index eda5ec0..f1208bc 100644
 --- a/src-tauri/src/session_manager/direct_chat.rs
 +++ b/src-tauri/src/session_manager/direct_chat.rs
 @@ -539,7 +539,7 @@ impl SessionManager {
@@ -622,7 +622,7 @@ index 7a13bde..5bed981 100644
          history.join("\n"),
          latest_user_content
        ))
-@@ -1635,7 +1635,7 @@ impl SessionManager {
+@@ -1636,7 +1636,7 @@ impl SessionManager {
        let last_remote_event_id = locked.store.cue_direct_chats[pos].last_remote_event_id.clone();
        let mut ctx_prompt = if key.provider_id.is_muse() || key.provider_id.is_external() {
          let base_p = if content.is_empty() && !atts.is_empty() {
@@ -631,7 +631,7 @@ index 7a13bde..5bed981 100644
          } else {
            content.as_str()
          };
-@@ -1658,7 +1658,7 @@ impl SessionManager {
+@@ -1678,7 +1678,7 @@ impl SessionManager {
          let note_prefix = note_agent::build_note_index_prompt(&locked.store.notes);
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if content.is_empty() && !atts.is_empty() {
@@ -640,7 +640,7 @@ index 7a13bde..5bed981 100644
            } else {
              content.clone()
            }
-@@ -1671,7 +1671,7 @@ impl SessionManager {
+@@ -1691,7 +1691,7 @@ impl SessionManager {
            crate::desktop_tools::reset_chat_desktop_session(&chat_key);
            let base_user = ctx_prompt.take().unwrap_or_else(|| {
              if content.is_empty() && !atts.is_empty() {
@@ -649,7 +649,7 @@ index 7a13bde..5bed981 100644
              } else {
                content.clone()
              }
-@@ -1683,7 +1683,7 @@ impl SessionManager {
+@@ -1703,7 +1703,7 @@ impl SessionManager {
        if let Some(ref attach_note) = cached_attach_note {
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if content.is_empty() && !atts.is_empty() {
@@ -658,7 +658,7 @@ index 7a13bde..5bed981 100644
            } else {
              content.clone()
            }
-@@ -1838,9 +1838,9 @@ impl SessionManager {
+@@ -1867,9 +1867,9 @@ impl SessionManager {
              let uuid_ap = channel_key.uuid.clone();
              let mid_ap = assistant_msg_id.to_string();
              let loop_sys = if include_desktop_tools {
@@ -670,7 +670,7 @@ index 7a13bde..5bed981 100644
              };
              let loop_res = crate::group_transport::execute_openai_computer_use_loop(
                ext,
-@@ -1914,7 +1914,7 @@ impl SessionManager {
+@@ -1943,7 +1943,7 @@ impl SessionManager {
          let _ = (&cu_settings, &mcp_servers);
          crate::group_transport::execute_openai_api_turn_with_attachments(
            ext,
@@ -679,7 +679,7 @@ index 7a13bde..5bed981 100644
            prompt_to_send,
            attachments,
            move |partial| {
-@@ -2307,7 +2307,7 @@ impl SessionManager {
+@@ -2336,7 +2336,7 @@ impl SessionManager {
                      uuid: account.uuid.clone(),
                    };
                    let proto_prompt = if let Some(ref prefix) = cu_prefix_for_proto {
@@ -688,7 +688,7 @@ index 7a13bde..5bed981 100644
                      if !is_desktop_followup {
                        crate::desktop_tools::reset_chat_desktop_session(&brain_chat_key);
                      }
-@@ -3454,7 +3454,7 @@ impl SessionManager {
+@@ -3484,7 +3484,7 @@ impl SessionManager {
        };
        let mut ctx_prompt = if key.provider_id.is_muse() || key.provider_id.is_external() {
          let base_p = if prompt.is_empty() && !retry_atts.is_empty() {
@@ -697,7 +697,7 @@ index 7a13bde..5bed981 100644
          } else {
            prompt.as_str()
          };
-@@ -3477,7 +3477,7 @@ impl SessionManager {
+@@ -3525,7 +3525,7 @@ impl SessionManager {
          let note_prefix = note_agent::build_note_index_prompt(&locked.store.notes);
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if prompt.is_empty() && !retry_atts.is_empty() {
@@ -706,7 +706,7 @@ index 7a13bde..5bed981 100644
            } else {
              prompt.clone()
            }
-@@ -3490,7 +3490,7 @@ impl SessionManager {
+@@ -3538,7 +3538,7 @@ impl SessionManager {
            crate::desktop_tools::reset_chat_desktop_session(&chat_key);
            let base_user = ctx_prompt.take().unwrap_or_else(|| {
              if prompt.is_empty() && !retry_atts.is_empty() {
@@ -715,7 +715,7 @@ index 7a13bde..5bed981 100644
              } else {
                prompt.clone()
              }
-@@ -3502,7 +3502,7 @@ impl SessionManager {
+@@ -3550,7 +3550,7 @@ impl SessionManager {
        if let Some(ref attach_note) = retry_cached_attach_note {
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if prompt.is_empty() && !retry_atts.is_empty() {
@@ -725,7 +725,7 @@ index 7a13bde..5bed981 100644
              prompt.clone()
            }
 diff --git a/src-tauri/src/session_manager/group_chat.rs b/src-tauri/src/session_manager/group_chat.rs
-index 7458e30..deee66a 100644
+index b83ac72..3ce2405 100644
 --- a/src-tauri/src/session_manager/group_chat.rs
 +++ b/src-tauri/src/session_manager/group_chat.rs
 @@ -120,8 +120,8 @@ impl SessionManager {
@@ -808,7 +808,7 @@ index 7458e30..deee66a 100644
          let count = line.chars().count();
          if total_chars + count > max_chars && !skill_lines.is_empty() {
            break;
-@@ -4192,9 +4192,9 @@ impl SessionManager {
+@@ -4212,9 +4212,9 @@ impl SessionManager {
          Self::format_safe_speaker_label(&raw_speaker, qm.sender.as_ref())
        };
        Some(if is_hark {
@@ -820,7 +820,7 @@ index 7458e30..deee66a 100644
        })
      });
  
-@@ -4244,9 +4244,9 @@ impl SessionManager {
+@@ -4264,9 +4264,9 @@ impl SessionManager {
              seen_speakers.insert(base_mk);
              mentioned_msg_ids.insert(latest.id.clone());
              mentioned_blocks.push(if is_hark {
@@ -832,7 +832,7 @@ index 7458e30..deee66a 100644
              });
            }
          }
-@@ -4288,26 +4288,26 @@ impl SessionManager {
+@@ -4308,26 +4308,26 @@ impl SessionManager {
            }
            if !peer_labels.is_empty() {
              let topic = group.name.trim();
@@ -865,7 +865,7 @@ index 7458e30..deee66a 100644
          }
          if has_shared_ctx {
            let ctx_snip = if is_hark {
-@@ -4315,12 +4315,12 @@ impl SessionManager {
+@@ -4335,12 +4335,12 @@ impl SessionManager {
            } else {
              Self::sanitize_shared_context_for_prompt(&group.shared_context)
            };
@@ -880,7 +880,7 @@ index 7458e30..deee66a 100644
            }
          }
        }
-@@ -4372,9 +4372,9 @@ impl SessionManager {
+@@ -4395,9 +4395,9 @@ impl SessionManager {
            .collect::<Vec<_>>();
          if !delta_lines.is_empty() {
            let header = if is_hark {
@@ -892,7 +892,7 @@ index 7458e30..deee66a 100644
            };
            user_sections.push(format!("{header}\n{}", delta_lines.join("\n")));
          }
-@@ -4390,7 +4390,7 @@ impl SessionManager {
+@@ -4413,7 +4413,7 @@ impl SessionManager {
          ));
        }
  
@@ -901,7 +901,7 @@ index 7458e30..deee66a 100644
        let system_section = sys_sections.join("\n\n");
        let user_section = user_sections.join("\n\n");
        let full_prompt = if system_section.is_empty() {
-@@ -4421,7 +4421,7 @@ impl SessionManager {
+@@ -4444,7 +4444,7 @@ impl SessionManager {
              if snip.is_empty() {
                None
              } else {
@@ -910,7 +910,7 @@ index 7458e30..deee66a 100644
              }
            } else {
              let snip = Self::sanitize_history_assistant_text_with_limit(&m.content, 400)?;
-@@ -4475,18 +4475,18 @@ impl SessionManager {
+@@ -4498,18 +4498,18 @@ impl SessionManager {
      if needs_full_sync {
        if let Some(role) = my_role {
          if is_commander_stage && is_hark {
@@ -933,7 +933,7 @@ index 7458e30..deee66a 100644
        }
        if has_shared_ctx {
          let ctx_snip = if is_hark {
-@@ -4495,28 +4495,28 @@ impl SessionManager {
+@@ -4518,28 +4518,28 @@ impl SessionManager {
            Self::sanitize_shared_context_for_prompt(&group.shared_context)
          };
          if is_commander_stage && is_hark {
@@ -968,7 +968,7 @@ index 7458e30..deee66a 100644
        }
      }
      let include_note_section = !is_commander_stage || !(is_hark || hop_depth == 0);
-@@ -4546,11 +4546,11 @@ impl SessionManager {
+@@ -4572,11 +4572,11 @@ impl SessionManager {
            .collect::<Vec<_>>()
            .join("\n");
          if is_commander_stage && is_hark {
@@ -983,7 +983,7 @@ index 7458e30..deee66a 100644
          }
        }
      }
-@@ -4569,12 +4569,12 @@ impl SessionManager {
+@@ -4595,12 +4595,12 @@ impl SessionManager {
            })
          })
          .collect::<Vec<_>>()
@@ -999,7 +999,7 @@ index 7458e30..deee66a 100644
        }
      }
  
-@@ -4594,7 +4594,7 @@ impl SessionManager {
+@@ -4620,7 +4620,7 @@ impl SessionManager {
        }
  
        user_sections.push(format!(
@@ -1211,7 +1211,7 @@ index 900552a..04c63e3 100644
      (
        attachment_note,
 diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
-index 8b67eb6..f516169 100644
+index 66d0e52..131e098 100644
 --- a/src-tauri/src/session_manager/mod.rs
 +++ b/src-tauri/src/session_manager/mod.rs
 @@ -39,7 +39,7 @@ use tokio::sync::Mutex;
@@ -1248,10 +1248,10 @@ index 8b67eb6..f516169 100644
      let send_error = self.notification_text("发送测试通知失败", "Failed to send test notification");
      let task_error = self.notification_text("通知任务异常", "Notification task failed");
 diff --git a/src-tauri/src/session_manager/notes_desktop_tools.rs b/src-tauri/src/session_manager/notes_desktop_tools.rs
-index 97f6745..357c858 100644
+index 2b74e85..78f8c4c 100644
 --- a/src-tauri/src/session_manager/notes_desktop_tools.rs
 +++ b/src-tauri/src/session_manager/notes_desktop_tools.rs
-@@ -1587,12 +1587,12 @@ impl SessionManager {
+@@ -1644,12 +1644,12 @@ impl SessionManager {
      }
  
      let summary_text = result_blocks.join("\n\n");
@@ -1267,7 +1267,7 @@ index 97f6745..357c858 100644
      }
      Some((trace, screenshot_atts, aborted))
    }
-@@ -2008,7 +2008,7 @@ impl SessionManager {
+@@ -2079,7 +2079,7 @@ impl SessionManager {
            );
            let body = parts.join("\n\n");
            let summary = format!(
@@ -1276,7 +1276,7 @@ index 97f6745..357c858 100644
            );
            (all_ok, last_host, summary)
          }
-@@ -3659,6 +3659,7 @@ impl SessionManager {
+@@ -3730,6 +3730,7 @@ impl SessionManager {
        .filter(|s| !s.is_empty())
        .unwrap_or(smart_default);
      let target_lang_name = match target_lang {
@@ -1284,7 +1284,7 @@ index 97f6745..357c858 100644
        "zh-CN" | "zh" => "简体中文",
        "zh-TW" => "繁體中文",
        "en" | "en-US" => "English",
-@@ -3823,6 +3824,10 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
+@@ -3894,6 +3895,10 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
        "en" | "en-US" => latin >= 3 && latin * 100 >= letters * 60,
        "ja" => kana >= 2,
        "ko" => hangul >= 2,
@@ -1295,7 +1295,7 @@ index 97f6745..357c858 100644
        _ => false,
      }
    };
-@@ -3833,9 +3838,40 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
+@@ -3904,9 +3909,40 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
    if !secondary.is_empty() && secondary != primary {
      return secondary;
    }
@@ -1366,7 +1366,7 @@ index 9ef8ecf..889f3ca 100644
      let _ = std::fs::remove_dir_all(&temp_dir);
    }
 diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
-index 977d072..249bbd9 100644
+index 20bd3bb..d39c985 100644
 --- a/src-tauri/src/storage.rs
 +++ b/src-tauri/src/storage.rs
 @@ -263,7 +263,8 @@ fn default_translation_engine() -> String {
@@ -1775,7 +1775,7 @@ index de6eaeb..2634863 100644
    *guard = Some((std::time::Instant::now(), info.clone()));
    Ok(info)
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 5410456..2c246e6 100644
+index 651e88d..af86cf6 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -1783,7 +1783,7 @@ index 5410456..2c246e6 100644
    "$schema": "https://schema.tauri.app/config/2",
 -  "productName": "叠号",
 +  "productName": "Multimora",
-   "version": "0.9.7",
+   "version": "0.9.8",
 -  "identifier": "com.ldjx.accountmanager",
 +  "identifier": "com.yandu.rumpun",
    "build": {
@@ -1961,7 +1961,7 @@ index bc81e4c..36cbe04 100644
  
  export function tError(err: unknown): string {
 diff --git a/src/locales/en.ts b/src/locales/en.ts
-index 8ab81ef..9efa81d 100644
+index 8ab81ef..7ec7768 100644
 --- a/src/locales/en.ts
 +++ b/src/locales/en.ts
 @@ -37,7 +37,7 @@ export const english = {
@@ -2099,7 +2099,7 @@ index 8ab81ef..9efa81d 100644
    "紧凑": "Compact",
    "翻译引擎": "Translation Engine",
    "自定义分类显示与排序": "Customize category visibility & order",
-@@ -1797,4 +1783,24 @@ export const english = {
+@@ -1797,4 +1783,96 @@ export const english = {
    "暖橙": "Warm Orange",
    "霓虹粉": "Neon Pink",
    "极简灰": "Minimal Gray",
@@ -2123,13 +2123,85 @@ index 8ab81ef..9efa81d 100644
 +  "如果 Multimora 对你有帮助，欢迎请开发者喝杯咖啡，完全自愿。": "If Multimora helps you, feel free to buy the developer a coffee. Completely optional.",
 +  "打开 lynk.id": "Open lynk.id",
 +  "通过 lynk.id 自愿支持": "Optional support via lynk.id",
++  " 等 {0} 个": " dan {0} lainnya",
++  "AI 写作": "AI writing",
++  "AI 出图": "AI image",
++  "AI 视频": "AI video",
++  "{0} 份": "{0} hadiah",
++  "{0} 台远程电脑在线（点击管理）": "{0} komputer jarak jauh online (tap untuk kelola)",
++  "{0}（{1} 个已登录）": "{0} ({1} sudah login)",
++  "一键发送（{0} 个账号）": "Kirim sekali klik ({0} akun)",
++  "一键群发": "One-click broadcast",
++  "一键群发消息": "Pesan massal sekali klik",
++  "住宅 IP ({0})": "IP residensial ({0})",
++  "住宅 IP · {0}": "IP residensial · {0}",
++  "你有 {0} 份奖品待领取查看": "Ada {0} hadiah menunggu diklaim",
++  "保存中…": "Menyimpan…",
++  "保存到相册": "Save to gallery",
++  "全部 ›": "All ›",
++  "全部({0})": "Semua ({0})",
++  "全部已登录渠道（共 {0} 个账号）": "Semua channel yang sudah login ({0} akun)",
++  "关闭后永久隐藏首页横幅与左侧赞助专区，不影响顶部「赞助商」入口": "Sesudah dimatikan, banner beranda dan zona sponsor kiri disembunyikan permanen; menu Sponsor di atas tidak terpengaruh",
++  "关闭横幅": "Tutup banner",
++  "关闭（7 天内不再显示）": "Tutup (jangan tampilkan 7 hari)",
++  "关闭（7 天内不再显示，可在设置 → 外观中永久关闭）": "Tutup (jangan tampilkan 7 hari; matikan permanen di Pengaturan → Tampilan)",
++  "切换横幅": "Ganti banner",
++  "切换赞助商": "Ganti sponsor",
++  "创建中…": "Membuat…",
++  "创建并运行中…": "Membuat dan menjalankan…",
++  "创意工作台工作流提案": "Usulan workflow Studio Kreatif",
++  "参考图": "Gambar referensi",
++  "发送中 ({0}/{1})...": "Mengirim ({0}/{1})...",
++  "发送内容": "Isi pesan",
++  "发送渠道": "Channel tujuan",
++  "发送渠道与提示词自动保存在本地；点击「一键发送」后后台并发执行各账号回复。": "Channel dan prompt tersimpan otomatis di perangkat; tap Kirim sekali klik untuk menjalankan semua akun bersamaan di latar belakang.",
++  "同时向指定渠道已登录账号发送消息": "Kirim pesan bersamaan ke akun yang sudah login di channel terpilih",
++  "备注：{0}": "Catatan: {0}",
++  "已完成：成功 {0} 个，失败 {1} 个": "Selesai: {0} berhasil, {1} gagal",
++  "已报名：{0} 人": "Terdaftar: {0} orang",
++  "已生成工作流「{0}」到创作工作台": "Workflow “{0}” dibuat di Studio Kreatif",
++  "已生成并启动工作流「{0}」，可在创作工作台查看进度": "Workflow “{0}” dibuat dan dijalankan; lihat progresnya di Studio Kreatif",
++  "已附加本地文件：{0}": "File lokal dilampirkan: {0}",
++  "开启本地 HTTP MCP 服务（仅监听 127.0.0.1，支持外部 Agent 识别在线账号并调用多平台/群聊/笔记，不暴露 Cookie）": "Nyalakan layanan MCP HTTP lokal (hanya 127.0.0.1; agent luar bisa mengenali akun online dan memanggil multi-platform/grup/catatan tanpa mengekspos cookie)",
++  "开奖时间：{0}": "Waktu undian: {0}",
++  "开始时间：{0}": "Waktu mulai: {0}",
++  "当前到期：{0}": "Berakhir saat ini: {0}",
++  "当前没有可发送的已登录协议渠道账号，请先完成对应渠道登录。": "Belum ada akun channel protokol yang sudah login untuk dikirimi; login dulu channel-nya.",
++  "待领 {0}": "Menunggu klaim {0}",
++  "手动触发，同时向所选渠道下的所有已登录账号发送一条消息；未登录渠道自动隐藏。": "Picu manual: kirim satu pesan bersamaan ke semua akun yang sudah login di channel terpilih; channel yang belum login disembunyikan.",
++  "打开链接失败：{0}": "Gagal membuka tautan: {0}",
++  "文件「{0}」超过 500MB 上限": "File “{0}” melebihi batas 500MB",
++  "文本": "Text",
++  "显示赞助专区与横幅": "Tampilkan zona sponsor dan banner",
++  "暂无已登录渠道": "Belum ada channel yang sudah login",
++  "横向滑动 ({0})": "Geser menyamping ({0})",
++  "正在暂存大文件「{0}」…": "Menyiapkan file besar “{0}”…",
++  "正在派发：{0} / {1}（成功 {2}，失败 {3}）": "Mengirim: {0} / {1} (berhasil {2}, gagal {3})",
++  "点击复制优惠码": "Tap untuk salin kode promo",
++  "生成到工作台": "Buat di Studio",
++  "生成并运行": "Buat dan jalankan",
++  "电脑控制已开启 · 共 {0} 台电脑在线（点击管理）": "Kendali komputer menyala · {0} komputer online (tap untuk kelola)",
++  "留空默认发送：你好": "Kosongkan untuk kirim bawaan: Halo",
++  "目标账号（{0}）：": "Akun tujuan ({0}):",
++  "码": "Code",
++  "立即刷新账号状态": "Segarkan status akun sekarang",
++  "第三方赞助服务": "Layanan sponsor pihak ketiga",
++  "让当前 AI 生成可导入创意工作台的工作流": "Minta AI ini membuat workflow yang bisa diimpor ke Studio Kreatif",
++  "让群内 AI 生成可导入创意工作台的工作流": "Minta AI grup membuat workflow yang bisa diimpor ke Studio Kreatif",
++  "赞助专区": "Zona sponsor",
++  "选图": "Pick image",
++  "选择测速目标平台": "Pilih platform tujuan uji kecepatan",
++  "通用(204)": "Umum (204)",
++  "附加文件「{0}」失败：{1}": "Gagal melampirkan file “{0}”: {1}",
++  "预置为「你好」，可直接修改；留空时仍默认发送「你好」。": "Bawaan “Halo”, bisa langsung diubah; kalau dikosongkan tetap mengirim “Halo”.",
++  "预计开奖：{0}": "Perkiraan undian: {0}",
  } as const;
 diff --git a/src/locales/id.ts b/src/locales/id.ts
 new file mode 100644
-index 0000000..d2cf8e6
+index 0000000..adb9982
 --- /dev/null
 +++ b/src/locales/id.ts
-@@ -0,0 +1,1988 @@
+@@ -0,0 +1,2060 @@
 +export const indonesian = {
 +  "界面语言": "Bahasa",
 +  "跟随系统": "Default sistem",
@@ -4117,12 +4189,84 @@ index 0000000..d2cf8e6
 +  "验证并绑定": "Verifikasi dan tautkan",
 +  "验证码已发送，请查收邮件": "Kode verifikasi terkirim, cek email Anda",
 +  "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。": "Grup 1 dan 2 penuh — gabung Grup 3: QQ 1138663613, pindai WeChat Grup 3, atau tambah QQ penulis 550964438 / WeChat.",
++  " 等 {0} 个": " dan {0} lainnya",
++  "AI 写作": "Tulis AI",
++  "AI 出图": "Gambar AI",
++  "AI 视频": "Video AI",
++  "{0} 份": "{0} hadiah",
++  "{0} 台远程电脑在线（点击管理）": "{0} komputer jarak jauh online (tap untuk kelola)",
++  "{0}（{1} 个已登录）": "{0} ({1} sudah login)",
++  "一键发送（{0} 个账号）": "Kirim sekali klik ({0} akun)",
++  "一键群发": "Kirim massal sekali klik",
++  "一键群发消息": "Pesan massal sekali klik",
++  "住宅 IP ({0})": "IP residensial ({0})",
++  "住宅 IP · {0}": "IP residensial · {0}",
++  "你有 {0} 份奖品待领取查看": "Ada {0} hadiah menunggu diklaim",
++  "保存中…": "Menyimpan…",
++  "保存到相册": "Simpan ke galeri",
++  "全部 ›": "Semua ›",
++  "全部({0})": "Semua ({0})",
++  "全部已登录渠道（共 {0} 个账号）": "Semua channel yang sudah login ({0} akun)",
++  "关闭后永久隐藏首页横幅与左侧赞助专区，不影响顶部「赞助商」入口": "Sesudah dimatikan, banner beranda dan zona sponsor kiri disembunyikan permanen; menu Sponsor di atas tidak terpengaruh",
++  "关闭横幅": "Tutup banner",
++  "关闭（7 天内不再显示）": "Tutup (jangan tampilkan 7 hari)",
++  "关闭（7 天内不再显示，可在设置 → 外观中永久关闭）": "Tutup (jangan tampilkan 7 hari; matikan permanen di Pengaturan → Tampilan)",
++  "切换横幅": "Ganti banner",
++  "切换赞助商": "Ganti sponsor",
++  "创建中…": "Membuat…",
++  "创建并运行中…": "Membuat dan menjalankan…",
++  "创意工作台工作流提案": "Usulan workflow Studio Kreatif",
++  "参考图": "Gambar referensi",
++  "发送中 ({0}/{1})...": "Mengirim ({0}/{1})...",
++  "发送内容": "Isi pesan",
++  "发送渠道": "Channel tujuan",
++  "发送渠道与提示词自动保存在本地；点击「一键发送」后后台并发执行各账号回复。": "Channel dan prompt tersimpan otomatis di perangkat; tap Kirim sekali klik untuk menjalankan semua akun bersamaan di latar belakang.",
++  "同时向指定渠道已登录账号发送消息": "Kirim pesan bersamaan ke akun yang sudah login di channel terpilih",
++  "备注：{0}": "Catatan: {0}",
++  "已完成：成功 {0} 个，失败 {1} 个": "Selesai: {0} berhasil, {1} gagal",
++  "已报名：{0} 人": "Terdaftar: {0} orang",
++  "已生成工作流「{0}」到创作工作台": "Workflow “{0}” dibuat di Studio Kreatif",
++  "已生成并启动工作流「{0}」，可在创作工作台查看进度": "Workflow “{0}” dibuat dan dijalankan; lihat progresnya di Studio Kreatif",
++  "已附加本地文件：{0}": "File lokal dilampirkan: {0}",
++  "开启本地 HTTP MCP 服务（仅监听 127.0.0.1，支持外部 Agent 识别在线账号并调用多平台/群聊/笔记，不暴露 Cookie）": "Nyalakan layanan MCP HTTP lokal (hanya 127.0.0.1; agent luar bisa mengenali akun online dan memanggil multi-platform/grup/catatan tanpa mengekspos cookie)",
++  "开奖时间：{0}": "Waktu undian: {0}",
++  "开始时间：{0}": "Waktu mulai: {0}",
++  "当前到期：{0}": "Berakhir saat ini: {0}",
++  "当前没有可发送的已登录协议渠道账号，请先完成对应渠道登录。": "Belum ada akun channel protokol yang sudah login untuk dikirimi; login dulu channel-nya.",
++  "待领 {0}": "Menunggu klaim {0}",
++  "手动触发，同时向所选渠道下的所有已登录账号发送一条消息；未登录渠道自动隐藏。": "Picu manual: kirim satu pesan bersamaan ke semua akun yang sudah login di channel terpilih; channel yang belum login disembunyikan.",
++  "打开链接失败：{0}": "Gagal membuka tautan: {0}",
++  "文件「{0}」超过 500MB 上限": "File “{0}” melebihi batas 500MB",
++  "文本": "Teks",
++  "显示赞助专区与横幅": "Tampilkan zona sponsor dan banner",
++  "暂无已登录渠道": "Belum ada channel yang sudah login",
++  "横向滑动 ({0})": "Geser menyamping ({0})",
++  "正在暂存大文件「{0}」…": "Menyiapkan file besar “{0}”…",
++  "正在派发：{0} / {1}（成功 {2}，失败 {3}）": "Mengirim: {0} / {1} (berhasil {2}, gagal {3})",
++  "点击复制优惠码": "Tap untuk salin kode promo",
++  "生成到工作台": "Buat di Studio",
++  "生成并运行": "Buat dan jalankan",
++  "电脑控制已开启 · 共 {0} 台电脑在线（点击管理）": "Kendali komputer menyala · {0} komputer online (tap untuk kelola)",
++  "留空默认发送：你好": "Kosongkan untuk kirim bawaan: Halo",
++  "目标账号（{0}）：": "Akun tujuan ({0}):",
++  "码": "Kode",
++  "立即刷新账号状态": "Segarkan status akun sekarang",
++  "第三方赞助服务": "Layanan sponsor pihak ketiga",
++  "让当前 AI 生成可导入创意工作台的工作流": "Minta AI ini membuat workflow yang bisa diimpor ke Studio Kreatif",
++  "让群内 AI 生成可导入创意工作台的工作流": "Minta AI grup membuat workflow yang bisa diimpor ke Studio Kreatif",
++  "赞助专区": "Zona sponsor",
++  "选图": "Pilih gambar",
++  "选择测速目标平台": "Pilih platform tujuan uji kecepatan",
++  "通用(204)": "Umum (204)",
++  "附加文件「{0}」失败：{1}": "Gagal melampirkan file “{0}”: {1}",
++  "预置为「你好」，可直接修改；留空时仍默认发送「你好」。": "Bawaan “Halo”, bisa langsung diubah; kalau dikosongkan tetap mengirim “Halo”.",
++  "预计开奖：{0}": "Perkiraan undian: {0}",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index bb5fa23..a52aa56 100644
+index 38c0cd3..709f217 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -699,6 +699,8 @@ type ModalMode =
+@@ -709,6 +709,8 @@ type ModalMode =
    | { kind: "update" }
    | { kind: "community"; loading: boolean; data: CommunityQrInfo | null; error?: string }
    | { kind: "thanks"; loading: boolean; data: SpecialThanksInfo | null; error?: string }
@@ -4131,7 +4275,7 @@ index bb5fa23..a52aa56 100644
    | {
        kind: "sponsors";
        category: string;
-@@ -721,7 +723,6 @@ type ModalMode =
+@@ -731,7 +733,6 @@ type ModalMode =
        message?: string;
        error?: string;
      }
@@ -4139,7 +4283,7 @@ index bb5fa23..a52aa56 100644
    | { kind: "cue-auth"; providerId?: ProviderId; uuid: string }
    | {
        kind: "custom-provider";
-@@ -903,7 +904,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
+@@ -914,7 +915,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
              .replace(/\s+/g, " ")
              .trim();
            if (line) {
@@ -4148,7 +4292,7 @@ index bb5fa23..a52aa56 100644
              chunks.push(part);
              totalLen += part.length;
              if (totalLen >= 50_000) break;
-@@ -913,7 +914,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
+@@ -924,7 +925,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
          }
        }
        if (pdf.numPages > maxPages && chunks.length > 0) {
@@ -4157,7 +4301,7 @@ index bb5fa23..a52aa56 100644
        }
        return chunks.join("\n\n").slice(0, 50_000);
      } finally {
-@@ -2102,8 +2103,10 @@ const ICON_PANEL_RIGHT_OPEN = `<svg width="15" height="15" viewBox="0 0 24 24" f
+@@ -2137,8 +2138,10 @@ const ICON_PANEL_RIGHT_OPEN = `<svg width="15" height="15" viewBox="0 0 24 24" f
  const ICON_PANEL_RIGHT_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="10 9 13 12 10 15"/></svg>`;
  const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
  const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
@@ -4170,16 +4314,16 @@ index bb5fa23..a52aa56 100644
  const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
  const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
  const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
-@@ -4136,7 +4139,7 @@ function renderSidebarQuotaStrip(acc: AccountRecord, summary: SidebarQuotaSummar
+@@ -4180,7 +4183,7 @@ function renderSidebarQuotaStrip(acc: AccountRecord, summary: SidebarQuotaSummar
    if (!summary) return "";
    const barHtml =
      summary.barPct !== null
 -      ? `<span class="wx-quota-bar ${summary.tone}"><i style="width:${summary.barPct}%"></i></span>`
-+      ? `<span class="wx-quota-bar ${summary.tone}" style="--quota-pct:${summary.barPct}%"><i style="width:${summary.barPct}%"></i></span>`
++      ? `<span class="wx-quota-bar ${summary.tone}"><i style="transform:scaleX(${summary.barPct / 100})"></i></span>`
        : "";
    const resetHtml = summary.resetText
      ? `<span class="wx-quota-reset">${escapeHtml(summary.resetText)}</span>`
-@@ -4302,6 +4305,7 @@ function renderGroupAvatarGrid(
+@@ -4358,6 +4361,7 @@ function renderGroupAvatarGrid(
  }
  
  async function openCommunityModal(force = false): Promise<void> {
@@ -4187,7 +4331,31 @@ index bb5fa23..a52aa56 100644
    await setModal({ kind: "community", loading: true, data: null });
    try {
      const data = await invoke<CommunityQrInfo>("get_community_qr", { force });
-@@ -4513,7 +4517,14 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
+@@ -4671,6 +4675,7 @@ function syncSponsorSidebarRotation(itemCount: number, forceRestart = false): vo
+ }
+ 
+ function renderSponsorBannerStrip(mode: "desktop" | "mobile"): string {
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
+   const items = getVisibleBannerSponsorsForMode(mode);
+   if (items.length === 0) return "";
+   if (sponsorBannerIndex >= items.length) sponsorBannerIndex = 0;
+@@ -4847,6 +4852,7 @@ function renderSidebarSponsorCardHtml(
+ }
+ 
+ function renderDesktopSidebarSponsorZone(): string {
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
+   const items = getVisibleSidebarSponsors();
+   if (items.length === 0) return "";
+   if (sponsorSidebarIndex >= items.length) sponsorSidebarIndex = 0;
+@@ -5103,6 +5109,7 @@ function patchSponsorBannerStripInPlace(): void {
+ }
+ 
+ function renderMobileMineSponsorZone(): string {
++  if (MULTIMORA_HIDE_UPSTREAM_WELFARE) return "";
+   const items = getVisibleSidebarSponsors();
+   if (items.length === 0) return "";
+   const ids = items.map((it) => it.id).join(",");
+@@ -5243,7 +5250,14 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
  let welfareRefreshSeq = 0;
  let welfareRefreshInFlight: Promise<void> | null = null;
  
@@ -4202,7 +4370,7 @@ index bb5fa23..a52aa56 100644
    if (welfareRefreshInFlight && !force) {
      return welfareRefreshInFlight;
    }
-@@ -4594,6 +4605,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
+@@ -5341,6 +5355,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
  }
  
  async function openSponsorsModal(force = false): Promise<void> {
@@ -4210,7 +4378,7 @@ index bb5fa23..a52aa56 100644
    trackSponsorImpressions(getActiveWelfareSponsors(), "welfare");
    await setModal({
      kind: "sponsors",
-@@ -4617,6 +4629,7 @@ async function openSponsorsModal(force = false): Promise<void> {
+@@ -5364,6 +5379,7 @@ async function openSponsorsModal(force = false): Promise<void> {
  }
  
  async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false): Promise<void> {
@@ -4218,7 +4386,7 @@ index bb5fa23..a52aa56 100644
    const hasRound = hasActiveLotteryRound();
    const unclaimed = getUnclaimedWinsCount();
    const forceWinsAllowed = preferredTab === "wins";
-@@ -4655,6 +4668,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
+@@ -5402,6 +5418,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
  }
  
  function renderSponsorsTopbarChip(): string {
@@ -4226,7 +4394,7 @@ index bb5fa23..a52aa56 100644
    const entry = getSponsorsEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -4664,6 +4678,7 @@ function renderSponsorsTopbarChip(): string {
+@@ -5411,6 +5428,7 @@ function renderSponsorsTopbarChip(): string {
  }
  
  function renderWelfareTopbarChip(): string {
@@ -4234,7 +4402,7 @@ index bb5fa23..a52aa56 100644
    const entry = getWelfareEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -4673,6 +4688,7 @@ function renderWelfareTopbarChip(): string {
+@@ -5420,6 +5438,7 @@ function renderWelfareTopbarChip(): string {
  }
  
  function renderMobileWelfareEntry(): string {
@@ -4242,7 +4410,7 @@ index bb5fa23..a52aa56 100644
    const spEntry = getSponsorsEntryDisplay();
    const wfEntry = getWelfareEntryDisplay();
    const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
-@@ -4819,6 +4835,7 @@ function renderSponsorCardsHtml(
+@@ -5587,6 +5606,7 @@ function renderSponsorCardsHtml(
  }
  
  function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
@@ -4250,7 +4418,7 @@ index bb5fa23..a52aa56 100644
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    const hasCoupon = items.some((it) => Boolean(it.couponCode));
-@@ -4831,6 +4848,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
+@@ -5599,6 +5619,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
  }
  
  function renderProxyPoolIpSponsorPanel(): string {
@@ -4258,7 +4426,7 @@ index bb5fa23..a52aa56 100644
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    return `
-@@ -4845,7 +4863,7 @@ function renderProxyPoolIpSponsorPanel(): string {
+@@ -5613,7 +5634,7 @@ function renderProxyPoolIpSponsorPanel(): string {
  }
  
  function renderAppLogoSvg(className: string): string {
@@ -4267,7 +4435,7 @@ index bb5fa23..a52aa56 100644
  }
  
  function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
-@@ -5065,11 +5083,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+@@ -5833,11 +5854,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
                 </button>`
              : ""
          }
@@ -4281,7 +4449,7 @@ index bb5fa23..a52aa56 100644
          </button>
          <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
            ${ICON_SETTINGS}
-@@ -5247,7 +5262,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+@@ -6015,7 +6033,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
                : `<span class="computer-control-dot" aria-hidden="true"></span>`;
            return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
          })()}
@@ -4290,16 +4458,16 @@ index bb5fa23..a52aa56 100644
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
-@@ -7833,7 +7848,7 @@ function renderQuotaDetailPanel(
+@@ -8602,7 +8620,7 @@ function renderQuotaDetailPanel(
        : null;
    const barHtml =
      clamped !== null
 -      ? `<div class="quota-bar-track ${status}"><div class="quota-bar-fill ${status} ${clamped > 0 ? "has-fill" : ""}" style="width:${clamped}%"></div></div>`
-+      ? `<div class="quota-bar-track ${status}" style="--quota-pct:${clamped}%"><div class="quota-bar-fill ${status} ${clamped > 0 ? "has-fill" : ""}" style="width:${clamped}%"></div></div>`
++      ? `<div class="quota-bar-track ${status}"><div class="quota-bar-fill ${status}" style="transform:scaleX(${clamped / 100})"></div></div>`
        : `<div class="quota-compact-spacer"></div>`;
  
    const rawReset = tBackend(detail.planSubtext ?? "");
-@@ -8654,7 +8669,6 @@ function renderUpdateModal(): string {
+@@ -9445,7 +9463,6 @@ function renderUpdateModal(): string {
          ${bodyHtml}
          <div class="modal-footer">
            <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
@@ -4307,7 +4475,7 @@ index bb5fa23..a52aa56 100644
            ${pageBtn}
            ${primaryBtn}
          </div>
-@@ -8704,12 +8718,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9495,12 +9512,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
    }
    if (modal.kind === "community") {
      const info = modal.data;
@@ -4326,7 +4494,7 @@ index bb5fa23..a52aa56 100644
      const telegramUrl = info?.telegramUrl || "https://t.me/+MvesIGdQFGxiODk9";
      const qrBody = modal.loading
        ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新交流群二维码…")}</span></div>`
-@@ -8740,7 +8754,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9531,7 +9548,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <div class="modal-title">${escapeHtml(t(info?.title || "加入「叠号」AI交流群"))}</div>
            <div class="modal-desc">${escapeHtml(t(info?.subtitle || "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法"))}</div>
            <div class="community-qr-stage">${qrBody}</div>
@@ -4335,7 +4503,7 @@ index bb5fa23..a52aa56 100644
            <div class="community-wechat-row">
              <span>${tHtml("QQ 3群：")}<code>${escapeHtml(groupNumber2)}</code></span>
              <button class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber2)}" type="button">${tHtml("复制群号")}</button>
-@@ -8762,27 +8776,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9553,27 +9570,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        </div>
      `;
    }
@@ -4383,7 +4551,7 @@ index bb5fa23..a52aa56 100644
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
            </div>
-@@ -8854,7 +8870,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9645,7 +9664,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
@@ -4392,7 +4560,7 @@ index bb5fa23..a52aa56 100644
              <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
            </div>
          </div>
-@@ -9353,7 +9369,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10144,7 +10163,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${modalSubtitle ? `<div class="modal-desc">${escapeHtml(modalSubtitle)}</div>` : ""}
            ${tabsHtml}
            ${modal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>` : ""}
@@ -4401,7 +4569,7 @@ index bb5fa23..a52aa56 100644
            <div class="welfare-modal-scroll">${bodyHtml}</div>
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-@@ -9966,6 +9982,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10758,6 +10777,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -4409,7 +4577,7 @@ index bb5fa23..a52aa56 100644
          </select>
        </label>
        <div class="appearance-section">
-@@ -9998,6 +10015,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10790,6 +10810,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <label class="setting-row" for="modal-translation-lang">
            <span class="setting-label">${tHtml("接收消息默认译为")}</span>
            <select id="modal-translation-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
@@ -4417,7 +4585,7 @@ index bb5fa23..a52aa56 100644
              <option value="zh-CN" ${modal.translationTargetLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>English (en)</option>
              <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
-@@ -10009,6 +10027,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10801,6 +10822,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <span class="setting-label">${tHtml("已是默认语言时互译为（含输入框）")}</span>
            <select id="modal-translation-secondary-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
              <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>English (en)</option>
@@ -4425,7 +4593,7 @@ index bb5fa23..a52aa56 100644
              <option value="zh-CN" ${modal.translationSecondaryLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
              <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
-@@ -10531,13 +10550,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11437,13 +11459,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    )
                    .join("")}
                  <div class="settings-nav-footer">
@@ -4445,7 +4613,7 @@ index bb5fa23..a52aa56 100644
                    </button>
                    <button id="settings-update-btn" class="settings-nav-link" type="button">
                      <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
-@@ -10718,7 +10737,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11624,7 +11646,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    }
                  `
              }
@@ -4454,7 +4622,7 @@ index bb5fa23..a52aa56 100644
              <div class="modal-hint">${
                selectedPool
                  ? tHtml("固定节点后该账号优先走所选节点；若全部池节点挂掉则拦截直连。点击「测速查IP」可实时验证命中节点与出口 IP。")
-@@ -12053,7 +12072,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12973,7 +12995,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        if (!result) return "";
        if (result.ok) {
          const cls = result.latencyMs < 300 ? "fast" : result.latencyMs <= 1000 ? "medium" : "slow";
@@ -4463,7 +4631,7 @@ index bb5fa23..a52aa56 100644
        }
        const shortErr = /403|451|受限|封锁|拦截/.test(result.message)
          ? t("受限")
-@@ -12064,7 +12083,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12984,7 +13006,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              : /\btimeout\b(?!\s*=)|超时/i.test(result.message)
                ? t("超时")
                : t("失败");
@@ -4472,7 +4640,7 @@ index bb5fa23..a52aa56 100644
      };
  
      const relayPool = ppModal.relayPoolIdDraft
-@@ -12239,7 +12258,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13160,7 +13182,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                                ${ppModal.testResults
                                  .map(
                                    (r) =>
@@ -4481,7 +4649,7 @@ index bb5fa23..a52aa56 100644
                                  )
                                  .join("")}
                              </div>`
-@@ -12865,8 +12884,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13786,8 +13808,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
        { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
        { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
@@ -4492,7 +4660,7 @@ index bb5fa23..a52aa56 100644
      ];
      for (const qc of quickCmds) {
        if (!q || qc.label.toLowerCase().includes(q)) {
-@@ -13024,21 +13043,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13945,21 +13967,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
            </div>
  
@@ -4514,7 +4682,7 @@ index bb5fa23..a52aa56 100644
  
            ${
              proPluginAvailable && showProUi
-@@ -13253,11 +13257,11 @@ function renderAccountRowHtml(
+@@ -14180,11 +14187,11 @@ function renderAccountRowHtml(
      } else if (health.ok) {
        const msText = typeof health.latencyMs === "number" ? `${health.latencyMs}ms` : t("已连通");
        const label = boundPool
@@ -4528,7 +4696,7 @@ index bb5fa23..a52aa56 100644
        proxyBadgeHtml = `<span class="proxy-status-icon is-err" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
      }
    }
-@@ -14171,19 +14175,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -15111,19 +15118,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
              <span class="me-cell-arrow">›</span>
            </button>
@@ -4556,7 +4724,38 @@ index bb5fa23..a52aa56 100644
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -19594,17 +19598,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -17299,6 +17306,21 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
+   return out || renderPlainTextWithMentions(normalized, memberAliases);
+ }
+ 
++function translateStageLabel(label: string): string {
++  const a2a = label.match(/^A2A\s*接力\s*#(\d+)$/);
++  if (a2a) return t("A2A接力") + " #" + a2a[1];
++  const map: Record<string, string> = {
++    "方案初稿": t("初稿"),
++    "初稿": t("初稿"),
++    "交叉评审": t("交叉评审"),
++    "综合定稿": t("综合定稿"),
++    "指挥汇总": t("综合定稿"),
++    "已手动停止": t("已手动停止"),
++    "已拦截空转": t("已拦截空转"),
++  };
++  return map[label] ?? label;
++}
++
+ function formatReviewStageChain(labels: string[]): string {
+   if (labels.length < 2) return "";
+   return labels
+@@ -17745,7 +17767,7 @@ function renderGroupMessagesHtml(
+                           ? `<span class="group-status-pill err">${unconfirmed ? tHtml("提交待确认") : tHtml("发送受阻")}</span>`
+                           : "";
+             const stagePill = msg.stageLabel
+-              ? `<span class="group-stage-pill">${escapeHtml(msg.stageLabel)}</span>`
++              ? `<span class="group-stage-pill">${escapeHtml(translateStageLabel(msg.stageLabel))}</span>`
+               : "";
+ 
+             const mediaItems = msg.media ?? [];
+@@ -20686,17 +20708,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      void openCommunityModal(false);
    });
  
@@ -4597,7 +4796,7 @@ index bb5fa23..a52aa56 100644
    });
  
    document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
-@@ -19639,7 +19662,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20731,7 +20772,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
@@ -4606,7 +4805,7 @@ index bb5fa23..a52aa56 100644
    });
  
    document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
-@@ -21674,7 +21697,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22850,7 +22891,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -4615,7 +4814,7 @@ index bb5fa23..a52aa56 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -21712,7 +21735,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22888,7 +22929,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        imWechatQrStatus: null,
        imWechatQrPolling: false,
        translationEngine: state.settings.translationEngine || "free",
@@ -4623,8 +4822,8 @@ index bb5fa23..a52aa56 100644
 +      translationTargetLang: state.settings.translationTargetLang || "id",
        translationSecondaryLang: state.settings.translationSecondaryLang || "en",
        translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
-     };
-@@ -21762,7 +21785,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+       broadcastChannel: (() => {
+@@ -22963,7 +23004,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -4633,7 +4832,7 @@ index bb5fa23..a52aa56 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -28942,8 +28965,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -30229,8 +30270,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          cycleThemeMode();
        } else if (act === "open-community") {
          await openCommunityModal(false);
@@ -4647,115 +4846,91 @@ index bb5fa23..a52aa56 100644
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
 diff --git a/src/styles.css b/src/styles.css
-index 233b0d4..9545f82 100644
+index bcad716..b3e12b8 100644
 --- a/src/styles.css
 +++ b/src/styles.css
-@@ -1105,7 +1105,13 @@ body,
-   min-width: 36px;
-   height: 4px;
-   border-radius: 999px;
--  background: #e4eaf3;
-+  --quota-fill: var(--primary);
-+  --quota-track: #e4eaf3;
-+  background: linear-gradient(
-+    to right,
-+    var(--quota-fill) 0 var(--quota-pct, 0%),
-+    var(--quota-track) var(--quota-pct, 0%) 100%
-+  );
-   overflow: hidden;
+@@ -1115,40 +1115,21 @@ body,
+   background: #dce6f5;
  }
  
-@@ -1114,21 +1120,24 @@ body,
- }
- 
- .quota-bar-track.extra {
+-.quota-bar-track.extra {
 -  background: #ede9fe;
-+  --quota-fill: #8b5cf6;
-+  --quota-track: #ede9fe;
- }
- 
- .quota-bar-track.low {
+-}
+-
+-.quota-bar-track.low {
 -  background: #fdecc8;
-+  --quota-fill: #f59e0b;
-+  --quota-track: #fdecc8;
- }
- 
- .quota-bar-track.critical {
+-}
+-
+-.quota-bar-track.critical {
 -  background: #fecaca;
-+  --quota-fill: var(--danger);
-+  --quota-track: #fecaca;
- }
+-}
++.quota-bar-track.extra { background: #ede9fe; }
++.quota-bar-track.low { background: #fdecc8; }
++.quota-bar-track.critical { background: #fecaca; }
  
  .quota-bar-fill {
    height: 100%;
++  width: 100%;
    border-radius: 999px;
--  background: var(--primary);
-+  background: transparent;
-   transition: width 0.25s ease;
- }
- 
-@@ -1137,15 +1146,15 @@ body,
- }
- 
- .quota-bar-fill.extra {
+   background: var(--primary);
+-  transition: width 0.25s ease;
+-}
+-
+-.quota-bar-fill.has-fill {
+-  min-width: 4px;
+-}
+-
+-.quota-bar-fill.extra {
 -  background: #8b5cf6;
-+  background: transparent;
- }
- 
- .quota-bar-fill.low {
+-}
+-
+-.quota-bar-fill.low {
 -  background: #f59e0b;
-+  background: transparent;
- }
- 
- .quota-bar-fill.critical {
+-}
+-
+-.quota-bar-fill.critical {
 -  background: var(--danger);
-+  background: transparent;
++  transform-origin: left center;
++  transition: transform 0.25s ease;
  }
++.quota-bar-fill.extra { background: #8b5cf6; }
++.quota-bar-fill.low { background: #f59e0b; }
++.quota-bar-fill.critical { background: var(--danger); }
  
  .row-ops {
-@@ -8376,28 +8385,36 @@ body,
-   width: 38px;
-   height: 4px;
-   border-radius: 999px;
--  background: rgba(148, 163, 184, 0.24);
-+  --quota-fill: #07c160;
-+  background: linear-gradient(
-+    to right,
-+    var(--quota-fill) 0 var(--quota-pct, 0%),
-+    rgba(148, 163, 184, 0.24) var(--quota-pct, 0%) 100%
-+  );
-   overflow: hidden;
+   display: flex;
+@@ -8387,24 +8368,18 @@ body,
    flex-shrink: 0;
  }
-+.wx-quota-bar.low { --quota-fill: #f59e0b; }
-+.wx-quota-bar.extra { --quota-fill: #6366f1; }
-+.wx-quota-bar.limited { --quota-fill: #fa5151; }
  
++
  .wx-quota-bar > i {
    display: block;
    height: 100%;
++  width: 100%;
    border-radius: 999px;
--  background: #07c160;
-+  background: transparent;
+   background: #07c160;
++  transform-origin: left center;
  }
- 
- .wx-quota-bar.low > i {
+-
+-.wx-quota-bar.low > i {
 -  background: #f59e0b;
-+  background: transparent;
- }
- 
- .wx-quota-bar.extra > i {
+-}
+-
+-.wx-quota-bar.extra > i {
 -  background: #6366f1;
-+  background: transparent;
- }
- 
- .wx-quota-bar.limited > i {
+-}
+-
+-.wx-quota-bar.limited > i {
 -  background: #fa5151;
-+  background: transparent;
- }
+-}
++.wx-quota-bar.low > i { background: #f59e0b; }
++.wx-quota-bar.extra > i { background: #6366f1; }
++.wx-quota-bar.limited > i { background: #fa5151; }
  
  .wx-quota-text {
-@@ -9868,35 +9885,6 @@ body,
+   font-size: 11px;
+@@ -9874,35 +9849,6 @@ body,
    }
  }
  
@@ -4791,7 +4966,7 @@ index 233b0d4..9545f82 100644
  .community-qr-placeholder {
    width: 216px;
    height: 160px;
-@@ -10032,10 +10020,6 @@ body,
+@@ -10038,10 +9984,6 @@ body,
    width: min(860px, calc(100vw - 48px));
  }
  
