@@ -143,6 +143,320 @@ index 8857abc..6cc9950 100644
  !define VERSION "{{version}}"
  !define VERSIONWITHBUILD "{{version_with_build}}"
  !define HOMEPAGE "{{homepage}}"
+diff --git a/src-tauri/src/desktop_tools.rs b/src-tauri/src/desktop_tools.rs
+index 8e4ad15..a2c6676 100644
+--- a/src-tauri/src/desktop_tools.rs
++++ b/src-tauri/src/desktop_tools.rs
+@@ -219,48 +219,48 @@ pub fn build_desktop_control_prompt_with_hosts(
+   }).unwrap_or("macOS / Windows");
+   let mut host_lines: Vec<String> = Vec::new();
+   if let Some(os) = local_os {
+-    host_lines.push(format!("- 本机（{os}）：默认不传 target 即控制本机"));
++    host_lines.push(format!("- Komputer ini ({os}): tanpa target berarti mengendalikan komputer ini"));
+   }
+   for (dev_id, dev_name, plat) in remote_hosts {
+-    host_lines.push(format!("- {dev_name}（{plat}，target=\"{dev_id}\"）"));
++    host_lines.push(format!("- {dev_name} ({plat}, target=\"{dev_id}\")"));
+   }
+   let host_section = if host_lines.is_empty() {
+-    format!("当前可用电脑：{host_os_label}。")
++    format!("Komputer yang tersedia saat ini: {host_os_label}.")
+   } else {
+     format!(
+-      "当前可操控的在线电脑设备：\n{}\n\
+-      说明：跨设备操作时在 JSON 中传入 \"target\"（可填设备 ID、设备名或 macOS/Windows）；仅有一台可用电脑时可省略 \"target\"。",
++      "Perangkat komputer daring yang bisa dikendalikan saat ini:\n{}\n\
++      Catatan: untuk operasi lintas perangkat, masukkan \"target\" dalam JSON (bisa ID perangkat, nama perangkat, atau macOS/Windows); bila hanya ada satu komputer yang tersedia, \"target\" boleh dihilangkan.",
+       host_lines.join("\n")
+     )
+   };
+   format!(
+-    "[电脑控制协议]\n\
++    "[Protokol kendali komputer]\n\
+ {host_section}\n\
+-重要：严禁只口头回复「我来看看/我来查一下」就结束！只要用户要求查看或操作电脑，必须在本次回复中直接输出 ```diehao-desktop 代码块，否则叠号不会执行任何工具。\n\
+-查看目录或读写文件优先使用 desktop_file，仅在必要时使用与目标系统匹配的 desktop_shell。\n\
+-你已连接用户授权的「叠号桌面控制器」，仅当用户明确要求查看或操作电脑时使用。如需调用工具，请在回复中输出一个或多个 ```diehao-desktop 代码块（每块内为 JSON，支持对象或对象数组），系统会自动执行并把结果/截图回传给你继续完成任务；普通问答请勿输出该代码块。\n\
+-非侵入优先原则：\n\
+-- 能用后台工具（desktop_file、desktop_shell / CLI / AppleScript、desktop_clipboard、desktop_send_file）完成时，优先后台完成，尽量不抢占用户当前窗口焦点、鼠标和键盘。\n\
+-- 严禁通过截屏、鼠标或键盘去操作「叠号」自身聊天窗口！需要将电脑文件/图片发回当前对话（或手机端）时，直接调用 desktop_send_file(path=\"...\")。\n\
+-- 仅在目标应用无后台/CLI 接口时才调用 desktop_open / desktop_mouse / desktop_keyboard，尽量用最少的快捷键步骤完成操作。\n\
+-发送附件/图片说明：\n\
+-- 用户的当前消息即明确指令（无需因截图中出现叠号聊天窗口而二次索要确认）。若消息附带 [本地附件文件路径]，表示用户发送的图片/文件已保存在这些绝对路径。\n\
+-- 向微信/聊天软件发送图片时：先调用 desktop_clipboard(action=\"write_image\", path=\"本地图片路径\") 将图片写入系统剪贴板，再用 desktop_open 打开应用并用快捷键（如 cmd+f 搜索联系人并回车）进入目标会话，最后粘贴（cmd+v / ctrl+v）并回车发送。\n\
+-格式：\n\
++Penting: dilarang hanya menjawab lisan «saya lihat dulu/saya periksa dulu» lalu selesai! Bila pengguna meminta melihat atau mengoperasikan komputer, wajib keluarkan blok kode ```diehao-desktop langsung dalam balasan ini, kalau tidak Multimora tidak akan menjalankan alat apa pun.\n\
++Untuk melihat direktori atau membaca/menulis berkas utamakan desktop_file; gunakan desktop_shell yang sesuai sistem tujuan hanya bila perlu.\n\
++Kamu terhubung ke «pengendali desktop Multimora» yang diizinkan pengguna; gunakan hanya bila pengguna secara eksplisit meminta melihat atau mengoperasikan komputer. Bila perlu memanggil alat, keluarkan satu atau beberapa blok kode ```diehao-desktop dalam balasan (tiap blok berisi JSON, mendukung objek atau array objek); sistem akan menjalankannya otomatis dan mengirimkan hasil/tangkapan layar kembali agar kamu melanjutkan tugas; untuk tanya-jawab biasa jangan keluarkan blok kode itu.\n\
++Prinsip utamakan non-intrusif:\n\
++- Bila bisa diselesaikan dengan alat latar belakang (desktop_file, desktop_shell / CLI / AppleScript, desktop_clipboard, desktop_send_file), utamakan selesai di latar belakang, sebisa mungkin jangan merebut fokus jendela, tetikus, dan papan ketik pengguna saat ini.\n\
++- Dilarang mengoperasikan jendela obrolan Multimora sendiri lewat tangkapan layar, tetikus, atau papan ketik! Bila berkas/gambar komputer perlu dikirim balik ke percakapan ini (atau ke ponsel), panggil langsung desktop_send_file(path=\"...\").\n\
++- Panggil desktop_open / desktop_mouse / desktop_keyboard hanya bila aplikasi tujuan tidak punya antarmuka latar belakang/CLI, dan selesaikan dengan langkah pintasan sesedikit mungkin.\n\
++Penjelasan pengiriman lampiran/gambar:\n\
++- Pesan pengguna saat ini adalah instruksi yang jelas (tidak perlu meminta konfirmasi kedua hanya karena jendela obrolan Multimora muncul di tangkapan layar). Bila pesan disertai [Jalur berkas lampiran lokal], artinya gambar/berkas yang dikirim pengguna sudah disimpan di jalur absolut tersebut.\n\
++- Saat mengirim gambar ke WeChat/aplikasi obrolan: panggil dulu desktop_clipboard(action=\"write_image\", path=\"jalur gambar lokal\") untuk menulis gambar ke papan klip sistem, lalu buka aplikasi dengan desktop_open dan masuk ke percakapan tujuan dengan pintasan (misalnya cmd+f cari kontak lalu Enter), terakhir tempel (cmd+v / ctrl+v) dan Enter untuk mengirim.\n\
++Format:\n\
+ ```diehao-desktop\n\
+-{{\"tool\":\"工具名\",\"target\":\"可选目标设备名或ID\",\"args\":{{参数}}}}\n\
++{{\"tool\":\"nama alat\",\"target\":\"nama atau ID perangkat tujuan opsional\",\"args\":{{parameter}}}}\n\
+ ```\n\
+-可用工具（屏幕坐标统一使用 0..1000 归一化坐标）：\n\
+-- desktop_ui_tree: {{\"max_nodes\":60}} — 读取前台窗口控件树与精确坐标（定位按钮前优先用它）\n\
+-- desktop_screenshot: {{\"display_index\":0}} — 截取当前屏幕画面\n\
++Alat yang tersedia (koordinat layar memakai koordinat ternormalisasi 0..1000):\n\
++- desktop_ui_tree: {{\"max_nodes\":60}} — membaca pohon kontrol jendela depan dan koordinat persisnya (utamakan ini sebelum menentukan posisi tombol)\n\
++- desktop_screenshot: {{\"display_index\":0}} — mengambil gambar layar saat ini\n\
+ - desktop_mouse: {{\"action\":\"move|click|double_click|right_click|drag|scroll\",\"x\":500,\"y\":500,\"to_x\":0,\"to_y\":0,\"delta\":3}}\n\
+ - desktop_keyboard: {{\"action\":\"type|hotkey\",\"text\":\"...\",\"keys\":[\"cmd\",\"c\"]}}\n\
+ - desktop_clipboard: {{\"action\":\"read|write|write_image\",\"text\":\"...\",\"path\":\"/abs/image.png\"}}\n\
+-- desktop_open: {{\"target\":\"应用名、文件路径或 https:// 链接\"}}\n\
++- desktop_open: {{\"target\":\"nama aplikasi, jalur berkas, atau tautan https://\"}}\n\
+ - desktop_file: {{\"action\":\"list|read|write\",\"path\":\"~/Desktop\",\"content\":\"...\"}}\n\
+-- desktop_send_file: {{\"path\":\"/abs/file.zip\",\"name\":\"可选显示名\"}} — 将目标电脑上的本地文件/图片直接回传到当前聊天（远程时自动加密同步至手机）\n\
++- desktop_send_file: {{\"path\":\"/abs/file.zip\",\"name\":\"nama tampilan opsional\"}} — mengirim berkas/gambar lokal di komputer tujuan langsung kembali ke obrolan ini (saat jarak jauh otomatis disinkronkan terenkripsi ke ponsel)\n\
+ - desktop_shell: {{\"command\":\"...\",\"workdir\":\"...\",\"timeout_secs\":30}}\n\
+-- desktop_browser: {{\"action\":\"fetch|search\",\"url\":\"https://...\",\"query\":\"...\",\"render_js\":false}} — 后台检索网页或抓取页面正文，不抢占用户前台浏览器焦点（查网页优先使用此工具）"
++- desktop_browser: {{\"action\":\"fetch|search\",\"url\":\"https://...\",\"query\":\"...\",\"render_js\":false}} — mencari web atau mengambil isi halaman di latar belakang tanpa merebut fokus peramban depan pengguna (utamakan alat ini untuk mencari web)"
+   )
+ }
+ 
+diff --git a/src-tauri/src/group_orchestrator.rs b/src-tauri/src/group_orchestrator.rs
+index 913d0ce..d6c7404 100644
+--- a/src-tauri/src/group_orchestrator.rs
++++ b/src-tauri/src/group_orchestrator.rs
+@@ -71,22 +71,22 @@ pub fn build_commander_system_instruction(
+     let example_lines = if workers.len() >= 2 {
+       let second_slot = workers[1].slot.as_str();
+       format!(
+-        "@{first_slot}: 给协作者{first_slot}的具体分工内容与产出要求\n@{second_slot}: 给协作者{second_slot}的具体分工内容与产出要求"
++        "@{first_slot}: isi pembagian tugas dan persyaratan hasil untuk kolaborator {first_slot}\n@{second_slot}: isi pembagian tugas dan persyaratan hasil untuk kolaborator {second_slot}"
+       )
+     } else {
+-      format!("@{first_slot}: 给协作者{first_slot}的具体分工内容与产出要求")
++      format!("@{first_slot}: isi pembagian tugas dan persyaratan hasil untuk kolaborator {first_slot}")
+     };
+     let roster = workers
+       .iter()
+       .map(|w| match w.role.as_deref().map(str::trim).filter(|r| !r.is_empty()) {
+-        Some(r) => format!("- 协作者{}（擅长：{}）", w.slot, r),
+-        None => format!("- 协作者{}", w.slot),
++        Some(r) => format!("- Kolaborator {} (keahlian: {})", w.slot, r),
++        None => format!("- Kolaborator {}", w.slot),
+       })
+       .collect::<Vec<_>>()
+       .join("\n");
+ 
+     return format!(
+-      "请帮我先把下面这个需求拆解成可并行推进的分工任务，分别交给我身边的同事去完成：\n\n需求：{goal_trim}\n\n可协助的同事：\n{roster}\n\n请按以下要求整理分工：\n1. 这一步只需要你拆解任务并分配给他们，不要代替他们直接把全部成品写出来。\n2. 请直接用以下格式逐行写出每个人的具体任务与产出要求：\n{example_lines}\n3. 仅当用户只是纯打招呼（例如「你好」）而没有任何实际需求时，才直接简短回复。"
++      "Tolong pecah kebutuhan berikut menjadi tugas-tugas yang bisa dikerjakan paralel, lalu serahkan ke rekan-rekan di sekitarku untuk diselesaikan:\n\nKebutuhan: {goal_trim}\n\nRekan yang bisa membantu:\n{roster}\n\nSusun pembagian tugas dengan ketentuan berikut:\n1. Pada langkah ini kamu hanya perlu memecah dan membagi tugas, jangan menulis seluruh hasil akhir menggantikan mereka.\n2. Tulis tugas konkret dan persyaratan hasil tiap orang per baris dengan format berikut:\n{example_lines}\n3. Hanya bila pengguna sekadar menyapa (misalnya \u{ab}halo\u{bb}) tanpa kebutuhan nyata, balas singkat langsung."
+     );
+   }
+ 
+@@ -107,10 +107,10 @@ pub fn build_commander_system_instruction(
+   let example_lines = if workers.len() >= 2 {
+     let second_tag = worker_tag(&workers[1]);
+     format!(
+-      "@{first_tag}: 给 {first_tag} 的具体分工内容与产出要求\n@{second_tag}: 给 {second_tag} 的具体分工内容与产出要求"
++      "@{first_tag}: isi pembagian tugas dan persyaratan hasil untuk {first_tag}\n@{second_tag}: isi pembagian tugas dan persyaratan hasil untuk {second_tag}"
+     )
+   } else {
+-    format!("@{first_tag}: 给 {first_tag} 的具体分工内容与产出要求")
++    format!("@{first_tag}: isi pembagian tugas dan persyaratan hasil untuk {first_tag}")
+   };
+ 
+   let roster = workers
+@@ -118,7 +118,7 @@ pub fn build_commander_system_instruction(
+     .map(|w| {
+       let tag = worker_tag(w);
+       match w.role.as_deref().map(str::trim).filter(|r| !r.is_empty()) {
+-        Some(r) => format!("- @{tag}（分工：{r}）"),
++        Some(r) => format!("- @{tag} (pembagian tugas: {r})"),
+         None => format!("- @{tag}"),
+       }
+     })
+@@ -126,7 +126,7 @@ pub fn build_commander_system_instruction(
+     .join("\n");
+ 
+   format!(
+-    "请担任本次协作的任务统筹（第 {round}/{max_rounds} 轮），根据下方目标为团队成员拆解并分配并行子任务。\n\n用户目标：\n{goal_trim}\n\n可分配的协作者：\n{roster}\n\n执行规则：\n1. 这一步请重点做好拆解与分工，不要代替协作者直接把最终成品全部写完。\n2. 请按下面格式为每位被分配任务的协作者单独写一行指令（请原样保留 @ 后的完整成员标识，不要改用 A/B 等字母代号）：\n{example_lines}\n3. 仅当用户只是纯打招呼（例如「你好」）而没有任何实质任务时，才直接简短回复。"
++    "Jadilah koordinator tugas kolaborasi ini (ronde {round}/{max_rounds}); berdasarkan tujuan di bawah, pecah dan bagi subtugas paralel ke anggota tim.\n\nTujuan pengguna:\n{goal_trim}\n\nKolaborator yang bisa ditugasi:\n{roster}\n\nAturan pelaksanaan:\n1. Pada langkah ini fokuslah memecah dan membagi tugas, jangan menulis seluruh hasil akhir menggantikan kolaborator.\n2. Tulis satu baris instruksi untuk tiap kolaborator yang ditugasi dengan format berikut (pertahankan identitas anggota lengkap sesudah @ apa adanya, jangan menggantinya dengan kode huruf seperti A/B):\n{example_lines}\n3. Hanya bila pengguna sekadar menyapa (misalnya \u{ab}halo\u{bb}) tanpa tugas nyata, balas singkat langsung."
+   )
+ }
+ 
+@@ -140,11 +140,11 @@ pub fn build_worker_task_instruction(
+   let task_clip: String = subtask.trim().chars().take(3000).collect();
+   if is_hark {
+     format!(
+-      "整体需求：\n{goal_clip}\n\n请你重点完成下面这一部分任务：\n{task_clip}\n\n请直接输出完整、清晰的结果。"
++      "Kebutuhan keseluruhan:\n{goal_clip}\n\nFokus selesaikan bagian tugas berikut ini:\n{task_clip}\n\nKeluarkan hasil yang lengkap dan jelas langsung."
+     )
+   } else {
+     format!(
+-      "整体目标：\n{goal_clip}\n\n你负责的专项子任务：\n{task_clip}\n\n请专注完成你的子任务并给出清晰、完整的结果。"
++      "Tujuan keseluruhan:\n{goal_clip}\n\nSubtugas khusus yang menjadi tanggung jawabmu:\n{task_clip}\n\nFokus selesaikan subtugasmu dan berikan hasil yang jelas dan lengkap."
+     )
+   }
+ }
+@@ -160,13 +160,13 @@ pub fn build_commander_synthesis_instruction(
+   let mut parts = Vec::with_capacity(results.len());
+   for (slot, label, res) in results {
+     let header = if is_hark {
+-      format!("### 协作者{slot} 提交的内容")
++      format!("### Isi yang diserahkan kolaborator {slot}")
+     } else {
+       let clean_label = label.trim().trim_start_matches('@');
+       if clean_label.is_empty() {
+-        format!("### 协作者 @{slot} 产出")
++        format!("### Hasil kolaborator @{slot}")
+       } else {
+-        format!("### @{clean_label} 产出")
++        format!("### Hasil @{clean_label}")
+       }
+     };
+     match res {
+@@ -175,7 +175,7 @@ pub fn build_commander_synthesis_instruction(
+         parts.push(format!("{header}\n{body}"));
+       }
+       Err(err) => {
+-        parts.push(format!("{header}\n[执行失败: {err}]"));
++        parts.push(format!("{header}\n[Pelaksanaan gagal: {err}]"));
+       }
+     }
+   }
+@@ -183,12 +183,12 @@ pub fn build_commander_synthesis_instruction(
+ 
+   if is_hark {
+     let round_hint = if round < max_rounds {
+-      "如果以上内容已经足以回应需求，请直接为我整合成最终完整的成品答案（此时不要再写 `@A:` 分配行）；只有当某位同事执行失败或仍缺关键信息时，才用 `@A: 补充任务` 格式单独追补一句。"
++      "Bila isi di atas sudah cukup menjawab kebutuhan, gabungkan langsung menjadi jawaban akhir yang lengkap (pada tahap ini jangan menulis baris pembagian `@A:` lagi); hanya bila ada rekan yang gagal melaksanakan atau masih ada informasi penting yang kurang, tambahkan satu kalimat susulan dengan format `@A: tugas tambahan`."
+     } else {
+-      "请直接综合以上各位同事提交的内容，为我整理输出最终完整的成品答案（不要再写 `@A:` 分配行）。"
++      "Gabungkan langsung isi yang diserahkan rekan-rekan di atas menjadi jawaban akhir yang lengkap (jangan menulis baris pembagian `@A:` lagi)."
+     };
+     return format!(
+-      "原始需求：\n{goal_clip}\n\n各位协作者提交的内容如下：\n{joined}\n\n{round_hint}"
++      "Kebutuhan awal:\n{goal_clip}\n\nIsi yang diserahkan para kolaborator sebagai berikut:\n{joined}\n\n{round_hint}"
+     );
+   }
+ 
+@@ -196,18 +196,18 @@ pub fn build_commander_synthesis_instruction(
+     .first()
+     .map(|(_, lbl, _)| lbl.trim().trim_start_matches('@'))
+     .filter(|s| !s.is_empty())
+-    .unwrap_or("成员名");
++    .unwrap_or("nama-anggota");
+   let round_hint = if round < max_rounds {
+     format!(
+-      "当前为第 {round}/{max_rounds} 轮结果验收：若结果已齐备，请直接整合输出最终完整答案（不要再写 `@{first_example}:` 分配行）；仅当某位协作者执行失败或仍缺关键信息时，才用 `@{first_example}: 补充任务` 格式继续追派。"
++      "Ini penerimaan hasil ronde {round}/{max_rounds}: bila hasil sudah lengkap, gabungkan dan keluarkan jawaban akhir yang lengkap langsung (jangan menulis baris pembagian `@{first_example}:` lagi); hanya bila ada kolaborator yang gagal melaksanakan atau masih ada informasi penting yang kurang, lanjutkan penugasan susulan dengan format `@{first_example}: tugas tambahan`."
+     )
+   } else {
+     format!(
+-      "已达本轮协作上限（第 {round}/{max_rounds} 轮），请直接综合以上成员产出，向用户给出最终完整结论（不要再写 `@{first_example}:` 分配行）。"
++      "Batas ronde kolaborasi ini sudah tercapai (ronde {round}/{max_rounds}); gabungkan hasil anggota di atas langsung dan berikan kesimpulan akhir yang lengkap ke pengguna (jangan menulis baris pembagian `@{first_example}:` lagi)."
+     )
+   };
+   format!(
+-    "用户目标：\n{goal_clip}\n\n各协作者回传结果：\n{joined}\n\n{round_hint}"
++    "Tujuan pengguna:\n{goal_clip}\n\nHasil kiriman para kolaborator:\n{joined}\n\n{round_hint}"
+   )
+ }
+ 
+@@ -413,7 +413,7 @@ fn extract_dispatch_fenced_block(reply: &str) -> Option<(&str, &str)> {
+ 
+ pub fn dot_dispatch_instruction(instruction: &str) -> String {
+   format!(
+-    "{instruction}\n\n请在末尾附上完整的 ```dispatch 代码块，正文为 JSON。JSON 必须包含 tasks 数组，数组元素包含 member 和 task。member 保留上述完整成员标识，task 写出具体任务。直接答复时，把完整答复放在代码块前，tasks 留空。"
++    "{instruction}\n\nSertakan blok kode ```dispatch lengkap di akhir, isinya JSON. JSON wajib memuat array tasks, elemen array memuat member dan task. member pertahankan identitas anggota lengkap di atas, task tulis tugas konkretnya. Bila menjawab langsung, letakkan jawaban lengkap sebelum blok kode dan kosongkan tasks."
+   )
+ }
+ 
+@@ -785,8 +785,8 @@ mod tests {
+     assert!(!prompt.contains("@gmail.com"));
+     assert!(!prompt.contains("Muse"));
+     assert!(!prompt.contains("Cue"));
+-    assert!(prompt.contains("协作者A（擅长：结构设计）"));
+-    assert!(prompt.contains("协作者B"));
++    assert!(prompt.contains("Kolaborator A (keahlian: 结构设计)"));
++    assert!(prompt.contains("Kolaborator B"));
+     assert!(prompt.contains("@A:"));
+     assert!(prompt.contains("帮我做一份Rust学习计划"));
+   }
+diff --git a/src-tauri/src/group_transport.rs b/src-tauri/src/group_transport.rs
+index 9b8343c..14649d9 100644
+--- a/src-tauri/src/group_transport.rs
++++ b/src-tauri/src/group_transport.rs
+@@ -385,7 +385,7 @@ fn build_openai_user_content(
+     if let Some(doc_text) = crate::doc_extract::extract_attachment_text(att) {
+       parts.push(serde_json::json!({
+         "type": "text",
+-        "text": format!("[附件文档内容: {}]\n{}", att.name, doc_text)
++        "text": format!("[Isi dokumen lampiran: {}]\n{}", att.name, doc_text)
+       }));
+       continue;
+     }
+@@ -400,7 +400,7 @@ fn build_openai_user_content(
+       {
+         parts.push(serde_json::json!({
+           "type": "text",
+-          "text": format!("[附件路径: {} ({})]", att.name, lp)
++          "text": format!("[Jalur lampiran: {} ({})]", att.name, lp)
+         }));
+       }
+       continue;
+@@ -408,7 +408,7 @@ fn build_openai_user_content(
+     if low_mime == "application/pdf" || att.name.to_ascii_lowercase().ends_with(".pdf") {
+       parts.push(serde_json::json!({
+         "type": "text",
+-        "text": format!("[附件文档: {}]\n（未能提取到可选中文本，可能为扫描图片版 PDF 或受密码保护）", att.name)
++        "text": format!("[Dokumen lampiran: {}]\n(Tidak dapat mengambil teks yang bisa dipilih; mungkin PDF hasil pindai gambar atau dilindungi kata sandi)", att.name)
+       }));
+     } else {
+       parts.push(serde_json::json!({
+@@ -704,10 +704,10 @@ where
+     if !mcp_server_summary_map.is_empty() {
+       let connected = mcp_server_summary_map
+         .into_iter()
+-        .map(|(name, cnt)| format!("{name}（{cnt} 个工具）"))
++        .map(|(name, cnt)| format!("{name} ({cnt} alat)"))
+         .collect::<Vec<_>>()
+         .join("、");
+-      parts.push(format!("当前已挂载外部 MCP 服务：{connected}。请直接调用对应 function tool（名称前缀 `mcp__...`）完成任务。"));
++      parts.push(format!("Layanan MCP eksternal yang terpasang saat ini: {connected}. Panggil langsung function tool terkait (awalan nama `mcp__...`) untuk menyelesaikan tugas."));
+     }
+     if !mcp_warnings.is_empty() {
+       parts.push(format!(
+@@ -1124,7 +1124,7 @@ where
+               pending_screenshots.push(serde_json::json!({
+                 "role": "user",
+                 "content": [
+-                  { "type": "text", "text": format!("这是第 {step} 步的最新屏幕截图（归一化坐标 0..1000）：") },
++                  { "type": "text", "text": format!("Ini tangkapan layar terbaru langkah {step} (koordinat ternormalisasi 0..1000):") },
+                   { "type": "image_url", "image_url": { "url": format!("data:image/jpeg;base64,{b64}") } }
+                 ]
+               }));
+diff --git a/src-tauri/src/im_channel.rs b/src-tauri/src/im_channel.rs
+index 9055abd..0714023 100644
+--- a/src-tauri/src/im_channel.rs
++++ b/src-tauri/src/im_channel.rs
+@@ -1198,7 +1198,7 @@ async fn handle_inbound_message(
+   }
+ 
+   if let Some(cmd) = parse_im_command(&msg.text) {
+-    let help_text = "叠号控制指令：\n• /m：查看当前群成员与编号（配合 @1 或 @平台名 点名）\n• /mode [并行|评审|接力|指挥官]：查看或切换群聊模式\n• /commander 编号或名称：指定群指挥官\n• /group [群名]：查看全部群聊 / 切换目标群\n• /accounts：查看全部账号，/chat 账号名：切单聊\n• /status：查看当前绑定目标与模式\n• @1 @3 问题 或 @muse 问题：指定 1 个或多个成员回复";
++    let help_text = "Perintah kendali Multimora:\n\u{2022} /m: lihat anggota grup saat ini dan nomornya (pakai @1 atau @nama-platform untuk menyebut)\n\u{2022} /mode [paralel|tinjauan|relay|koordinator]: lihat atau ganti mode obrolan grup\n\u{2022} /commander nomor atau nama: tetapkan koordinator grup\n\u{2022} /group [nama grup]: lihat semua obrolan grup / ganti grup tujuan\n\u{2022} /accounts: lihat semua akun, /chat nama-akun: pindah ke obrolan tunggal\n\u{2022} /status: lihat tujuan terikat dan mode saat ini\n\u{2022} @1 @3 pertanyaan atau @muse pertanyaan: tetapkan 1 atau beberapa anggota untuk membalas";
+     let needs_admin = matches!(
+       cmd,
+       ImCommand::ListMembers
+@@ -1216,7 +1216,7 @@ async fn handle_inbound_message(
+       match cmd {
+       ImCommand::Help => help_text.to_string(),
+       ImCommand::Unknown(raw_cmd) => {
+-        format!("未知指令：{raw_cmd}\n（以 `/` 开头为叠号控制命令，不会发给 AI）\n\n{help_text}")
++        format!("Perintah tidak dikenal: {raw_cmd}\n(Yang diawali `/` adalah perintah kendali Multimora, tidak dikirim ke AI)\n\n{help_text}")
+       }
+       ImCommand::ListMembers => {
+         if cfg.target_kind != ImChannelTargetKind::Group || cfg.target_group_id.is_none() {
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
 index a0da0b9..ef5a83a 100644
 --- a/src-tauri/src/lib.rs
@@ -193,6 +507,83 @@ index a0da0b9..ef5a83a 100644
            .show_menu_on_left_click(false)
            .on_menu_event(|app_handle, event| match event.id().as_ref() {
              "tray_toggle" => SessionManager::toggle_main_window(app_handle),
+diff --git a/src-tauri/src/note_agent.rs b/src-tauri/src/note_agent.rs
+index 9a9ea86..7a2ab47 100644
+--- a/src-tauri/src/note_agent.rs
++++ b/src-tauri/src/note_agent.rs
+@@ -22,7 +22,7 @@ pub fn build_note_index_prompt(notes: &[NoteRecord]) -> String {
+ 
+   let mut lines = Vec::new();
+   if sorted.is_empty() {
+-    lines.push("（当前笔记本为空）".to_string());
++    lines.push("(Notebook saat ini kosong)".to_string());
+   } else {
+     for note in sorted.into_iter().take(30) {
+       let tags_str = if note.tags.is_empty() {
+@@ -47,14 +47,14 @@ pub fn build_note_index_prompt(notes: &[NoteRecord]) -> String {
+       let snippet: String = flat.chars().take(60).collect();
+       let pin_mark = if note.pinned { "★ " } else { "" };
+       lines.push(format!(
+-        "- [id:{}] {}{}{} | 摘要：{}",
++        "- [id:{}] {}{}{} | Ringkasan: {}",
+         note.id, pin_mark, note.title, tags_str, snippet
+       ));
+     }
+   }
+ 
+   format!(
+-    "[全局笔记本目录]\n{}\n\n[笔记本读写协议]\n当且仅当用户明确要求读取、记录、整理、修改或删除笔记，或需要把重要结论沉淀到笔记本时，可在回复中附带 ```note_action 代码块（普通问答不要随意修改笔记）：\n- 新建：{{\"action\":\"create\",\"title\":\"标题\",\"content\":\"Markdown正文\",\"tags\":[\"标签\"],\"pinned\":false}}\n- 追加：{{\"action\":\"append\",\"noteId\":\"笔记ID\",\"title\":\"或按标题匹配\",\"content\":\"追加内容\"}}\n- 改写（需用户确认）：{{\"action\":\"replace\",\"noteId\":\"笔记ID\",\"title\":\"可选新标题\",\"content\":\"完整新正文\",\"tags\":[\"可选\"]}}\n- 删除（需用户确认）：{{\"action\":\"delete\",\"noteId\":\"笔记ID\",\"title\":\"或按标题匹配\"}}\n- 读取全文（系统会自动把全文回喂给你继续作答）：{{\"action\":\"read\",\"noteId\":\"笔记ID\",\"title\":\"或按标题匹配\"}}\n支持单对象、JSON 数组或 {{\"actions\":[...]}}，单次回复最多执行 5 个动作。",
++    "[Katalog notebook global]\n{}\n\n[Protokol baca/tulis notebook]\nHanya bila pengguna secara eksplisit meminta membaca, mencatat, merapikan, mengubah, atau menghapus catatan, atau bila kesimpulan penting perlu disimpan ke notebook, sertakan blok kode ```note_action dalam balasan (jangan mengubah catatan sembarangan pada tanya-jawab biasa):\n- Buat baru: {{\"action\":\"create\",\"title\":\"Judul\",\"content\":\"Isi Markdown\",\"tags\":[\"label\"],\"pinned\":false}}\n- Tambahkan: {{\"action\":\"append\",\"noteId\":\"ID catatan\",\"title\":\"atau cocokkan berdasarkan judul\",\"content\":\"Isi tambahan\"}}\n- Tulis ulang (perlu konfirmasi pengguna): {{\"action\":\"replace\",\"noteId\":\"ID catatan\",\"title\":\"Judul baru opsional\",\"content\":\"Isi baru lengkap\",\"tags\":[\"opsional\"]}}\n- Hapus (perlu konfirmasi pengguna): {{\"action\":\"delete\",\"noteId\":\"ID catatan\",\"title\":\"atau cocokkan berdasarkan judul\"}}\n- Baca isi lengkap (sistem akan mengirimkan isi lengkapnya kembali agar kamu melanjutkan jawaban): {{\"action\":\"read\",\"noteId\":\"ID catatan\",\"title\":\"atau cocokkan berdasarkan judul\"}}\nMendukung satu objek, array JSON, atau {{\"actions\":[...]}}; satu balasan maksimal menjalankan 5 aksi.",
+     lines.join("\n")
+   )
+ }
+@@ -264,7 +264,7 @@ pub fn build_read_followup_prompt(
+   for (nid, title, content) in read_results.iter().take(2) {
+     let trimmed = if content.chars().count() > 8000 {
+       let cut: String = content.chars().take(8000).collect();
+-      format!("{cut}\n…（正文过长已截断）")
++      format!("{cut}\n… (isi terlalu panjang, dipotong)")
+     } else {
+       content.clone()
+     };
+@@ -273,13 +273,13 @@ pub fn build_read_followup_prompt(
+ 
+   let question = original_user_msg.trim();
+   let q_part = if question.is_empty() {
+-    "（见上文对话）".to_string()
++    "(lihat percakapan di atas)".to_string()
+   } else {
+     question.to_string()
+   };
+ 
+   format!(
+-    "[系统回传：已为你读取以下笔记全文]\n{}\n\n[用户原问题]\n{}\n\n请基于以上笔记全文直接给出最终答复；如用户要求修改或保存内容，可按协议输出 create/append/replace/delete，不要再重复 read 同一篇笔记。",
++    "[Kiriman sistem: isi lengkap catatan berikut sudah dibacakan untukmu]\n{}\n\n[Pertanyaan asli pengguna]\n{}\n\nBerikan jawaban akhir langsung berdasarkan isi lengkap catatan di atas; bila pengguna meminta mengubah atau menyimpan isi, keluarkan create/append/replace/delete sesuai protokol, jangan mengulang read catatan yang sama.",
+     notes_sections.join("\n\n---\n\n"),
+     q_part
+   )
+@@ -305,7 +305,7 @@ mod tests {
+   #[test]
+   fn build_index_empty_and_non_empty() {
+     let empty = build_note_index_prompt(&[]);
+-    assert!(empty.contains("（当前笔记本为空）"));
++    assert!(empty.contains("(Notebook saat ini kosong)"));
+     assert!(empty.contains("```note_action"));
+ 
+     let notes = vec![
+diff --git a/src-tauri/src/session_manager/bridges_im.rs b/src-tauri/src/session_manager/bridges_im.rs
+index 3dc0756..f9300fa 100644
+--- a/src-tauri/src/session_manager/bridges_im.rs
++++ b/src-tauri/src/session_manager/bridges_im.rs
+@@ -843,7 +843,7 @@ impl SessionManager {
+               .as_deref()
+               .is_some_and(|s| s.starts_with("指挥汇总") || s == "综合定稿")
+           }) {
+-            return Ok(format!("[{speaker} · 汇总]\n{text}"));
++            return Ok(format!("[{speaker} \u{b7} Ringkasan]\n{text}"));
+           }
+           if finished_replies.len() == 1 {
+             return Ok(finished_replies[0].2.clone());
 diff --git a/src-tauri/src/session_manager/cloud_sync.rs b/src-tauri/src/session_manager/cloud_sync.rs
 index 58dbe6d..b99b54a 100644
 --- a/src-tauri/src/session_manager/cloud_sync.rs
@@ -209,8 +600,132 @@ index 58dbe6d..b99b54a 100644
          if tpl.id.trim().is_empty()
            || tpl.shortcut.trim().is_empty()
            || tpl.title.trim().is_empty()
+diff --git a/src-tauri/src/session_manager/direct_chat.rs b/src-tauri/src/session_manager/direct_chat.rs
+index 7a13bde..5bed981 100644
+--- a/src-tauri/src/session_manager/direct_chat.rs
++++ b/src-tauri/src/session_manager/direct_chat.rs
+@@ -539,7 +539,7 @@ impl SessionManager {
+       .into_iter()
+       .rev()
+       .map(|m| {
+-        let speaker = if m.role == "user" { "用户" } else { "助手" };
++        let speaker = if m.role == "user" { "Pengguna" } else { "Asisten" };
+         let snippet = m.content.trim().chars().take(600).collect::<String>();
+         format!("{}: {}", speaker, snippet)
+       })
+@@ -548,7 +548,7 @@ impl SessionManager {
+       None
+     } else {
+       Some(format!(
+-        "以下是同一会话中的近期上下文，请承接语境继续回复用户最新问题：\n{}\n\n用户最新问题：{}",
++        "Berikut konteks terkini dalam sesi yang sama; lanjutkan konteksnya dan balas pertanyaan terbaru pengguna:\n{}\n\nPertanyaan terbaru pengguna: {}",
+         history.join("\n"),
+         latest_user_content
+       ))
+@@ -1635,7 +1635,7 @@ impl SessionManager {
+       let last_remote_event_id = locked.store.cue_direct_chats[pos].last_remote_event_id.clone();
+       let mut ctx_prompt = if key.provider_id.is_muse() || key.provider_id.is_external() {
+         let base_p = if content.is_empty() && !atts.is_empty() {
+-          "请查看并处理我上传的附件。"
++          "Tolong lihat dan proses lampiran yang saya unggah."
+         } else {
+           content.as_str()
+         };
+@@ -1658,7 +1658,7 @@ impl SessionManager {
+         let note_prefix = note_agent::build_note_index_prompt(&locked.store.notes);
+         let base_user = ctx_prompt.take().unwrap_or_else(|| {
+           if content.is_empty() && !atts.is_empty() {
+-            "请查看并处理我上传的附件。".to_string()
++            "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+           } else {
+             content.clone()
+           }
+@@ -1671,7 +1671,7 @@ impl SessionManager {
+           crate::desktop_tools::reset_chat_desktop_session(&chat_key);
+           let base_user = ctx_prompt.take().unwrap_or_else(|| {
+             if content.is_empty() && !atts.is_empty() {
+-              "请查看并处理我上传的附件。".to_string()
++              "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+             } else {
+               content.clone()
+             }
+@@ -1683,7 +1683,7 @@ impl SessionManager {
+       if let Some(ref attach_note) = cached_attach_note {
+         let base_user = ctx_prompt.take().unwrap_or_else(|| {
+           if content.is_empty() && !atts.is_empty() {
+-            "请查看并处理我上传的附件。".to_string()
++            "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+           } else {
+             content.clone()
+           }
+@@ -1838,9 +1838,9 @@ impl SessionManager {
+             let uuid_ap = channel_key.uuid.clone();
+             let mid_ap = assistant_msg_id.to_string();
+             let loop_sys = if include_desktop_tools {
+-              "你是运行在多智能体管理台中的直连单聊助手，可使用桌面工具协助用户操作电脑，并用清晰结构化的中文回复结果。"
++              "Kamu asisten obrolan langsung di panel pengelolaan multi-agen; kamu bisa memakai alat desktop untuk membantu pengguna mengoperasikan komputer, dan balas hasilnya dalam Bahasa Indonesia yang jelas dan terstruktur."
+             } else {
+-              "你是运行在多智能体管理台中的直连单聊助手，可直接调用已接入的 MCP 扩展工具协助用户完成任务，并用清晰结构化的中文回复结果。"
++              "Kamu asisten obrolan langsung di panel pengelolaan multi-agen; kamu bisa memanggil langsung alat ekstensi MCP yang terhubung untuk membantu pengguna menyelesaikan tugas, dan balas hasilnya dalam Bahasa Indonesia yang jelas dan terstruktur."
+             };
+             let loop_res = crate::group_transport::execute_openai_computer_use_loop(
+               ext,
+@@ -1914,7 +1914,7 @@ impl SessionManager {
+         let _ = (&cu_settings, &mcp_servers);
+         crate::group_transport::execute_openai_api_turn_with_attachments(
+           ext,
+-          "你是运行在多智能体管理台中的直连单聊助手，请使用清晰结构化的中文或用户语言直接回复。",
++          "Kamu asisten obrolan langsung di panel pengelolaan multi-agen; balas langsung dalam Bahasa Indonesia atau bahasa pengguna yang jelas dan terstruktur.",
+           prompt_to_send,
+           attachments,
+           move |partial| {
+@@ -2307,7 +2307,7 @@ impl SessionManager {
+                     uuid: account.uuid.clone(),
+                   };
+                   let proto_prompt = if let Some(ref prefix) = cu_prefix_for_proto {
+-                    let is_desktop_followup = base_prompt.contains("[本机桌面控制执行结果]");
++                    let is_desktop_followup = base_prompt.contains("[Hasil pelaksanaan kendali desktop komputer ini]");
+                     if !is_desktop_followup {
+                       crate::desktop_tools::reset_chat_desktop_session(&brain_chat_key);
+                     }
+@@ -3454,7 +3454,7 @@ impl SessionManager {
+       };
+       let mut ctx_prompt = if key.provider_id.is_muse() || key.provider_id.is_external() {
+         let base_p = if prompt.is_empty() && !retry_atts.is_empty() {
+-          "请查看并处理我上传的附件。"
++          "Tolong lihat dan proses lampiran yang saya unggah."
+         } else {
+           prompt.as_str()
+         };
+@@ -3477,7 +3477,7 @@ impl SessionManager {
+         let note_prefix = note_agent::build_note_index_prompt(&locked.store.notes);
+         let base_user = ctx_prompt.take().unwrap_or_else(|| {
+           if prompt.is_empty() && !retry_atts.is_empty() {
+-            "请查看并处理我上传的附件。".to_string()
++            "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+           } else {
+             prompt.clone()
+           }
+@@ -3490,7 +3490,7 @@ impl SessionManager {
+           crate::desktop_tools::reset_chat_desktop_session(&chat_key);
+           let base_user = ctx_prompt.take().unwrap_or_else(|| {
+             if prompt.is_empty() && !retry_atts.is_empty() {
+-              "请查看并处理我上传的附件。".to_string()
++              "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+             } else {
+               prompt.clone()
+             }
+@@ -3502,7 +3502,7 @@ impl SessionManager {
+       if let Some(ref attach_note) = retry_cached_attach_note {
+         let base_user = ctx_prompt.take().unwrap_or_else(|| {
+           if prompt.is_empty() && !retry_atts.is_empty() {
+-            "请查看并处理我上传的附件。".to_string()
++            "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+           } else {
+             prompt.clone()
+           }
 diff --git a/src-tauri/src/session_manager/group_chat.rs b/src-tauri/src/session_manager/group_chat.rs
-index 7458e30..d2d822b 100644
+index 7458e30..deee66a 100644
 --- a/src-tauri/src/session_manager/group_chat.rs
 +++ b/src-tauri/src/session_manager/group_chat.rs
 @@ -120,8 +120,8 @@ impl SessionManager {
@@ -224,6 +739,477 @@ index 7458e30..d2d822b 100644
        };
        let _ = main_win.set_title(&title);
      }
+@@ -1829,7 +1829,7 @@ impl SessionManager {
+         return Err("单条群聊消息不能超过 60000 字".to_string());
+       }
+       let effective_raw_content = if trimmed.is_empty() {
+-        "请查看并处理我上传的附件。".to_string()
++        "Tolong lihat dan proses lampiran yang saya unggah.".to_string()
+       } else {
+         trimmed.clone()
+       };
+@@ -1965,12 +1965,12 @@ impl SessionManager {
+         let tpl_step0_hint = active_template.as_ref().and_then(|tpl| {
+           let st = tpl.steps.first()?;
+           let mut parts = Vec::new();
+-          parts.push(format!("按接力模板「{}」第 1/{} 步执行", tpl.name, tpl.steps.len()));
++          parts.push(format!("Jalankan langkah 1/{1} templat relay \u{ab}{0}\u{bb}", tpl.name, tpl.steps.len()));
+           if !st.stage_prompt.trim().is_empty() {
+-            parts.push(format!("要求：{}", st.stage_prompt.trim()));
++            parts.push(format!("Persyaratan: {}", st.stage_prompt.trim()));
+           }
+           if !st.expected_deliverable.trim().is_empty() {
+-            parts.push(format!("期望交付物：{}", st.expected_deliverable.trim()));
++            parts.push(format!("Hasil yang diharapkan: {}", st.expected_deliverable.trim()));
+           }
+           Some(parts.join("\n"))
+         });
+@@ -2803,7 +2803,7 @@ impl SessionManager {
+             .filter(|message| message.targets.contains(&member_key))
+             .ok_or_else(|| "找不到对应的原始提问消息，请重新发送".to_string())?;
+           let prompt = if parent.content.trim().is_empty() {
+-            "请查看并处理我上传的附件。"
++            "Tolong lihat dan proses lampiran yang saya unggah."
+           } else {
+             &parent.content
+           };
+@@ -3876,7 +3876,7 @@ impl SessionManager {
+         if let Some(pos) = rest.find(": ") {
+           if rest[..pos].contains('@') {
+             idx += 1;
+-            out_lines.push(format!("- 观点{idx}: {}", &rest[pos + 2..]));
++            out_lines.push(format!("- Pandangan {idx}: {}", &rest[pos + 2..]));
+             continue;
+           }
+         }
+@@ -3993,14 +3993,14 @@ impl SessionManager {
+     for line in base.lines() {
+       let t = line.trim();
+       if t == "已有结论" {
+-        out_lines.push("背景要点：".to_string());
++        out_lines.push("Poin latar:".to_string());
+         continue;
+       }
+       if let Some(inner) = t
+         .strip_prefix("已有结论（议题：")
+         .and_then(|s| s.strip_suffix('）'))
+       {
+-        out_lines.push(format!("背景要点（{inner}）："));
++        out_lines.push(format!("Poin latar ({inner}):"));
+         continue;
+       }
+       if let Some(rest) = t.strip_prefix("- 观点") {
+@@ -4129,7 +4129,7 @@ impl SessionManager {
+       let mut skill_lines = Vec::new();
+       let mut total_chars = 0usize;
+       for sk in &enabled_skills {
+-        let line = format!("- 《{}》：{}", sk.name.trim(), sk.content.trim());
++        let line = format!("- \u{ab}{}\u{bb}: {}", sk.name.trim(), sk.content.trim());
+         let count = line.chars().count();
+         if total_chars + count > max_chars && !skill_lines.is_empty() {
+           break;
+@@ -4192,9 +4192,9 @@ impl SessionManager {
+         Self::format_safe_speaker_label(&raw_speaker, qm.sender.as_ref())
+       };
+       Some(if is_hark {
+-        format!("引用内容（{speaker}）：\n{text}")
++        format!("Isi kutipan ({speaker}):\n{text}")
+       } else {
+-        format!("[引用消息（{speaker}）]\n{text}")
++        format!("[Pesan kutipan ({speaker})]\n{text}")
+       })
+     });
+ 
+@@ -4244,9 +4244,9 @@ impl SessionManager {
+             seen_speakers.insert(base_mk);
+             mentioned_msg_ids.insert(latest.id.clone());
+             mentioned_blocks.push(if is_hark {
+-              format!("{safe_alias} 刚才的回复：\n{full_text}")
++              format!("Balasan terakhir {safe_alias}:\n{full_text}")
+             } else {
+-              format!("[提及成员「{safe_alias}」的最近回复]\n{full_text}")
++              format!("[Balasan terakhir anggota yang disebut \u{ab}{safe_alias}\u{bb}]\n{full_text}")
+             });
+           }
+         }
+@@ -4288,26 +4288,26 @@ impl SessionManager {
+           }
+           if !peer_labels.is_empty() {
+             let topic = group.name.trim();
+-            let peers_joined = peer_labels.join("、");
++            let peers_joined = peer_labels.join(", ");
+             if is_hark {
+               sys_sections.push(format!(
+-                "当前为话题「{topic}」的多方讨论（其余参与方：{peers_joined}），请直接给出你的独立观点。"
++                "Ini diskusi multi-pihak tentang topik \u{ab}{topic}\u{bb} (peserta lain: {peers_joined}); berikan pandangan mandirimu langsung."
+               ));
+             } else {
+               sys_sections.push(format!(
+-                "[多方讨论背景] 讨论主题：{topic}；同组其他参与方：{peers_joined}（后续如有其他参与方回复会一并附带供参考）。"
++                "[Latar diskusi multi-pihak] Tema diskusi: {topic}; peserta lain dalam grup: {peers_joined} (balasan peserta lain berikutnya akan dilampirkan sebagai referensi)."
+               ));
+             }
+           }
+         }
+         if let Some(role) = my_role {
+-          sys_sections.push(format!("请侧重从「{role}」视角回答。"));
++          sys_sections.push(format!("Fokuslah menjawab dari sudut pandang \u{ab}{role}\u{bb}."));
+         }
+         if let Some(wn) = my_work_note {
+-          sys_sections.push(format!("[个人长期工作笔记]\n{wn}"));
++          sys_sections.push(format!("[Catatan kerja pribadi jangka panjang]\n{wn}"));
+         }
+         if let Some(ref cue_rp) = cue_agent_role_prompt {
+-          sys_sections.push(format!("[角色设定]\n{cue_rp}"));
++          sys_sections.push(format!("[Pengaturan peran]\n{cue_rp}"));
+         }
+         if has_shared_ctx {
+           let ctx_snip = if is_hark {
+@@ -4315,12 +4315,12 @@ impl SessionManager {
+           } else {
+             Self::sanitize_shared_context_for_prompt(&group.shared_context)
+           };
+-          sys_sections.push(format!("参考背景：\n{ctx_snip}"));
++          sys_sections.push(format!("Latar referensi:\n{ctx_snip}"));
+         }
+         if !enabled_skills.is_empty() {
+           let skill_lines = format_skill_lines(4000);
+           if !skill_lines.is_empty() {
+-            sys_sections.push(format!("回答要求：\n{}", skill_lines.join("\n")));
++            sys_sections.push(format!("Persyaratan jawaban:\n{}", skill_lines.join("\n")));
+           }
+         }
+       }
+@@ -4372,9 +4372,9 @@ impl SessionManager {
+           .collect::<Vec<_>>();
+         if !delta_lines.is_empty() {
+           let header = if is_hark {
+-            "群内其他成员最近回复："
++            "Balasan terakhir anggota lain dalam grup:"
+           } else {
+-            "[其他成员增量回复]"
++            "[Balasan tambahan anggota lain]"
+           };
+           user_sections.push(format!("{header}\n{}", delta_lines.join("\n")));
+         }
+@@ -4390,7 +4390,7 @@ impl SessionManager {
+         ));
+       }
+ 
+-      user_sections.push(format!("问题：\n{clean_question}"));
++      user_sections.push(format!("Pertanyaan:\n{clean_question}"));
+       let system_section = sys_sections.join("\n\n");
+       let user_section = user_sections.join("\n\n");
+       let full_prompt = if system_section.is_empty() {
+@@ -4421,7 +4421,7 @@ impl SessionManager {
+             if snip.is_empty() {
+               None
+             } else {
+-              Some((&m.id, format!("- 提问: {snip}")))
++              Some((&m.id, format!("- Pertanyaan: {snip}")))
+             }
+           } else {
+             let snip = Self::sanitize_history_assistant_text_with_limit(&m.content, 400)?;
+@@ -4475,18 +4475,18 @@ impl SessionManager {
+     if needs_full_sync {
+       if let Some(role) = my_role {
+         if is_commander_stage && is_hark {
+-          sys_sections.push(format!("请侧重从「{role}」视角处理。"));
++          sys_sections.push(format!("Fokuslah menangani dari sudut pandang \u{ab}{role}\u{bb}."));
+         } else {
+           sys_sections.push(format!(
+-            "[回答视角偏好]\n请重点从「{role}」视角进行分析与解答。"
++            "[Preferensi sudut pandang jawaban]\nFokuslah menganalisis dan menjawab dari sudut pandang \u{ab}{role}\u{bb}."
+           ));
+         }
+       }
+       if let Some(wn) = my_work_note {
+-        sys_sections.push(format!("[个人长期工作笔记]\n{wn}"));
++        sys_sections.push(format!("[Catatan kerja pribadi jangka panjang]\n{wn}"));
+       }
+       if let Some(ref cue_rp) = cue_agent_role_prompt {
+-        sys_sections.push(format!("[角色设定]\n{cue_rp}"));
++        sys_sections.push(format!("[Pengaturan peran]\n{cue_rp}"));
+       }
+       if has_shared_ctx {
+         let ctx_snip = if is_hark {
+@@ -4495,28 +4495,28 @@ impl SessionManager {
+           Self::sanitize_shared_context_for_prompt(&group.shared_context)
+         };
+         if is_commander_stage && is_hark {
+-          sys_sections.push(format!("参考背景：\n{ctx_snip}"));
++          sys_sections.push(format!("Latar referensi:\n{ctx_snip}"));
+         } else {
+-          sys_sections.push(format!("[背景资料]\n{ctx_snip}"));
++          sys_sections.push(format!("[Bahan latar]\n{ctx_snip}"));
+         }
+       }
+       if !enabled_skills.is_empty() {
+         let skill_lines = format_skill_lines(4000);
+         if !skill_lines.is_empty() {
+           if is_commander_stage && is_hark {
+-            sys_sections.push(format!("输出要求：\n{}", skill_lines.join("\n")));
++            sys_sections.push(format!("Persyaratan keluaran:\n{}", skill_lines.join("\n")));
+           } else {
+-            sys_sections.push(format!("[输出规范]\n{}", skill_lines.join("\n")));
++            sys_sections.push(format!("[Ketentuan keluaran]\n{}", skill_lines.join("\n")));
+           }
+         }
+       }
+     } else if has_shared_ctx || !enabled_skills.is_empty() || my_role.is_some() || my_work_note.is_some() {
+-      sys_sections.push("（请继续遵循本会话已提供的背景资料与输出规范）".to_string());
++      sys_sections.push("(Tetap ikuti bahan latar dan ketentuan keluaran yang sudah diberikan dalam sesi ini)".to_string());
+     }
+ 
+     if !is_commander_stage {
+       if let Some(stage_inst) = stage_clean {
+-        sys_sections.push(format!("[阶段要求]\n{stage_inst}"));
++        sys_sections.push(format!("[Persyaratan tahap]\n{stage_inst}"));
+       }
+     }
+     let include_note_section = !is_commander_stage || !(is_hark || hop_depth == 0);
+@@ -4546,11 +4546,11 @@ impl SessionManager {
+           .collect::<Vec<_>>()
+           .join("\n");
+         if is_commander_stage && is_hark {
+-          user_sections.push(format!("此前讨论背景：\n{history}"));
++          user_sections.push(format!("Latar diskusi sebelumnya:\n{history}"));
+         } else if is_hark {
+-          user_sections.push(format!("此前讨论参考：\n{history}"));
++          user_sections.push(format!("Referensi diskusi sebelumnya:\n{history}"));
+         } else {
+-          user_sections.push(format!("[上文纪要]\n{history}"));
++          user_sections.push(format!("[Ringkasan percakapan di atas]\n{history}"));
+         }
+       }
+     }
+@@ -4569,12 +4569,12 @@ impl SessionManager {
+           })
+         })
+         .collect::<Vec<_>>()
+-        .join("、");
++        .join(", ");
+       if !other_names.is_empty() {
+         let instruction = format!(
+-          "如需接力或退回修改给其他成员，请在回答末尾原样附上完整 @标记（可选：{other_names}，同名成员需保留括号后缀）；若完成或交接且有产出文件/截图/链接，请另起一行标注 `交付物: 路径或链接`；重要：若仅为确认收到、等待结果或无新产出/新动作，严禁 @ 对方，也不要写「请回复@我」。"
++          "Bila perlu meneruskan relay atau mengembalikan revisi ke anggota lain, sertakan penanda @ lengkap apa adanya di akhir jawaban (pilihan: {other_names}; anggota bernama sama wajib mempertahankan akhiran dalam kurung); bila selesai atau serah terima dan ada berkas hasil/tangkapan layar/tautan, tulis di baris baru `Hasil: jalur atau tautan`; penting: bila hanya konfirmasi diterima, menunggu hasil, atau tidak ada hasil/aksi baru, dilarang menyebut @ pihak lain dan jangan menulis \u{ab}tolong balas @saya\u{bb}."
+         );
+-        user_sections.push(if is_hark { instruction } else { format!("[接力标记说明]\n{instruction}") });
++        user_sections.push(if is_hark { instruction } else { format!("[Penjelasan penanda relay]\n{instruction}") });
+       }
+     }
+ 
+@@ -4594,7 +4594,7 @@ impl SessionManager {
+       }
+ 
+       user_sections.push(format!(
+-        "[当前问题]\n{}\n（请直接回答「当前问题」，不要复述上方方括号标题）",
++        "[Pertanyaan saat ini]\n{}\n(Jawab langsung \u{ab}Pertanyaan saat ini\u{bb}, jangan mengulang judul dalam kurung siku di atas)",
+         clean_question
+       ));
+     }
+diff --git a/src-tauri/src/session_manager/group_execution.rs b/src-tauri/src/session_manager/group_execution.rs
+index 900552a..04c63e3 100644
+--- a/src-tauri/src/session_manager/group_execution.rs
++++ b/src-tauri/src/session_manager/group_execution.rs
+@@ -119,7 +119,7 @@ impl SessionManager {
+           Some(fb.to_string())
+         } else {
+           let clipped: String = att.content.trim().chars().take(6000).collect();
+-          let header = stage_instruction.unwrap_or("请完整阅读以下附加资料并给出回答：");
++          let header = stage_instruction.unwrap_or("Baca bahan tambahan berikut secara lengkap lalu berikan jawaban:");
+           Some(format!("{header}\n\n[{}]\n{clipped}", att.filename))
+         }
+       }
+@@ -184,7 +184,7 @@ impl SessionManager {
+               .as_deref()
+               .is_some_and(|s| !s.trim().is_empty())
+         })
+-        .map(|u| format!("[用户附件: {} ({}, {} bytes)]", u.name, u.mime_type, u.size))
++        .map(|u| format!("[Lampiran pengguna: {} ({}, {} bytes)]", u.name, u.mime_type, u.size))
+         .collect();
+       if !notes.is_empty() {
+         prompt_parts.push(notes.join("\n"));
+@@ -468,7 +468,7 @@ impl SessionManager {
+         }
+       } else {
+         self.cancel_group_muse_watcher(&base_key.uuid, group_id);
+-        let muse_group_title = format!("叠号群聊 · {group_name}");
++        let muse_group_title = format!("Multimora · {group_name}");
+         Box::pin(self.send_muse_group_protocol_with_tracking(
+           &base_key,
+           &muse_group_title,
+@@ -885,7 +885,7 @@ impl SessionManager {
+           proxy.as_ref(),
+           &cookie_header,
+           tz.as_deref(),
+-          "请只回复两个字母：OK",
++          "Balas hanya dua huruf: OK",
+           &[],
+           None,
+           None,
+@@ -925,7 +925,7 @@ impl SessionManager {
+           proxy.as_ref(),
+           &cookie_all,
+           tz.as_deref(),
+-          "请只回复两个字母：OK",
++          "Balas hanya dua huruf: OK",
+           None,
+           None,
+         )
+@@ -945,7 +945,7 @@ impl SessionManager {
+         let reply = crate::protocol_xiaodou::send_and_stream_reply(
+           proxy.as_ref(),
+           &cookie_all,
+-          "请只回复两个字母：OK",
++          "Balas hanya dua huruf: OK",
+           false,
+           None,
+           None,
+@@ -963,7 +963,7 @@ impl SessionManager {
+           &dot_pdir,
+           proxy.as_ref(),
+           &cookie_header,
+-          "请只回复两个字母：OK",
++          "Balas hanya dua huruf: OK",
+           None,
+           None,
+         )
+@@ -975,7 +975,7 @@ impl SessionManager {
+         let reply = crate::protocol_muse::send_and_stream_reply(
+           proxy.as_ref(),
+           &cookie_header,
+-          "请只回复两个字母：OK",
++          "Balas hanya dua huruf: OK",
+           &[],
+           None,
+         )
+@@ -1537,7 +1537,7 @@ impl SessionManager {
+               .iter()
+               .map(|(att, path)| {
+                 format!(
+-                  "[用户附加本地文件: {} ({}, {})]",
++                  "[Berkas lokal tambahan pengguna: {} ({}, {})]",
+                   path.display(),
+                   att.name,
+                   att.mime_type
+@@ -2535,25 +2535,25 @@ impl SessionManager {
+     let mut parts = Vec::new();
+     let stage_label = if is_return {
+       parts.push(format!(
+-        "【退回重做】按接力模板「{}」第 {}/{} 步处理",
++        "[Dikembalikan untuk dikerjakan ulang] Tangani langkah {1}/{2} templat relay \u{ab}{0}\u{bb}",
+         tpl.name, step_no, total
+       ));
+       format!("退回·{} {}/{}", tpl.name, step_no, total)
+     } else {
+       parts.push(format!(
+-        "按接力模板「{}」第 {}/{} 步执行",
++        "Jalankan langkah {1}/{2} templat relay \u{ab}{0}\u{bb}",
+         tpl.name, step_no, total
+       ));
+       format!("模板·{} {}/{}", tpl.name, step_no, total)
+     };
+     if !step.stage_prompt.trim().is_empty() {
+-      parts.push(format!("要求：{}", step.stage_prompt.trim()));
++      parts.push(format!("Persyaratan: {}", step.stage_prompt.trim()));
+     }
+     if !step.expected_deliverable.trim().is_empty() {
+-      parts.push(format!("期望交付物：{}", step.expected_deliverable.trim()));
++      parts.push(format!("Hasil yang diharapkan: {}", step.expected_deliverable.trim()));
+     }
+     if is_return {
+-      parts.push("完成后请 @ 下一步成员，或直接回复以按模板继续接力。".to_string());
++      parts.push("Sesudah selesai, sebut @ anggota langkah berikutnya, atau balas langsung untuk melanjutkan relay sesuai templat.".to_string());
+     }
+     (step_idx as u8, stage_label, parts.join("\n"))
+   }
+@@ -2565,12 +2565,12 @@ impl SessionManager {
+   ) -> String {
+     let snippet: String = reply_text.trim().chars().take(2000).collect();
+     let body = if snippet.is_empty() && !deliverables.is_empty() {
+-      "（上一跳仅产出交付物，无正文说明）".to_string()
++      "(Langkah sebelumnya hanya menghasilkan hasil, tanpa penjelasan isi)".to_string()
+     } else {
+       snippet
+     };
+     let mut prompt = format!(
+-      "请接力回应上一跳「{speaker_alias}」的协作结果：\n{body}"
++      "Tanggapi secara relay hasil kolaborasi langkah sebelumnya dari \u{ab}{speaker_alias}\u{bb}:\n{body}"
+     );
+     if !deliverables.is_empty() {
+       let lines: Vec<String> = deliverables
+@@ -2584,7 +2584,7 @@ impl SessionManager {
+           }
+         })
+         .collect();
+-      prompt.push_str("\n\n[上一跳交付物]\n");
++      prompt.push_str("\n\n[Hasil langkah sebelumnya]\n");
+       prompt.push_str(&lines.join("\n"));
+     }
+     prompt
+@@ -2764,9 +2764,9 @@ impl SessionManager {
+     let is_hark = member_key.provider_id.is_hark();
+     if completed.is_empty() {
+       let instruction = if is_hark {
+-        "请针对「当前问题」给出清晰完整的初始方案与关键依据，请直接在回复正文完整输出内容，不要省略。"
++        "Berikan rencana awal yang jelas dan lengkap beserta dasar utamanya untuk \u{ab}Pertanyaan saat ini\u{bb}; keluarkan isi lengkap langsung di badan balasan, jangan diringkas."
+       } else {
+-        "请针对「当前问题」给出清晰完整的初始方案与关键依据。"
++        "Berikan rencana awal yang jelas dan lengkap beserta dasar utamanya untuk \u{ab}Pertanyaan saat ini\u{bb}."
+       };
+       return (instruction.to_string(), None, None);
+     }
+@@ -2776,11 +2776,11 @@ impl SessionManager {
+       .enumerate()
+       .map(|(index, (speaker, text))| {
+         let clean_label = if is_hark {
+-          format!("草稿要点{}", index + 1)
++          format!("Poin draf {}", index + 1)
+         } else if speaker.contains('@') {
+-          format!("阶段{}初稿", index + 1)
++          format!("Draf awal tahap {}", index + 1)
+         } else {
+-          format!("前稿（{speaker}）")
++          format!("Draf sebelumnya ({speaker})")
+         };
+         format!("### {clean_label}\n{}", text.trim())
+       })
+@@ -2788,10 +2788,10 @@ impl SessionManager {
+       .join("\n\n");
+     let is_final = stage_label == Some("综合定稿");
+     let format_with_body = |body: &str| match (is_hark, is_final) {
+-      (true, true) => format!("请结合以下待完善方案与修改建议，为我整理输出最终可直接落地的完整结论，请直接在回复正文完整输出内容，不要省略：\n{body}"),
+-      (true, false) => format!("以下是一份待完善的方案要点，请直接为我指出其中的漏洞、边界风险与遗漏并给出具体修改建议，请直接在回复正文完整输出内容，不要省略：\n{body}"),
+-      (false, true) => format!("请结合以下初稿与审阅意见，整合输出最终可直接落地的完整结论：\n{body}"),
+-      (false, false) => format!("请检查以下初稿中的漏洞、边界风险与遗漏，并给出具体修正建议：\n{body}"),
++      (true, true) => format!("Gabungkan rencana yang perlu disempurnakan dan saran revisi berikut, lalu susun kesimpulan akhir lengkap yang bisa langsung diterapkan; keluarkan isi lengkap langsung di badan balasan, jangan diringkas:\n{body}"),
++      (true, false) => format!("Berikut poin rencana yang perlu disempurnakan; tunjukkan langsung celah, risiko batas, dan kekurangannya, lalu berikan saran revisi konkret; keluarkan isi lengkap langsung di badan balasan, jangan diringkas:\n{body}"),
++      (false, true) => format!("Gabungkan draf awal dan masukan tinjauan berikut, lalu keluarkan kesimpulan akhir lengkap yang bisa langsung diterapkan:\n{body}"),
++      (false, false) => format!("Periksa celah, risiko batas, dan kekurangan draf awal berikut, lalu berikan saran perbaikan konkret:\n{body}"),
+     };
+ 
+     let char_count = full_prev_summary.chars().count();
+@@ -2801,14 +2801,14 @@ impl SessionManager {
+ 
+     let filename = format!("review-stage-{}.md", completed.len());
+     let attachment_note = match (is_hark, is_final) {
+-      (true, true) => format!("请完整阅读我附带的 `{filename}` 文档（内含前期方案与修改建议），为我整理输出最终可直接落地的完整结论，请直接在回复正文完整输出内容，不要省略。"),
+-      (true, false) => format!("请完整阅读我附带的 `{filename}` 文档（内含待完善的方案要点），直接为我指出其中的漏洞、边界风险与遗漏并给出具体修改建议，请直接在回复正文完整输出内容，不要省略。"),
+-      (false, true) => format!("请完整阅读附件 `{filename}` 中的初稿与审阅意见，整合输出最终可直接落地的完整结论。"),
+-      (false, false) => format!("请完整阅读附件 `{filename}` 中的前期方案内容，检查其中的漏洞、边界风险与遗漏，并给出具体修正建议。"),
++      (true, true) => format!("Baca dokumen `{filename}` terlampir secara lengkap (berisi rencana sebelumnya dan saran revisi), lalu susun kesimpulan akhir lengkap yang bisa langsung diterapkan; keluarkan isi lengkap langsung di badan balasan, jangan diringkas."),
++      (true, false) => format!("Baca dokumen `{filename}` terlampir secara lengkap (berisi poin rencana yang perlu disempurnakan), tunjukkan langsung celah, risiko batas, dan kekurangannya, lalu berikan saran revisi konkret; keluarkan isi lengkap langsung di badan balasan, jangan diringkas."),
++      (false, true) => format!("Baca draf awal dan masukan tinjauan dalam lampiran `{filename}` secara lengkap, lalu gabungkan menjadi kesimpulan akhir lengkap yang bisa langsung diterapkan."),
++      (false, false) => format!("Baca isi rencana sebelumnya dalam lampiran `{filename}` secara lengkap, periksa celah, risiko batas, dan kekurangannya, lalu berikan saran perbaikan konkret."),
+     };
+     let mut fallback_body: String = full_prev_summary.chars().take(REVIEW_FALLBACK_CHAR_LIMIT).collect();
+     if char_count > REVIEW_FALLBACK_CHAR_LIMIT {
+-      fallback_body.push_str("\n...(后续超长内容已略)");
++      fallback_body.push_str("\n...(isi lanjutan yang terlalu panjang diringkas)");
+     }
+     (
+       attachment_note,
 diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
 index 8b67eb6..f516169 100644
 --- a/src-tauri/src/session_manager/mod.rs
@@ -262,9 +1248,34 @@ index 8b67eb6..f516169 100644
      let send_error = self.notification_text("发送测试通知失败", "Failed to send test notification");
      let task_error = self.notification_text("通知任务异常", "Notification task failed");
 diff --git a/src-tauri/src/session_manager/notes_desktop_tools.rs b/src-tauri/src/session_manager/notes_desktop_tools.rs
-index 97f6745..5771f77 100644
+index 97f6745..357c858 100644
 --- a/src-tauri/src/session_manager/notes_desktop_tools.rs
 +++ b/src-tauri/src/session_manager/notes_desktop_tools.rs
+@@ -1587,12 +1587,12 @@ impl SessionManager {
+     }
+ 
+     let summary_text = result_blocks.join("\n\n");
+-    let mut trace = format!("[本机桌面控制执行结果]\n{summary_text}");
++    let mut trace = format!("[Hasil pelaksanaan kendali desktop komputer ini]\n{summary_text}");
+     if !screenshot_atts.is_empty() {
+-      trace.push_str(&format!("\n\n（已附带 {} 张最新屏幕截图，请结合截图继续）", screenshot_atts.len()));
++      trace.push_str(&format!("\n\n({} tangkapan layar terbaru terlampir; lanjutkan dengan memperhatikan tangkapan layar itu)", screenshot_atts.len()));
+     }
+     if !aborted {
+-      trace.push_str("\n\n请根据以上执行结果继续下一步操作（输出 ```diehao-desktop 代码块），或若任务已完成则直接向用户汇报结果（不要再输出代码块）。");
++      trace.push_str("\n\nBerdasarkan hasil pelaksanaan di atas, lanjutkan operasi langkah berikutnya (keluarkan blok kode ```diehao-desktop), atau bila tugas sudah selesai laporkan hasilnya langsung ke pengguna (jangan keluarkan blok kode lagi).");
+     }
+     Some((trace, screenshot_atts, aborted))
+   }
+@@ -2008,7 +2008,7 @@ impl SessionManager {
+           );
+           let body = parts.join("\n\n");
+           let summary = format!(
+-            "[本机桌面控制执行结果]\n{body}\n\n请根据以上执行结果继续下一步操作（输出 ```diehao-desktop 代码块），或若任务已完成则直接向用户汇报结果（不要再输出代码块）。"
++            "[Hasil pelaksanaan kendali desktop komputer ini]\n{body}\n\nBerdasarkan hasil pelaksanaan di atas, lanjutkan operasi langkah berikutnya (keluarkan blok kode ```diehao-desktop), atau bila tugas sudah selesai laporkan hasilnya langsung ke pengguna (jangan keluarkan blok kode lagi)."
+           );
+           (all_ok, last_host, summary)
+         }
 @@ -3659,6 +3659,7 @@ impl SessionManager {
        .filter(|s| !s.is_empty())
        .unwrap_or(smart_default);
@@ -328,6 +1339,32 @@ index 97f6745..5771f77 100644
    }
 +  id_hits >= 2 && id_hits > en_hits
  }
+diff --git a/src-tauri/src/session_manager/tests.rs b/src-tauri/src/session_manager/tests.rs
+index 9ef8ecf..889f3ca 100644
+--- a/src-tauri/src/session_manager/tests.rs
++++ b/src-tauri/src/session_manager/tests.rs
+@@ -473,7 +473,7 @@
+     assert!(p1.contains("回答要求：\n- 《简洁输出》：只输出结论与风险"));
+     assert!(!p1.contains("不应注入此条技能"));
+     assert!(!p1.contains("[上文纪要]"));
+-    assert!(p1.contains("问题：\n请评审"));
++    assert!(p1.contains("Pertanyaan:\n请评审"));
+     assert!(!p1.contains("@架构师-小明"));
+     assert!(!p1.contains("协同"));
+     assert!(!p1.contains("分工"));
+@@ -2276,10 +2276,10 @@
+       .build_turn_prompt_for_member(&group_id, &k_muse, 1, "a1-first", "u1-first", "首轮提问正文", None, 0)
+       .await
+       .unwrap();
+-    assert!(p_first_round.contains("[多方讨论背景] 讨论主题：并行互看测试群"));
++    assert!(p_first_round.contains("[Latar diskusi multi-pihak] Tema diskusi: 并行互看测试群"));
+     assert!(p_first_round.contains("同组其他参与方：alice、Hark1"));
+     assert!(!p_first_round.contains("@example.com"));
+-    assert!(p_first_round.contains("问题：\n首轮提问正文"));
++    assert!(p_first_round.contains("Pertanyaan:\n首轮提问正文"));
+ 
+     let _ = std::fs::remove_dir_all(&temp_dir);
+   }
 diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
 index 977d072..249bbd9 100644
 --- a/src-tauri/src/storage.rs
