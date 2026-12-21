@@ -4263,7 +4263,7 @@ index 0000000..adb9982
 +  "预计开奖：{0}": "Perkiraan undian: {0}",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index 38c0cd3..709f217 100644
+index 38c0cd3..e2efec9 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -709,6 +709,8 @@ type ModalMode =
@@ -4319,7 +4319,7 @@ index 38c0cd3..709f217 100644
    const barHtml =
      summary.barPct !== null
 -      ? `<span class="wx-quota-bar ${summary.tone}"><i style="width:${summary.barPct}%"></i></span>`
-+      ? `<span class="wx-quota-bar ${summary.tone}"><i style="transform:scaleX(${summary.barPct / 100})"></i></span>`
++      ? `<svg class="wx-quota-bar-svg ${summary.tone}" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="wx-quota-svg-track" width="100" height="4" rx="2"/><rect class="wx-quota-svg-fill" width="${summary.barPct}" height="4" rx="2"/></svg>`
        : "";
    const resetHtml = summary.resetText
      ? `<span class="wx-quota-reset">${escapeHtml(summary.resetText)}</span>`
@@ -4463,7 +4463,7 @@ index 38c0cd3..709f217 100644
    const barHtml =
      clamped !== null
 -      ? `<div class="quota-bar-track ${status}"><div class="quota-bar-fill ${status} ${clamped > 0 ? "has-fill" : ""}" style="width:${clamped}%"></div></div>`
-+      ? `<div class="quota-bar-track ${status}"><div class="quota-bar-fill ${status}" style="transform:scaleX(${clamped / 100})"></div></div>`
++      ? `<svg class="quota-bar-svg ${status}" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="quota-bar-svg-track" width="100" height="4" rx="2"/><rect class="quota-bar-svg-fill" width="${clamped}" height="4" rx="2"/></svg>`
        : `<div class="quota-compact-spacer"></div>`;
  
    const rawReset = tBackend(detail.planSubtext ?? "");
@@ -4696,6 +4696,15 @@ index 38c0cd3..709f217 100644
        proxyBadgeHtml = `<span class="proxy-status-icon is-err" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
      }
    }
+@@ -14241,7 +14248,7 @@ function renderAccountRowHtml(
+           : "account-sub";
+       const barHtml =
+         typeof acc.quotaPercent === "number"
+-          ? `<span class="mini-quota-track"><span class="mini-quota-fill ${isEmpty ? "empty" : isLow ? "low" : ""}" style="width:${Math.max(0, Math.min(100, acc.quotaPercent))}%"></span></span>`
++          ? `<svg class="mini-quota-svg ${isEmpty ? "empty" : isLow ? "low" : ""}" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="mini-quota-svg-track" width="100" height="4" rx="2"/><rect class="mini-quota-svg-fill" width="${Math.max(0, Math.min(100, acc.quotaPercent))}" height="4" rx="2"/></svg>`
+           : "";
+       compactSubHtml = `<div class="${subClass}">${barHtml}<span class="quota-label-text">${escapeHtml(quotaLabel)}</span></div>`;
+     }
 @@ -15111,19 +15118,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
              <span class="me-cell-arrow">›</span>
@@ -4846,10 +4855,10 @@ index 38c0cd3..709f217 100644
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
 diff --git a/src/styles.css b/src/styles.css
-index bcad716..b3e12b8 100644
+index bcad716..89afce4 100644
 --- a/src/styles.css
 +++ b/src/styles.css
-@@ -1115,40 +1115,21 @@ body,
+@@ -1115,40 +1115,65 @@ body,
    background: #dce6f5;
  }
  
@@ -4874,22 +4883,6 @@ index bcad716..b3e12b8 100644
    border-radius: 999px;
    background: var(--primary);
 -  transition: width 0.25s ease;
--}
--
--.quota-bar-fill.has-fill {
--  min-width: 4px;
--}
--
--.quota-bar-fill.extra {
--  background: #8b5cf6;
--}
--
--.quota-bar-fill.low {
--  background: #f59e0b;
--}
--
--.quota-bar-fill.critical {
--  background: var(--danger);
 +  transform-origin: left center;
 +  transition: transform 0.25s ease;
  }
@@ -4897,9 +4890,64 @@ index bcad716..b3e12b8 100644
 +.quota-bar-fill.low { background: #f59e0b; }
 +.quota-bar-fill.critical { background: var(--danger); }
  
+-.quota-bar-fill.has-fill {
+-  min-width: 4px;
+-}
+-
+-.quota-bar-fill.extra {
+-  background: #8b5cf6;
++/* Bar kuota SVG: proporsi dari atribut width rect, bukan inline style/transform
++   (inline style tidak ngefek di WebView HP, fill selalu tampil penuh). */
++.quota-bar-svg {
++  flex: 1;
++  min-width: 36px;
++  height: 4px;
++  display: block;
+ }
+-
+-.quota-bar-fill.low {
+-  background: #f59e0b;
++.quota-bar-svg-track { fill: #e4eaf3; }
++.quota-bar-svg.extra .quota-bar-svg-track { fill: #ede9fe; }
++.quota-bar-svg.low .quota-bar-svg-track { fill: #fdecc8; }
++.quota-bar-svg.critical .quota-bar-svg-track { fill: #fecaca; }
++.quota-bar-svg-fill { fill: var(--primary); }
++.quota-bar-svg.extra .quota-bar-svg-fill { fill: #8b5cf6; }
++.quota-bar-svg.low .quota-bar-svg-fill { fill: #f59e0b; }
++.quota-bar-svg.critical .quota-bar-svg-fill { fill: var(--danger); }
++:root[data-theme="dark"] .quota-bar-svg-track { fill: #28334b; }
++
++.mini-quota-svg {
++  width: 42px;
++  min-width: 42px;
++  height: 4px;
++  display: inline-block;
++  vertical-align: middle;
+ }
++.mini-quota-svg-track { fill: #e2e8f0; }
++.mini-quota-svg-fill { fill: var(--primary); }
++.mini-quota-svg.low .mini-quota-svg-fill { fill: #f59e0b; }
++.mini-quota-svg.empty .mini-quota-svg-fill { fill: var(--danger); }
++:root[data-theme="dark"] .mini-quota-svg-track { fill: #28334b; }
+ 
+-.quota-bar-fill.critical {
+-  background: var(--danger);
++.wx-quota-bar-svg {
++  width: 38px;
++  height: 4px;
++  display: block;
++  flex-shrink: 0;
+ }
++.wx-quota-svg-track { fill: rgba(148, 163, 184, 0.24); }
++.wx-quota-svg-fill { fill: #07c160; }
++.wx-quota-bar-svg.low .wx-quota-svg-fill { fill: #f59e0b; }
++.wx-quota-bar-svg.extra .wx-quota-svg-fill { fill: #6366f1; }
++.wx-quota-bar-svg.limited .wx-quota-svg-fill { fill: #fa5151; }
++.wx-middle-col.is-narrow .wx-quota-bar-svg { width: 26px; }
+ 
  .row-ops {
    display: flex;
-@@ -8387,24 +8368,18 @@ body,
+@@ -8387,24 +8412,18 @@ body,
    flex-shrink: 0;
  }
  
@@ -4930,7 +4978,7 @@ index bcad716..b3e12b8 100644
  
  .wx-quota-text {
    font-size: 11px;
-@@ -9874,35 +9849,6 @@ body,
+@@ -9874,35 +9893,6 @@ body,
    }
  }
  
@@ -4966,7 +5014,7 @@ index bcad716..b3e12b8 100644
  .community-qr-placeholder {
    width: 216px;
    height: 160px;
-@@ -10038,10 +9984,6 @@ body,
+@@ -10038,10 +10028,6 @@ body,
    width: min(860px, calc(100vw - 48px));
  }
  
