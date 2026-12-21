@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ldjx7/multi-agent-account-manager
-          ref: 8cf641e8b2cb18c2cab999b625f4615d7d0fb69f
+          ref: 008d0bb299333ad11e7b06be5e1997b682e94415
           path: app
           persist-credentials: false
       - name: Tempel patch Multimora
@@ -91,7 +91,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ldjx7/multi-agent-account-manager
-          ref: 8cf641e8b2cb18c2cab999b625f4615d7d0fb69f
+          ref: 008d0bb299333ad11e7b06be5e1997b682e94415
           path: app
           persist-credentials: false
       - name: Tempel patch Multimora
@@ -221,7 +221,7 @@ jobs:
           import hashlib, json, os, pathlib, datetime
           build = os.environ["MULTIMORA_BUILD"]
           repo = os.environ["RELEASES_REPO"]
-          tag = f"v0.9.7.{build}"
+          tag = f"v0.9.8.{build}"
           base = f"https://github.com/{repo}/releases/download/{tag}"
           apk = next(pathlib.Path("dist/android").glob("*.apk"))
           exe = next(pathlib.Path("dist/windows").glob("*-setup.exe"))
@@ -230,12 +230,12 @@ jobs:
               return {"url": f"{base}/{name}",
                       "sha256": hashlib.sha256(data).hexdigest(),
                       "filename": name, "size": len(data)}
-          apk_name = f"multimora-0.9.7-{build}-android.apk"
-          exe_name = f"multimora-0.9.7-{build}-windows-setup.exe"
+          apk_name = f"multimora-0.9.8-{build}-android.apk"
+          exe_name = f"multimora-0.9.8-{build}-windows-setup.exe"
           apk.rename(apk_name); exe.rename(exe_name)
           manifest = {
-              "version": f"0.9.7.{build}",
-              "notes": f"Multimora 0.9.7 build {build}",
+              "version": f"0.9.8.{build}",
+              "notes": f"Multimora 0.9.8 build {build}",
               "pub_date": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "release_page_url": f"https://github.com/{repo}/releases/tag/{tag}",
               "platforms": {
@@ -258,6 +258,6 @@ jobs:
           else
             gh release create "$TAG" "$APK_NAME" "$EXE_NAME" latest.json \
               --repo "$RELEASES_REPO" \
-              --title "Multimora 0.9.7 build $MULTIMORA_BUILD" \
+              --title "Multimora 0.9.8 build $MULTIMORA_BUILD" \
               --notes "Build $MULTIMORA_BUILD. Update otomatis Multimora membaca latest.json dari rilis terbaru repo ini."
           fi
