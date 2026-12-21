@@ -92,13 +92,13 @@ index 659cab4..a45d6c5 100644
        })();
      </script>
 diff --git a/package.json b/package.json
-index 54016e1..22915ca 100644
+index 947f215..1658a32 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,7 +2,6 @@
    "name": "multi-agent-account-manager",
    "private": true,
-   "version": "0.9.10",
+   "version": "0.9.11",
 -  "homepage": "https://diehao.ldjx7.qzz.io",
    "type": "module",
    "scripts": {
@@ -119,11 +119,11 @@ index 61984c7..e6361a4 100644
  cpSync(source, destination, { recursive: true });
  
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 793716f..1eabf46 100644
+index 9c57efd..cdd10c6 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -3,7 +3,6 @@ name = "multi-agent-account-manager"
- version = "0.9.10"
+ version = "0.9.11"
  edition = "2021"
  rust-version = "1.85"
 -homepage = "https://diehao.ldjx7.qzz.io"
@@ -585,7 +585,7 @@ index 3dc0756..f9300fa 100644
            if finished_replies.len() == 1 {
              return Ok(finished_replies[0].2.clone());
 diff --git a/src-tauri/src/session_manager/cloud_sync.rs b/src-tauri/src/session_manager/cloud_sync.rs
-index bd2758d..69a43f5 100644
+index fc4d4c3..0c628fc 100644
 --- a/src-tauri/src/session_manager/cloud_sync.rs
 +++ b/src-tauri/src/session_manager/cloud_sync.rs
 @@ -479,7 +479,10 @@ impl SessionManager {
@@ -601,10 +601,10 @@ index bd2758d..69a43f5 100644
            || tpl.shortcut.trim().is_empty()
            || tpl.title.trim().is_empty()
 diff --git a/src-tauri/src/session_manager/direct_chat.rs b/src-tauri/src/session_manager/direct_chat.rs
-index eda5ec0..f1208bc 100644
+index 3b2678b..ba16669 100644
 --- a/src-tauri/src/session_manager/direct_chat.rs
 +++ b/src-tauri/src/session_manager/direct_chat.rs
-@@ -539,7 +539,7 @@ impl SessionManager {
+@@ -561,7 +561,7 @@ impl SessionManager {
        .into_iter()
        .rev()
        .map(|m| {
@@ -613,7 +613,7 @@ index eda5ec0..f1208bc 100644
          let snippet = m.content.trim().chars().take(600).collect::<String>();
          format!("{}: {}", speaker, snippet)
        })
-@@ -548,7 +548,7 @@ impl SessionManager {
+@@ -570,7 +570,7 @@ impl SessionManager {
        None
      } else {
        Some(format!(
@@ -622,7 +622,7 @@ index eda5ec0..f1208bc 100644
          history.join("\n"),
          latest_user_content
        ))
-@@ -1636,7 +1636,7 @@ impl SessionManager {
+@@ -1658,7 +1658,7 @@ impl SessionManager {
        let last_remote_event_id = locked.store.cue_direct_chats[pos].last_remote_event_id.clone();
        let mut ctx_prompt = if key.provider_id.is_muse() || key.provider_id.is_external() {
          let base_p = if content.is_empty() && !atts.is_empty() {
@@ -631,7 +631,7 @@ index eda5ec0..f1208bc 100644
          } else {
            content.as_str()
          };
-@@ -1678,7 +1678,7 @@ impl SessionManager {
+@@ -1700,7 +1700,7 @@ impl SessionManager {
          let note_prefix = note_agent::build_note_index_prompt(&locked.store.notes);
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if content.is_empty() && !atts.is_empty() {
@@ -640,7 +640,7 @@ index eda5ec0..f1208bc 100644
            } else {
              content.clone()
            }
-@@ -1691,7 +1691,7 @@ impl SessionManager {
+@@ -1713,7 +1713,7 @@ impl SessionManager {
            crate::desktop_tools::reset_chat_desktop_session(&chat_key);
            let base_user = ctx_prompt.take().unwrap_or_else(|| {
              if content.is_empty() && !atts.is_empty() {
@@ -649,7 +649,7 @@ index eda5ec0..f1208bc 100644
              } else {
                content.clone()
              }
-@@ -1703,7 +1703,7 @@ impl SessionManager {
+@@ -1725,7 +1725,7 @@ impl SessionManager {
        if let Some(ref attach_note) = cached_attach_note {
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if content.is_empty() && !atts.is_empty() {
@@ -658,7 +658,7 @@ index eda5ec0..f1208bc 100644
            } else {
              content.clone()
            }
-@@ -1867,9 +1867,9 @@ impl SessionManager {
+@@ -1889,9 +1889,9 @@ impl SessionManager {
              let uuid_ap = channel_key.uuid.clone();
              let mid_ap = assistant_msg_id.to_string();
              let loop_sys = if include_desktop_tools {
@@ -670,7 +670,7 @@ index eda5ec0..f1208bc 100644
              };
              let loop_res = crate::group_transport::execute_openai_computer_use_loop(
                ext,
-@@ -1943,7 +1943,7 @@ impl SessionManager {
+@@ -1965,7 +1965,7 @@ impl SessionManager {
          let _ = (&cu_settings, &mcp_servers);
          crate::group_transport::execute_openai_api_turn_with_attachments(
            ext,
@@ -679,7 +679,7 @@ index eda5ec0..f1208bc 100644
            prompt_to_send,
            attachments,
            move |partial| {
-@@ -2336,7 +2336,7 @@ impl SessionManager {
+@@ -2358,7 +2358,7 @@ impl SessionManager {
                      uuid: account.uuid.clone(),
                    };
                    let proto_prompt = if let Some(ref prefix) = cu_prefix_for_proto {
@@ -688,7 +688,7 @@ index eda5ec0..f1208bc 100644
                      if !is_desktop_followup {
                        crate::desktop_tools::reset_chat_desktop_session(&brain_chat_key);
                      }
-@@ -3484,7 +3484,7 @@ impl SessionManager {
+@@ -3506,7 +3506,7 @@ impl SessionManager {
        };
        let mut ctx_prompt = if key.provider_id.is_muse() || key.provider_id.is_external() {
          let base_p = if prompt.is_empty() && !retry_atts.is_empty() {
@@ -697,7 +697,7 @@ index eda5ec0..f1208bc 100644
          } else {
            prompt.as_str()
          };
-@@ -3525,7 +3525,7 @@ impl SessionManager {
+@@ -3547,7 +3547,7 @@ impl SessionManager {
          let note_prefix = note_agent::build_note_index_prompt(&locked.store.notes);
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if prompt.is_empty() && !retry_atts.is_empty() {
@@ -706,7 +706,7 @@ index eda5ec0..f1208bc 100644
            } else {
              prompt.clone()
            }
-@@ -3538,7 +3538,7 @@ impl SessionManager {
+@@ -3560,7 +3560,7 @@ impl SessionManager {
            crate::desktop_tools::reset_chat_desktop_session(&chat_key);
            let base_user = ctx_prompt.take().unwrap_or_else(|| {
              if prompt.is_empty() && !retry_atts.is_empty() {
@@ -715,7 +715,7 @@ index eda5ec0..f1208bc 100644
              } else {
                prompt.clone()
              }
-@@ -3550,7 +3550,7 @@ impl SessionManager {
+@@ -3572,7 +3572,7 @@ impl SessionManager {
        if let Some(ref attach_note) = retry_cached_attach_note {
          let base_user = ctx_prompt.take().unwrap_or_else(|| {
            if prompt.is_empty() && !retry_atts.is_empty() {
@@ -1009,7 +1009,7 @@ index b83ac72..3ce2405 100644
        ));
      }
 diff --git a/src-tauri/src/session_manager/group_execution.rs b/src-tauri/src/session_manager/group_execution.rs
-index 900552a..04c63e3 100644
+index ce156bf..e4d7217 100644
 --- a/src-tauri/src/session_manager/group_execution.rs
 +++ b/src-tauri/src/session_manager/group_execution.rs
 @@ -119,7 +119,7 @@ impl SessionManager {
@@ -1093,7 +1093,7 @@ index 900552a..04c63e3 100644
                    path.display(),
                    att.name,
                    att.mime_type
-@@ -2535,25 +2535,25 @@ impl SessionManager {
+@@ -2538,25 +2538,25 @@ impl SessionManager {
      let mut parts = Vec::new();
      let stage_label = if is_return {
        parts.push(format!(
@@ -1124,7 +1124,7 @@ index 900552a..04c63e3 100644
      }
      (step_idx as u8, stage_label, parts.join("\n"))
    }
-@@ -2565,12 +2565,12 @@ impl SessionManager {
+@@ -2568,12 +2568,12 @@ impl SessionManager {
    ) -> String {
      let snippet: String = reply_text.trim().chars().take(2000).collect();
      let body = if snippet.is_empty() && !deliverables.is_empty() {
@@ -1139,7 +1139,7 @@ index 900552a..04c63e3 100644
      );
      if !deliverables.is_empty() {
        let lines: Vec<String> = deliverables
-@@ -2584,7 +2584,7 @@ impl SessionManager {
+@@ -2587,7 +2587,7 @@ impl SessionManager {
            }
          })
          .collect();
@@ -1148,7 +1148,7 @@ index 900552a..04c63e3 100644
        prompt.push_str(&lines.join("\n"));
      }
      prompt
-@@ -2764,9 +2764,9 @@ impl SessionManager {
+@@ -2767,9 +2767,9 @@ impl SessionManager {
      let is_hark = member_key.provider_id.is_hark();
      if completed.is_empty() {
        let instruction = if is_hark {
@@ -1160,7 +1160,7 @@ index 900552a..04c63e3 100644
        };
        return (instruction.to_string(), None, None);
      }
-@@ -2776,11 +2776,11 @@ impl SessionManager {
+@@ -2779,11 +2779,11 @@ impl SessionManager {
        .enumerate()
        .map(|(index, (speaker, text))| {
          let clean_label = if is_hark {
@@ -1175,7 +1175,7 @@ index 900552a..04c63e3 100644
          };
          format!("### {clean_label}\n{}", text.trim())
        })
-@@ -2788,10 +2788,10 @@ impl SessionManager {
+@@ -2791,10 +2791,10 @@ impl SessionManager {
        .join("\n\n");
      let is_final = stage_label == Some("综合定稿");
      let format_with_body = |body: &str| match (is_hark, is_final) {
@@ -1190,7 +1190,7 @@ index 900552a..04c63e3 100644
      };
  
      let char_count = full_prev_summary.chars().count();
-@@ -2801,14 +2801,14 @@ impl SessionManager {
+@@ -2804,14 +2804,14 @@ impl SessionManager {
  
      let filename = format!("review-stage-{}.md", completed.len());
      let attachment_note = match (is_hark, is_final) {
@@ -1211,7 +1211,7 @@ index 900552a..04c63e3 100644
      (
        attachment_note,
 diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
-index da0de43..7d0f273 100644
+index ba3f4aa..33fdfdc 100644
 --- a/src-tauri/src/session_manager/mod.rs
 +++ b/src-tauri/src/session_manager/mod.rs
 @@ -39,7 +39,7 @@ use tokio::sync::Mutex;
@@ -1232,7 +1232,7 @@ index da0de43..7d0f273 100644
        notification_seq: std::sync::atomic::AtomicI32::new(100),
        notification_targets: std::sync::Mutex::new(HashMap::new()),
        alerted_account_states: std::sync::Mutex::new(HashSet::new()),
-@@ -2265,11 +2265,11 @@ impl SessionManager {
+@@ -2340,11 +2340,11 @@ impl SessionManager {
          "Enable system notifications or a notification sound.",
        ).to_string());
      }
@@ -1775,7 +1775,7 @@ index de6eaeb..2634863 100644
    *guard = Some((std::time::Instant::now(), info.clone()));
    Ok(info)
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index aced83d..fb2ba45 100644
+index 879dbb4..f0d351c 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -1783,7 +1783,7 @@ index aced83d..fb2ba45 100644
    "$schema": "https://schema.tauri.app/config/2",
 -  "productName": "叠号",
 +  "productName": "Multimora",
-   "version": "0.9.10",
+   "version": "0.9.11",
 -  "identifier": "com.ldjx.accountmanager",
 +  "identifier": "com.yandu.rumpun",
    "build": {
@@ -1799,7 +1799,7 @@ index aced83d..fb2ba45 100644
      "macOS": {
        "minimumSystemVersion": "14.0"
 diff --git a/src/i18n.ts b/src/i18n.ts
-index bc81e4c..8d55fb2 100644
+index bc81e4c..451658d 100644
 --- a/src/i18n.ts
 +++ b/src/i18n.ts
 @@ -1,22 +1,26 @@
@@ -1889,13 +1889,18 @@ index bc81e4c..8d55fb2 100644
  }
  
  const CJK_RE = /[\u4e00-\u9fff]/;
-@@ -510,16 +542,66 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
+@@ -510,16 +542,71 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
    [/^缓存上传附件「(.+?)」失败[:：]\s*(.*)$/, (_, name, err) => `Failed to cache attachment "${name}": ${tBackend(err)}`],
    [/^读取缓存媒体失败[:：]\s*(.*)$/, (_, err) => `Failed to read cached media: ${tBackend(err)}`],
    [/^保存文件失败[:：]\s*(.*)$/, (_, err) => `Failed to save file: ${tBackend(err)}`],
 -  [/^指挥派单\s*·\s*R(\d+)$/, (_, r) => `Commander Dispatch · R${r}`],
 +  [/^指挥派单\s*·\s*R(\d+)$/, (_, r) => language === "id-ID" ? `Penugasan Komandan · R${r}` : `Commander Dispatch · R${r}`],
 +  [/^指挥汇总\s*·\s*R(\d+)$/, (_, r) => language === "id-ID" ? `Draf final · R${r}` : `Final draft · R${r}`],
++  [/^指挥拆解$/, () => language === "id-ID" ? "Pembagian Tugas Komandan" : "Commander Task Breakdown"],
++  [/^重新汇总\s*·\s*R(\d+)$/, (_, r) => language === "id-ID" ? `Ringkas lagi · R${r}` : `Summarize again · R${r}`],
++  [/^A2A\s*接力第\s*(\d+)\s*跳$/, (_, n) => language === "id-ID" ? `Estafet A2A #${n}` : `A2A Relay #${n}`],
++  [/^模板·(.+)\s+(\d+)\/(\d+)$/, (_, name, i, n) => language === "id-ID" ? `Templat · ${name} ${i}/${n}` : `Template · ${name} ${i}/${n}`],
++  [/^退回·(.+)\s+(\d+)\/(\d+)$/, (_, name, i, n) => language === "id-ID" ? `Dikembalikan · ${name} ${i}/${n}` : `Returned · ${name} ${i}/${n}`],
 +  [/^加密任务中断[:：]\s*(.*)$/, (_, rest) => (language === "id-ID" ? "Tugas enkripsi terputus" : "Encryption task interrupted") + (rest ? `: ${tBackend(rest)}` : "")],
 +  [/^解密任务中断[:：]\s*(.*)$/, (_, rest) => (language === "id-ID" ? "Tugas dekripsi terputus" : "Decryption task interrupted") + (rest ? `: ${tBackend(rest)}` : "")],
 +  [/^云端备份解密失败，已暂停自动上传防覆盖[:：]\s*(.*)$/, (_, rest) => (language === "id-ID" ? "Dekripsi cadangan awan gagal, unggah otomatis dijeda agar tidak menimpa" : "Cloud backup decryption failed; auto-upload paused to avoid overwriting") + (rest ? `: ${tBackend(rest)}` : "")],
@@ -1958,7 +1963,7 @@ index bc81e4c..8d55fb2 100644
    if (Object.hasOwn(translations, trimmed)) {
      return translations[trimmed];
    }
-@@ -529,10 +611,10 @@ export function tBackend(source: string): string {
+@@ -529,10 +616,10 @@ export function tBackend(source: string): string {
    for (const [re, formatter] of BACKEND_PATTERN_RULES) {
      const match = trimmed.match(re);
      if (match) {
@@ -1972,7 +1977,7 @@ index bc81e4c..8d55fb2 100644
  
  export function tError(err: unknown): string {
 diff --git a/src/locales/en.ts b/src/locales/en.ts
-index 8ab81ef..7ec7768 100644
+index 8ab81ef..1643511 100644
 --- a/src/locales/en.ts
 +++ b/src/locales/en.ts
 @@ -37,7 +37,7 @@ export const english = {
@@ -2017,7 +2022,17 @@ index 8ab81ef..7ec7768 100644
    "{0} · 待接入": "{0} · Coming soon",
    "首版暂未启用应用内嵌会话。访问官网不会覆盖上次已打开的账号记录。": "You can visit the official site while keeping your current account selection.",
    "打开 {0} 官网": "Open the {0} website",
-@@ -1192,7 +1190,7 @@ export const english = {
+@@ -1126,6 +1124,9 @@ export const english = {
+   "+ 新建第一篇笔记": "+ Create first note",
+   "搜索笔记标题、正文或标签...": "Search notes by title, content, or tag...",
+   "指挥官派活": "Commander Dispatch",
++  "指挥拆解": "Commander Task Breakdown",
++  "模板·{0} {1}/{2}": "Template · {0} {1}/{2}",
++  "退回·{0} {1}/{2}": "Returned · {0} {1}/{2}",
+   "可选 Cue 角色作为独立成员入群：": "Optional Cue roles to add as separate members:",
+   "全局笔记本 ({0})": "Global Notebook ({0})",
+   "+ 新建": "+ New",
+@@ -1192,7 +1193,7 @@ export const english = {
    "外部消息通道（微信 iLink / QQ 机器人）": "External IM Channels (WeChat iLink / QQ Bot)",
    "+ 添加微信 iLink": "+ Add WeChat iLink",
    "+ 添加 QQ 机器人": "+ Add QQ Bot",
@@ -2026,7 +2041,7 @@ index 8ab81ef..7ec7768 100644
    "已处理 {0} 条": "{0} handled",
    "最近访客：{0}": "Last sender: {0}",
    "加入白名单": "Allow",
-@@ -1257,7 +1255,7 @@ export const english = {
+@@ -1257,7 +1258,7 @@ export const english = {
    "已保存到下载目录：{0}": "Saved to Downloads: {0}",
    "已保存：{0}": "Saved: {0}",
    "已复制全文": "Copied full text",
@@ -2035,7 +2050,7 @@ index 8ab81ef..7ec7768 100644
    "常规": "General",
    "文件下载位置": "Download location",
    "系统默认下载目录": "System default Downloads folder",
-@@ -1271,18 +1269,6 @@ export const english = {
+@@ -1271,18 +1272,6 @@ export const english = {
    "已渲染前 {0} 页（共 {1} 页），完整内容请保存到下载后查看。": "Rendered first {0} of {1} pages. Save to Downloads to view the full document.",
    "正在渲染 PDF 预览…": "Rendering PDF preview…",
    "无法加载 PDF 预览，可保存到下载目录打开。": "Unable to render PDF preview. Save to Downloads to open.",
@@ -2054,7 +2069,7 @@ index 8ab81ef..7ec7768 100644
    "4 省内存": "4 (Low RAM)",
    "10 均衡": "10 (Balanced)",
    "16 高保活": "16 (High)",
-@@ -1402,7 +1388,7 @@ export const english = {
+@@ -1402,7 +1391,7 @@ export const english = {
    "内置大脑 · API / CLI": "Built-in Brain · API / CLI",
    "Magpie 本地": "Magpie Local",
    "内置大脑": "Built-in Brain",
@@ -2063,7 +2078,7 @@ index 8ab81ef..7ec7768 100644
    "模型配置": "Model",
    "电脑控制": "Desktop Control",
    "显示名称": "Display Name",
-@@ -1412,7 +1398,7 @@ export const english = {
+@@ -1412,7 +1401,7 @@ export const english = {
    "模型名称": "Model Name",
    "例如 gpt-4o / claude-sonnet-4 / qwen2.5vl:7b": "e.g. gpt-4o / claude-sonnet-4 / qwen2.5vl:7b",
    "支持视觉识图 (Vision · 控电脑截屏识图必需)": "Supports Vision (required for screen understanding)",
@@ -2072,7 +2087,7 @@ index 8ab81ef..7ec7768 100644
    "急停快捷键：Cmd/Ctrl+Shift+Esc（执行中可随时一键中止）": "Emergency stop shortcut: Cmd/Ctrl+Shift+Esc",
    "开始单聊": "Start Chat",
    "其他外部 API/CLI →": "Other API / CLI →",
-@@ -1428,7 +1414,7 @@ export const english = {
+@@ -1428,7 +1417,7 @@ export const english = {
    "已发现 {0} 个工具：{1}": "Discovered {0} tools: {1}",
    "长按拖动排序": "Hold to drag & reorder",
    "连接失败": "Connection failed",
@@ -2081,7 +2096,7 @@ index 8ab81ef..7ec7768 100644
    "运行中": "Running",
    "未启动": "Stopped",
    "开启本地 HTTP MCP 服务（仅监听 127.0.0.1，需开启桌面控制后调用）": "Enable local HTTP MCP server (binds 127.0.0.1 only; requires Desktop Control enabled)",
-@@ -1461,7 +1447,7 @@ export const english = {
+@@ -1461,7 +1450,7 @@ export const english = {
    "远程控制 · 端到端加密": "Remote Control · E2E Encrypted",
    "目标电脑离线": "Target PC Offline",
    "通过自建端到端加密通道远程控制 {0}": "Remote-controlling {0} over E2E encrypted sync",
@@ -2090,7 +2105,7 @@ index 8ab81ef..7ec7768 100644
    "目标电脑「{0}」未开启「允许远程控制」，请在电脑端 内置大脑 → 电脑控制 中勾选。": "Target computer “{0}” has not enabled “Allow remote control”. Enable it in Desktop Brain -> Desktop Control.",
    "仅当前设备": "This device only",
    "自定义显示与排序": "Customize tabs & order",
-@@ -1680,14 +1666,14 @@ export const english = {
+@@ -1680,14 +1669,14 @@ export const english = {
    "界面密度": "Density",
    "界面缩放": "UI Zoom",
    "登录": "Sign In",
@@ -2110,7 +2125,7 @@ index 8ab81ef..7ec7768 100644
    "紧凑": "Compact",
    "翻译引擎": "Translation Engine",
    "自定义分类显示与排序": "Customize category visibility & order",
-@@ -1797,4 +1783,96 @@ export const english = {
+@@ -1797,4 +1786,96 @@ export const english = {
    "暖橙": "Warm Orange",
    "霓虹粉": "Neon Pink",
    "极简灰": "Minimal Gray",
@@ -2209,10 +2224,10 @@ index 8ab81ef..7ec7768 100644
  } as const;
 diff --git a/src/locales/id.ts b/src/locales/id.ts
 new file mode 100644
-index 0000000..adb9982
+index 0000000..eaff22a
 --- /dev/null
 +++ b/src/locales/id.ts
-@@ -0,0 +1,2060 @@
+@@ -0,0 +1,2063 @@
 +export const indonesian = {
 +  "界面语言": "Bahasa",
 +  "跟随系统": "Default sistem",
@@ -3337,6 +3352,9 @@ index 0000000..adb9982
 +  "+ 新建第一篇笔记": "+ Buat catatan pertama",
 +  "搜索笔记标题、正文或标签...": "Cari catatan berdasarkan judul, isi, atau tag...",
 +  "指挥官派活": "Penugasan Komandan",
++  "指挥拆解": "Pembagian Tugas Komandan",
++  "模板·{0} {1}/{2}": "Templat · {0} {1}/{2}",
++  "退回·{0} {1}/{2}": "Dikembalikan · {0} {1}/{2}",
 +  "可选 Cue 角色作为独立成员入群：": "Peran Cue opsional untuk ditambahkan sebagai anggota terpisah:",
 +  "全局笔记本 ({0})": "Buku Catatan Global ({0})",
 +  "+ 新建": "+ Baru",
@@ -4274,7 +4292,7 @@ index 0000000..adb9982
 +  "预计开奖：{0}": "Perkiraan undian: {0}",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index e3980b8..5a1cda0 100644
+index 54ad243..0e2a607 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -411,7 +411,7 @@ type SettingsTab = "general" | "appearance" | "automation" | "broadcast" | "noti
@@ -4478,7 +4496,7 @@ index e3980b8..5a1cda0 100644
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
-@@ -8603,7 +8621,7 @@ function renderQuotaDetailPanel(
+@@ -8604,7 +8622,7 @@ function renderQuotaDetailPanel(
        : null;
    const barHtml =
      clamped !== null
@@ -4487,7 +4505,7 @@ index e3980b8..5a1cda0 100644
        : `<div class="quota-compact-spacer"></div>`;
  
    const rawReset = tBackend(detail.planSubtext ?? "");
-@@ -9446,7 +9464,6 @@ function renderUpdateModal(): string {
+@@ -9447,7 +9465,6 @@ function renderUpdateModal(): string {
          ${bodyHtml}
          <div class="modal-footer">
            <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
@@ -4495,7 +4513,7 @@ index e3980b8..5a1cda0 100644
            ${pageBtn}
            ${primaryBtn}
          </div>
-@@ -9496,12 +9513,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9497,12 +9514,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
    }
    if (modal.kind === "community") {
      const info = modal.data;
@@ -4514,7 +4532,7 @@ index e3980b8..5a1cda0 100644
      const telegramUrl = info?.telegramUrl || "https://t.me/+MvesIGdQFGxiODk9";
      const qrBody = modal.loading
        ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新交流群二维码…")}</span></div>`
-@@ -9532,7 +9549,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9533,7 +9550,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <div class="modal-title">${escapeHtml(t(info?.title || "加入「叠号」AI交流群"))}</div>
            <div class="modal-desc">${escapeHtml(t(info?.subtitle || "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法"))}</div>
            <div class="community-qr-stage">${qrBody}</div>
@@ -4523,7 +4541,7 @@ index e3980b8..5a1cda0 100644
            <div class="community-wechat-row">
              <span>${tHtml("QQ 3群：")}<code>${escapeHtml(groupNumber2)}</code></span>
              <button class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber2)}" type="button">${tHtml("复制群号")}</button>
-@@ -9554,27 +9571,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9555,27 +9572,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        </div>
      `;
    }
@@ -4571,7 +4589,7 @@ index e3980b8..5a1cda0 100644
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
            </div>
-@@ -9646,7 +9665,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9647,7 +9666,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
@@ -4580,7 +4598,7 @@ index e3980b8..5a1cda0 100644
              <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
            </div>
          </div>
-@@ -10145,7 +10164,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10146,7 +10165,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${modalSubtitle ? `<div class="modal-desc">${escapeHtml(modalSubtitle)}</div>` : ""}
            ${tabsHtml}
            ${modal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>` : ""}
@@ -4589,7 +4607,7 @@ index e3980b8..5a1cda0 100644
            <div class="welfare-modal-scroll">${bodyHtml}</div>
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-@@ -10743,6 +10762,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10744,6 +10763,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -4597,7 +4615,7 @@ index e3980b8..5a1cda0 100644
          </select>
        </label>
        <div class="appearance-section">
-@@ -10775,6 +10795,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10776,6 +10796,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <label class="setting-row" for="modal-translation-lang">
            <span class="setting-label">${tHtml("接收消息默认译为")}</span>
            <select id="modal-translation-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
@@ -4605,7 +4623,7 @@ index e3980b8..5a1cda0 100644
              <option value="zh-CN" ${modal.translationTargetLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>English (en)</option>
              <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
-@@ -10786,6 +10807,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10787,6 +10808,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <span class="setting-label">${tHtml("已是默认语言时互译为（含输入框）")}</span>
            <select id="modal-translation-secondary-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
              <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>English (en)</option>
@@ -4613,7 +4631,7 @@ index e3980b8..5a1cda0 100644
              <option value="zh-CN" ${modal.translationSecondaryLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
              <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
-@@ -11308,9 +11330,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11309,9 +11331,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      const broadcastPreviewNames = broadcastTargets
        .slice(0, 6)
        .map((a) => a.alias || a.uuid)
@@ -4625,7 +4643,7 @@ index e3980b8..5a1cda0 100644
      const broadcastPromptIsDefault = (modal.broadcastPrompt.trim() || BROADCAST_DEFAULT_PROMPT) === BROADCAST_DEFAULT_PROMPT && modal.broadcastPrompt === BROADCAST_DEFAULT_PROMPT;
      const broadcastTabHtml = `
        <div class="appearance-section">
-@@ -11422,13 +11444,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11423,13 +11445,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    )
                    .join("")}
                  <div class="settings-nav-footer">
@@ -4645,7 +4663,7 @@ index e3980b8..5a1cda0 100644
                    </button>
                    <button id="settings-update-btn" class="settings-nav-link" type="button">
                      <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
-@@ -11609,7 +11631,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11610,7 +11632,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    }
                  `
              }
@@ -4654,7 +4672,7 @@ index e3980b8..5a1cda0 100644
              <div class="modal-hint">${
                selectedPool
                  ? tHtml("固定节点后该账号优先走所选节点；若全部池节点挂掉则拦截直连。点击「测速查IP」可实时验证命中节点与出口 IP。")
-@@ -12958,7 +12980,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12959,7 +12981,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        if (!result) return "";
        if (result.ok) {
          const cls = result.latencyMs < 300 ? "fast" : result.latencyMs <= 1000 ? "medium" : "slow";
@@ -4663,7 +4681,7 @@ index e3980b8..5a1cda0 100644
        }
        const shortErr = /403|451|受限|封锁|拦截/.test(result.message)
          ? t("受限")
-@@ -12969,7 +12991,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12970,7 +12992,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              : /\btimeout\b(?!\s*=)|超时/i.test(result.message)
                ? t("超时")
                : t("失败");
@@ -4672,7 +4690,7 @@ index e3980b8..5a1cda0 100644
      };
  
      const relayPool = ppModal.relayPoolIdDraft
-@@ -13145,7 +13167,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13146,7 +13168,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                                ${ppModal.testResults
                                  .map(
                                    (r) =>
@@ -4681,7 +4699,7 @@ index e3980b8..5a1cda0 100644
                                  )
                                  .join("")}
                              </div>`
-@@ -13771,8 +13793,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13772,8 +13794,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
        { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
        { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
@@ -4692,7 +4710,7 @@ index e3980b8..5a1cda0 100644
      ];
      for (const qc of quickCmds) {
        if (!q || qc.label.toLowerCase().includes(q)) {
-@@ -13930,21 +13952,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13931,21 +13953,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
            </div>
  
@@ -4705,7 +4723,7 @@ index e3980b8..5a1cda0 100644
 -                    ? `<span class="welfare-entry-badge win">${tHtml("待领 {0}", getUnclaimedWinsCount())}</span>`
 -                    : getMyWinsList().length > 0
 -                      ? `<span class="account-section-meta">${tHtml("{0} 条记录", getMyWinsList().length)}</span>`
--                      : `<span class="account-section-meta">${tHtml("Pro / 节点 / 账号")}</span>`
+-                      : `<span class="account-section-meta">${showProUi ? tHtml("Pro / 节点 / 账号") : tHtml("节点 / 账号 / 福利")}</span>`
 -                }
 -                <button id="account-open-my-wins-btn" class="mini-btn" type="button">${tHtml("查看奖品")}</button>
 -              </div>
@@ -4714,7 +4732,7 @@ index e3980b8..5a1cda0 100644
  
            ${
              proPluginAvailable && showProUi
-@@ -14165,11 +14172,11 @@ function renderAccountRowHtml(
+@@ -14166,11 +14173,11 @@ function renderAccountRowHtml(
      } else if (health.ok) {
        const msText = typeof health.latencyMs === "number" ? `${health.latencyMs}ms` : t("已连通");
        const label = boundPool
@@ -4728,7 +4746,7 @@ index e3980b8..5a1cda0 100644
        proxyBadgeHtml = `<span class="proxy-status-icon is-err" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
      }
    }
-@@ -14226,7 +14233,7 @@ function renderAccountRowHtml(
+@@ -14227,7 +14234,7 @@ function renderAccountRowHtml(
            : "account-sub";
        const barHtml =
          typeof acc.quotaPercent === "number"
@@ -4737,7 +4755,7 @@ index e3980b8..5a1cda0 100644
            : "";
        compactSubHtml = `<div class="${subClass}">${barHtml}<span class="quota-label-text">${escapeHtml(quotaLabel)}</span></div>`;
      }
-@@ -15096,19 +15103,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -15097,19 +15104,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
              <span class="me-cell-arrow">›</span>
            </button>
@@ -4765,7 +4783,7 @@ index e3980b8..5a1cda0 100644
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -17288,6 +17295,25 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
+@@ -17289,6 +17296,34 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
    return out || renderPlainTextWithMentions(normalized, memberAliases);
  }
  
@@ -4776,12 +4794,21 @@ index e3980b8..5a1cda0 100644
 +  if (dispatch) return t("指挥官派活") + " · R" + dispatch[1];
 +  const summary = label.match(/^指挥汇总\s*·\s*R(\d+)$/);
 +  if (summary) return t("综合定稿") + " · R" + summary[1];
++  const resummary = label.match(/^重新汇总\s*·\s*R(\d+)$/);
++  if (resummary) return t("重新汇总") + " · R" + resummary[1];
++  const a2aHop = label.match(/^A2A\s*接力第\s*(\d+)\s*跳$/);
++  if (a2aHop) return t("A2A接力") + " #" + a2aHop[1];
++  const tpl = label.match(/^模板·(.+)\s+(\d+)\/(\d+)$/);
++  if (tpl) return t("模板·{0} {1}/{2}", tpl[1], tpl[2], tpl[3]);
++  const returned = label.match(/^退回·(.+)\s+(\d+)\/(\d+)$/);
++  if (returned) return t("退回·{0} {1}/{2}", returned[1], returned[2], returned[3]);
 +  const map: Record<string, string> = {
 +    "方案初稿": t("初稿"),
 +    "初稿": t("初稿"),
 +    "交叉评审": t("交叉评审"),
 +    "综合定稿": t("综合定稿"),
 +    "指挥汇总": t("综合定稿"),
++    "指挥拆解": t("指挥拆解"),
 +    "已手动停止": t("已手动停止"),
 +    "已拦截空转": t("已拦截空转"),
 +  };
@@ -4791,7 +4818,7 @@ index e3980b8..5a1cda0 100644
  function formatReviewStageChain(labels: string[]): string {
    if (labels.length < 2) return "";
    return labels
-@@ -17734,7 +17760,7 @@ function renderGroupMessagesHtml(
+@@ -17735,7 +17770,7 @@ function renderGroupMessagesHtml(
                            ? `<span class="group-status-pill err">${unconfirmed ? tHtml("提交待确认") : tHtml("发送受阻")}</span>`
                            : "";
              const stagePill = msg.stageLabel
@@ -4800,7 +4827,7 @@ index e3980b8..5a1cda0 100644
                : "";
  
              const mediaItems = msg.media ?? [];
-@@ -20680,17 +20706,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20681,17 +20716,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      void openCommunityModal(false);
    });
  
@@ -4841,7 +4868,7 @@ index e3980b8..5a1cda0 100644
    });
  
    document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
-@@ -20725,7 +20770,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20726,7 +20780,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
@@ -4850,7 +4877,7 @@ index e3980b8..5a1cda0 100644
    });
  
    document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
-@@ -22846,7 +22891,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22847,7 +22901,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -4859,7 +4886,7 @@ index e3980b8..5a1cda0 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -22890,7 +22935,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22891,7 +22945,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        imWechatQrStatus: null,
        imWechatQrPolling: false,
        translationEngine: state.settings.translationEngine || "free",
@@ -4868,7 +4895,7 @@ index e3980b8..5a1cda0 100644
        translationSecondaryLang: state.settings.translationSecondaryLang || "en",
        translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
        broadcastChannel: (() => {
-@@ -22903,7 +22948,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22904,7 +22958,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        broadcastPrompt: (() => {
          try {
            const saved = localStorage.getItem(BROADCAST_PROMPT_STORAGE_KEY);
@@ -4878,7 +4905,7 @@ index e3980b8..5a1cda0 100644
          } catch {
            return BROADCAST_DEFAULT_PROMPT;
          }
-@@ -22965,7 +23011,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22966,7 +23021,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -4887,7 +4914,7 @@ index e3980b8..5a1cda0 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -30231,8 +30277,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -30232,8 +30287,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          cycleThemeMode();
        } else if (act === "open-community") {
          await openCommunityModal(false);
@@ -4901,7 +4928,7 @@ index e3980b8..5a1cda0 100644
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
 diff --git a/src/styles.css b/src/styles.css
-index e7e2c24..a3c3258 100644
+index e7e2c24..7f16644 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -1115,40 +1115,65 @@ body,
@@ -4929,6 +4956,10 @@ index e7e2c24..a3c3258 100644
    border-radius: 999px;
    background: var(--primary);
 -  transition: width 0.25s ease;
+-}
+-
+-.quota-bar-fill.has-fill {
+-  min-width: 4px;
 +  transform-origin: left center;
 +  transition: transform 0.25s ease;
  }
@@ -4936,10 +4967,6 @@ index e7e2c24..a3c3258 100644
 +.quota-bar-fill.low { background: #f59e0b; }
 +.quota-bar-fill.critical { background: var(--danger); }
  
--.quota-bar-fill.has-fill {
--  min-width: 4px;
--}
--
 -.quota-bar-fill.extra {
 -  background: #8b5cf6;
 +/* Bar kuota SVG: proporsi dari atribut width rect, bukan inline style/transform
@@ -5071,6 +5098,36 @@ index e7e2c24..a3c3258 100644
  .wx-desktop > .inline-modal .note-editor-card {
    width: min(680px, calc(100vw - 48px));
  }
+@@ -14582,7 +14568,10 @@ body.wx-col-resizing * {
+   margin: 0;
+   overflow-y: auto;
+   border-radius: 24px 24px 0 0;
+-  background: var(--glass-surface-strong);
++  /* Multimora: latar sheet mobile harus solid; kaca tembus pandang membuat
++     teks halaman belakang bertumpuk di WebView Android (backdrop-filter
++     tidak jalan), jadi jangan pakai --glass-surface-strong di sini. */
++  background: #ffffff;
+   border: 1px solid var(--glass-border);
+   border-bottom: none;
+   box-shadow: var(--glass-modal-shadow);
+@@ -14599,11 +14588,15 @@ body.wx-col-resizing * {
+ :root[data-platform="android"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
+   backdrop-filter: none !important;
+   -webkit-backdrop-filter: none !important;
+-  background: rgba(255, 255, 255, 0.98);
++  background: #ffffff;
+ }
+ 
+ :root[data-platform="android"][data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
+-  background: rgba(28, 30, 38, 0.98);
++  background: rgb(28, 30, 38);
++}
++
++:root[data-theme="dark"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
++  background: rgb(28, 30, 38);
+ }
+ 
+ .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card::before {
 diff --git a/thanks.json b/thanks.json
 index 4ff8d54..19b933e 100644
 --- a/thanks.json
