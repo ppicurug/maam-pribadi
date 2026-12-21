@@ -1,5 +1,5 @@
 diff --git a/community.json b/community.json
-index 7b337d4..a84c1ef 100644
+index 48a3bc35a475a85d7e9b8f0acccdf216e2c3a1c2..8e8446972cae733003c2a374494b8043e35860f5 100644
 --- a/community.json
 +++ b/community.json
 @@ -1,6 +1,6 @@
@@ -8,20 +8,20 @@ index 7b337d4..a84c1ef 100644
 -  "subtitle": "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法",
 +  "title": "Gabung komunitas AI Multimora",
 +  "subtitle": "Laporkan masalah, minta integrasi AI, atau bagikan kiat mengelola banyak akun.",
-   "qrUrl": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-qr.jpg",
+   "qrUrl": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-qr.jpg?v=20261220",
    "wechatQrUrl": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-wechat-qr.jpg?v=20261207",
-   "qrUrl2": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-qr-2.jpg?v=20261217",
+   "qrUrl2": "https://raw.githubusercontent.com/ldjx7/multi-agent-account-manager/main/public/community-qr-2.jpg?v=20261220",
 @@ -8,7 +8,7 @@
-   "wechatId": "1134249277",
-   "qqGroup2": "1130656944",
+   "wechatId": "550964438",
+   "qqGroup2": "1138663613",
    "telegramUrl": "https://t.me/+MvesIGdQFGxiODk9",
--  "groupTip": "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。",
-+  "groupTip": "Grup 1 penuh — gabung Grup 2: QQ 1130656944 / Grup 1 1134249277, atau pindai WeChat / gabung Telegram.",
+-  "groupTip": "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。",
++  "groupTip": "Grup 1 dan 2 penuh — gabung Grup 3: QQ 1138663613, atau pindai WeChat / gabung Telegram.",
    "githubUrl": "https://github.com/ldjx7/multi-agent-account-manager/discussions",
-   "updatedAt": "2026-12-17"
+   "updatedAt": "2026-12-20"
  }
 diff --git a/index.html b/index.html
-index 659cab4..a45d6c5 100644
+index 659cab4cee8abcc7f13cce266b71480d619090b0..a45d6c5a921fb15a51115595ace7d16ce6b01154 100644
 --- a/index.html
 +++ b/index.html
 @@ -1,10 +1,10 @@
@@ -92,19 +92,31 @@ index 659cab4..a45d6c5 100644
        })();
      </script>
 diff --git a/package.json b/package.json
-index 7d062f0..fd9a0f1 100644
+index e4c78a64c0cd5b06c490040fdb2c03d580f108ec..464f21f0a68ffd16163eccf73f144a65122e514a 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,7 +2,6 @@
    "name": "multi-agent-account-manager",
    "private": true,
-   "version": "0.9.5",
+   "version": "0.9.7",
 -  "homepage": "https://diehao.ldjx7.qzz.io",
    "type": "module",
    "scripts": {
      "dev": "vite",
+diff --git a/public/sponsor-alipay.jpg b/public/sponsor-alipay.jpg
+deleted file mode 100644
+index e86eb547a4980a83ba780743ca92c98b8d005c47..0000000000000000000000000000000000000000
+Binary files a/public/sponsor-alipay.jpg and /dev/null differ
+diff --git a/public/sponsor-binance.png b/public/sponsor-binance.png
+deleted file mode 100644
+index 9f27b6e17469386c5e1110f47f4ff147e085ce24..0000000000000000000000000000000000000000
+Binary files a/public/sponsor-binance.png and /dev/null differ
+diff --git a/public/sponsor-wechat.jpg b/public/sponsor-wechat.jpg
+deleted file mode 100644
+index a9b72054957c60a102a41ebf90d32ca71bbdf632..0000000000000000000000000000000000000000
+Binary files a/public/sponsor-wechat.jpg and /dev/null differ
 diff --git a/scripts/sync-android-resources.mjs b/scripts/sync-android-resources.mjs
-index 61984c7..e6361a4 100644
+index 61984c70cd523de06f24d6c4205a3c17d6143a5a..e6361a41335d3662feeb7f1122c2bb2b4710dddd 100644
 --- a/scripts/sync-android-resources.mjs
 +++ b/scripts/sync-android-resources.mjs
 @@ -4,8 +4,8 @@ const source = new URL("../src-tauri/icons/android/", import.meta.url);
@@ -119,11 +131,11 @@ index 61984c7..e6361a4 100644
  cpSync(source, destination, { recursive: true });
  
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 661786a..2053708 100644
+index c235c1acb4c79337bd77e7451e7d3e0dd04d8ee5..9045ab6a40fcf82ea82bec7127c7174c97995f94 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -3,7 +3,6 @@ name = "multi-agent-account-manager"
- version = "0.9.5"
+ version = "0.9.7"
  edition = "2021"
  rust-version = "1.85"
 -homepage = "https://diehao.ldjx7.qzz.io"
@@ -131,7 +143,7 @@ index 661786a..2053708 100644
  [lib]
  name = "multi_agent_account_manager_lib"
 diff --git a/src-tauri/nsis/installer.nsi b/src-tauri/nsis/installer.nsi
-index 8857abc..6cc9950 100644
+index 8857abc2f4fe0269c62f22b4e8bca5805fac6dba..6cc99500dc3d9469a906da512ef2962cf1eb1dc9 100644
 --- a/src-tauri/nsis/installer.nsi
 +++ b/src-tauri/nsis/installer.nsi
 @@ -40,7 +40,7 @@ ${StrLoc}
@@ -144,10 +156,10 @@ index 8857abc..6cc9950 100644
  !define VERSIONWITHBUILD "{{version_with_build}}"
  !define HOMEPAGE "{{homepage}}"
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index ed85e94..0324f7f 100644
+index a0da0b99a47e101ba1c78f481ef10a7e6e66d404..ef5a83a11190fef5bd5807dbfc528bce3f117067 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -1340,7 +1340,7 @@ async fn set_app_language(
+@@ -1341,7 +1341,7 @@ async fn set_app_language(
      return Err("Only the account manager can change the app language".to_string());
    }
    let english = match language.as_str() {
@@ -156,7 +168,7 @@ index ed85e94..0324f7f 100644
      "zh-CN" => false,
      _ => return Err("Unsupported app language".to_string()),
    };
-@@ -1348,10 +1348,12 @@ async fn set_app_language(
+@@ -1349,10 +1349,12 @@ async fn set_app_language(
  
    #[cfg(desktop)]
    {
@@ -172,7 +184,7 @@ index ed85e94..0324f7f 100644
      };
      let items = app.state::<TrayItems>();
      items.toggle.set_text(toggle).map_err(|err| err.to_string())?;
-@@ -3538,9 +3540,9 @@ pub fn run() {
+@@ -3595,9 +3597,9 @@ pub fn run() {
          use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
          use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
  
@@ -184,7 +196,7 @@ index ed85e94..0324f7f 100644
          let tray_menu = Menu::with_items(app, &[&toggle_item, &sep_item, &quit_item])?;
          let tray_icon = match app.default_window_icon().cloned() {
            Some(icon) => icon,
-@@ -3549,7 +3551,7 @@ pub fn run() {
+@@ -3606,7 +3608,7 @@ pub fn run() {
          let _tray = TrayIconBuilder::with_id("main-tray")
            .icon(tray_icon)
            .menu(&tray_menu)
@@ -194,7 +206,7 @@ index ed85e94..0324f7f 100644
            .on_menu_event(|app_handle, event| match event.id().as_ref() {
              "tray_toggle" => SessionManager::toggle_main_window(app_handle),
 diff --git a/src-tauri/src/session_manager/group_chat.rs b/src-tauri/src/session_manager/group_chat.rs
-index d9aa850..59785cb 100644
+index 7458e30c06e657fce26a7b7fc3ec5bf0eb0f04d8..d2d822bad046e92ee6344fcee6609d506e2582b5 100644
 --- a/src-tauri/src/session_manager/group_chat.rs
 +++ b/src-tauri/src/session_manager/group_chat.rs
 @@ -120,8 +120,8 @@ impl SessionManager {
@@ -209,7 +221,7 @@ index d9aa850..59785cb 100644
        let _ = main_win.set_title(&title);
      }
 diff --git a/src-tauri/src/session_manager/mod.rs b/src-tauri/src/session_manager/mod.rs
-index e22a1f3..2577977 100644
+index 8b67eb643485b9ff0a1003a8124c5685d2129cae..f5161690e9cded728cec158b46cccd441226dbdb 100644
 --- a/src-tauri/src/session_manager/mod.rs
 +++ b/src-tauri/src/session_manager/mod.rs
 @@ -39,7 +39,7 @@ use tokio::sync::Mutex;
@@ -221,7 +233,7 @@ index e22a1f3..2577977 100644
  const MAX_GROUP_MEMBERS: usize = 30;
  const BROWSER_LOGIN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(600);
  const REVIEW_INLINE_CHAR_LIMIT: usize = 1200;
-@@ -1268,7 +1268,7 @@ impl SessionManager {
+@@ -1270,7 +1270,7 @@ impl SessionManager {
        ui_zoom_percent: AtomicU16::new(initial_ui_zoom),
        protocol_capture: AtomicBool::new(false),
        main_window_focused: AtomicBool::new(true),
@@ -230,7 +242,7 @@ index e22a1f3..2577977 100644
        notification_seq: std::sync::atomic::AtomicI32::new(100),
        notification_targets: std::sync::Mutex::new(HashMap::new()),
        alerted_account_states: std::sync::Mutex::new(HashSet::new()),
-@@ -2215,11 +2215,11 @@ impl SessionManager {
+@@ -2219,11 +2219,11 @@ impl SessionManager {
          "Enable system notifications or a notification sound.",
        ).to_string());
      }
@@ -246,7 +258,7 @@ index e22a1f3..2577977 100644
      let send_error = self.notification_text("发送测试通知失败", "Failed to send test notification");
      let task_error = self.notification_text("通知任务异常", "Notification task failed");
 diff --git a/src-tauri/src/storage.rs b/src-tauri/src/storage.rs
-index 977d072..cf7bcc2 100644
+index 977d0720e3426527a42cf4c1a7824706cde80024..cf7bcc283adc57356e1759a672ba1e6428495ee5 100644
 --- a/src-tauri/src/storage.rs
 +++ b/src-tauri/src/storage.rs
 @@ -741,7 +741,7 @@ pub struct AppSettings {
@@ -268,7 +280,7 @@ index 977d072..cf7bcc2 100644
        ui_zoom_percent: default_ui_zoom_percent(),
        download_directory: None,
 diff --git a/src-tauri/src/updater.rs b/src-tauri/src/updater.rs
-index 56b614a..b3a5bc0 100644
+index de6eaeb06adf1d6316d6bb366fc7d2dd0adf9163..2634863cbd8439c9cd5a96727b459e62803c55ee 100644
 --- a/src-tauri/src/updater.rs
 +++ b/src-tauri/src/updater.rs
 @@ -6,12 +6,33 @@ use tauri::AppHandle;
@@ -450,7 +462,7 @@ index 56b614a..b3a5bc0 100644
    *guard = Some((std::time::Instant::now(), info.clone()));
    Ok(info)
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index d07143a..e1f262b 100644
+index 54104561d9cd99d68dbb021e3059842f998f03d9..2c246e6a6a82a32d294942e7daa3955c98b17029 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,8 +1,8 @@
@@ -458,7 +470,7 @@ index d07143a..e1f262b 100644
    "$schema": "https://schema.tauri.app/config/2",
 -  "productName": "叠号",
 +  "productName": "Multimora",
-   "version": "0.9.5",
+   "version": "0.9.7",
 -  "identifier": "com.ldjx.accountmanager",
 +  "identifier": "com.yandu.rumpun",
    "build": {
@@ -474,7 +486,7 @@ index d07143a..e1f262b 100644
      "macOS": {
        "minimumSystemVersion": "14.0"
 diff --git a/src/i18n.ts b/src/i18n.ts
-index bc81e4c..b4cee09 100644
+index bc81e4cffaede579ac089f809bf5f4954b50a0d5..b4cee091b791926f97444525c7fd70f30781e868 100644
 --- a/src/i18n.ts
 +++ b/src/i18n.ts
 @@ -1,22 +1,26 @@
@@ -593,7 +605,7 @@ index bc81e4c..b4cee09 100644
  
  export function tError(err: unknown): string {
 diff --git a/src/locales/en.ts b/src/locales/en.ts
-index e99154b..b64e8e3 100644
+index 8ab81ef50917c9fee2834c41d02394c1efdcfa74..9efa81d308611ba931852f5321c31025cc952da0 100644
 --- a/src/locales/en.ts
 +++ b/src/locales/en.ts
 @@ -37,7 +37,7 @@ export const english = {
@@ -605,16 +617,25 @@ index e99154b..b64e8e3 100644
    "主导航": "Main navigation",
    "消息与对话": "Messages and conversations",
    "消息": "Messages",
-@@ -268,7 +268,7 @@ export const english = {
-   "微信交流 1群": "WeChat group 1",
-   "微信交流 2群": "WeChat group 2",
+@@ -271,7 +271,7 @@ export const english = {
+   "QQ 3群：": "QQ group 3:",
+   "作者 QQ：": "Author QQ:",
    "微信交流群二维码": "WeChat community QR code",
 -  "加入「叠号」AI交流群": "Join the Diehao AI community",
 +  "加入「叠号」AI交流群": "Join the Multimora AI community",
    "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法": "Report issues, request AI integrations, or share tips on managing multiple accounts.",
-   "可扫码加入 QQ 群（群号 1134249277）或微信群，也可直接加入 Telegram 群组。": "Scan a code to join QQ (group 1134249277) or WeChat, or join the Telegram group directly.",
-   "1群已满可加2群：QQ 2群 1130656944 / 1群 1134249277，或扫码加入微信群 / Telegram 群组。": "Group 1 is full — join Group 2: QQ 1130656944 / Group 1 1134249277, or scan WeChat / join Telegram.",
-@@ -868,12 +868,12 @@ export const english = {
+   "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。": "Groups 1/2 are full — join Group 3: QQ 1138663613, scan WeChat Group 3, or add Author QQ 550964438 / WeChat.",
+   "更新时间：{0}": "Updated: {0}",
+@@ -741,8 +741,6 @@ export const english = {
+   "文件「{0}」超过 50MB，请点击「+」选择以本地路径附加": "“{0}” exceeds 50 MB. Click “+” to attach it by local file path.",
+   "加入 AI 交流群": "Join AI Community",
+   "社区": "Community",
+-  "Token 赞助支持": "Sponsor Tokens",
+-  "赞赏": "Sponsor",
+   "消息列表排序": "Chat list sorting",
+   "固定顺序": "Fixed order",
+   "新消息置前": "Recent first",
+@@ -870,12 +868,12 @@ export const english = {
    "正在加载「{0}」": "Loading “{0}”",
    "首次打开正在渲染 {0} 页面，加载完成后再次切换将瞬间直达…": "Opening {0} for the first time. Future switches will be faster.",
    "正在等待系统浏览器完成 Google 授权…": "Waiting for Google sign-in in your browser…",
@@ -629,7 +650,7 @@ index e99154b..b64e8e3 100644
    "{0} · 待接入": "{0} · Coming soon",
    "首版暂未启用应用内嵌会话。访问官网不会覆盖上次已打开的账号记录。": "You can visit the official site while keeping your current account selection.",
    "打开 {0} 官网": "Open the {0} website",
-@@ -1190,7 +1190,7 @@ export const english = {
+@@ -1192,7 +1190,7 @@ export const english = {
    "外部消息通道（微信 iLink / QQ 机器人）": "External IM Channels (WeChat iLink / QQ Bot)",
    "+ 添加微信 iLink": "+ Add WeChat iLink",
    "+ 添加 QQ 机器人": "+ Add QQ Bot",
@@ -638,7 +659,7 @@ index e99154b..b64e8e3 100644
    "已处理 {0} 条": "{0} handled",
    "最近访客：{0}": "Last sender: {0}",
    "加入白名单": "Allow",
-@@ -1255,7 +1255,7 @@ export const english = {
+@@ -1257,7 +1255,7 @@ export const english = {
    "已保存到下载目录：{0}": "Saved to Downloads: {0}",
    "已保存：{0}": "Saved: {0}",
    "已复制全文": "Copied full text",
@@ -647,16 +668,26 @@ index e99154b..b64e8e3 100644
    "常规": "General",
    "文件下载位置": "Download location",
    "系统默认下载目录": "System default Downloads folder",
-@@ -1273,7 +1273,7 @@ export const english = {
-   "Token 赞助": "Token Sponsor",
-   "Token 赞助 · 支持项目持续维护": "Token Sponsor · Support ongoing development",
-   "微信支付 · 支付宝 · 币安支付": "WeChat Pay · Alipay · Binance Pay",
+@@ -1271,18 +1269,6 @@ export const english = {
+   "已渲染前 {0} 页（共 {1} 页），完整内容请保存到下载后查看。": "Rendered first {0} of {1} pages. Save to Downloads to view the full document.",
+   "正在渲染 PDF 预览…": "Rendering PDF preview…",
+   "无法加载 PDF 预览，可保存到下载目录打开。": "Unable to render PDF preview. Save to Downloads to open.",
+-  "赞助": "Sponsor",
+-  "Token 赞助": "Token Sponsor",
+-  "Token 赞助 · 支持项目持续维护": "Token Sponsor · Support ongoing development",
+-  "微信支付 · 支付宝 · 币安支付": "WeChat Pay · Alipay · Binance Pay",
 -  "如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕": "If Diehao saves you time, feel free to sponsor a few AI tokens ☕",
-+  "如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕": "If Multimora saves you time, feel free to sponsor a few AI tokens ☕",
-   "开源免费、纯属自愿，感谢每一份支持！": "Free & open source, completely optional. Thank you for every bit of support!",
-   "微信支付": "WeChat Pay",
-   "支付宝": "Alipay",
-@@ -1400,7 +1400,7 @@ export const english = {
+-  "开源免费、纯属自愿，感谢每一份支持！": "Free & open source, completely optional. Thank you for every bit of support!",
+-  "微信支付": "WeChat Pay",
+-  "支付宝": "Alipay",
+-  "币安支付": "Binance Pay",
+-  "微信支付二维码": "WeChat Pay QR Code",
+-  "支付宝二维码": "Alipay QR Code",
+-  "币安支付二维码": "Binance Pay QR Code",
+   "4 省内存": "4 (Low RAM)",
+   "10 均衡": "10 (Balanced)",
+   "16 高保活": "16 (High)",
+@@ -1402,7 +1388,7 @@ export const english = {
    "内置大脑 · API / CLI": "Built-in Brain · API / CLI",
    "Magpie 本地": "Magpie Local",
    "内置大脑": "Built-in Brain",
@@ -665,7 +696,7 @@ index e99154b..b64e8e3 100644
    "模型配置": "Model",
    "电脑控制": "Desktop Control",
    "显示名称": "Display Name",
-@@ -1410,7 +1410,7 @@ export const english = {
+@@ -1412,7 +1398,7 @@ export const english = {
    "模型名称": "Model Name",
    "例如 gpt-4o / claude-sonnet-4 / qwen2.5vl:7b": "e.g. gpt-4o / claude-sonnet-4 / qwen2.5vl:7b",
    "支持视觉识图 (Vision · 控电脑截屏识图必需)": "Supports Vision (required for screen understanding)",
@@ -674,7 +705,7 @@ index e99154b..b64e8e3 100644
    "急停快捷键：Cmd/Ctrl+Shift+Esc（执行中可随时一键中止）": "Emergency stop shortcut: Cmd/Ctrl+Shift+Esc",
    "开始单聊": "Start Chat",
    "其他外部 API/CLI →": "Other API / CLI →",
-@@ -1426,7 +1426,7 @@ export const english = {
+@@ -1428,7 +1414,7 @@ export const english = {
    "已发现 {0} 个工具：{1}": "Discovered {0} tools: {1}",
    "长按拖动排序": "Hold to drag & reorder",
    "连接失败": "Connection failed",
@@ -683,7 +714,7 @@ index e99154b..b64e8e3 100644
    "运行中": "Running",
    "未启动": "Stopped",
    "开启本地 HTTP MCP 服务（仅监听 127.0.0.1，需开启桌面控制后调用）": "Enable local HTTP MCP server (binds 127.0.0.1 only; requires Desktop Control enabled)",
-@@ -1459,7 +1459,7 @@ export const english = {
+@@ -1461,7 +1447,7 @@ export const english = {
    "远程控制 · 端到端加密": "Remote Control · E2E Encrypted",
    "目标电脑离线": "Target PC Offline",
    "通过自建端到端加密通道远程控制 {0}": "Remote-controlling {0} over E2E encrypted sync",
@@ -692,7 +723,7 @@ index e99154b..b64e8e3 100644
    "目标电脑「{0}」未开启「允许远程控制」，请在电脑端 内置大脑 → 电脑控制 中勾选。": "Target computer “{0}” has not enabled “Allow remote control”. Enable it in Desktop Brain -> Desktop Control.",
    "仅当前设备": "This device only",
    "自定义显示与排序": "Customize tabs & order",
-@@ -1678,14 +1678,14 @@ export const english = {
+@@ -1680,14 +1666,14 @@ export const english = {
    "界面密度": "Density",
    "界面缩放": "UI Zoom",
    "登录": "Sign In",
@@ -712,7 +743,7 @@ index e99154b..b64e8e3 100644
    "紧凑": "Compact",
    "翻译引擎": "Translation Engine",
    "自定义分类显示与排序": "Customize category visibility & order",
-@@ -1795,4 +1795,14 @@ export const english = {
+@@ -1797,4 +1783,24 @@ export const english = {
    "暖橙": "Warm Orange",
    "霓虹粉": "Neon Pink",
    "极简灰": "Minimal Gray",
@@ -726,13 +757,23 @@ index e99154b..b64e8e3 100644
 +  "登录中...": "Signing in...",
 +  "立即注册并登录": "Register & Sign In",
 +  "立即登录": "Sign In Now",
++  "关于 Multimora": "About Multimora",
++  "关于": "About",
++  "开源许可证 Apache-2.0": "Open source license Apache-2.0",
++  "Multimora 是基于开源项目 multi-agent-account-manager 开发的多账号 AI 管理工具，遵循 Apache License 2.0。": "Multimora is a multi-account AI manager developed from the open source multi-agent-account-manager project, under the Apache License 2.0.",
++  "原始项目版权归其作者所有；本应用保留其许可证声明。": "Copyright of the original project belongs to its author; this app retains its license notice.",
++  "请开发者喝咖啡": "Buy the Developer a Coffee",
++  "咖啡": "Coffee",
++  "如果 Multimora 对你有帮助，欢迎请开发者喝杯咖啡，完全自愿。": "If Multimora helps you, feel free to buy the developer a coffee. Completely optional.",
++  "打开 lynk.id": "Open lynk.id",
++  "通过 lynk.id 自愿支持": "Optional support via lynk.id",
  } as const;
 diff --git a/src/locales/id.ts b/src/locales/id.ts
 new file mode 100644
-index 0000000..ccbaa43
+index 0000000000000000000000000000000000000000..d2cf8e68e967e2e609585a2ef4f19fcbb9d28ac2
 --- /dev/null
 +++ b/src/locales/id.ts
-@@ -0,0 +1,1879 @@
+@@ -0,0 +1,1988 @@
 +export const indonesian = {
 +  "界面语言": "Bahasa",
 +  "跟随系统": "Default sistem",
@@ -1474,8 +1515,6 @@ index 0000000..ccbaa43
 +  "文件「{0}」超过 50MB，请点击「+」选择以本地路径附加": "“{0}” melebihi 50 MB. Klik “+” untuk melampirkannya berdasarkan jalur file lokal.",
 +  "加入 AI 交流群": "Gabung Komunitas AI",
 +  "社区": "Komunitas",
-+  "Token 赞助支持": "Sponsor Token",
-+  "赞赏": "Sponsor",
 +  "消息列表排序": "Pengurutan daftar obrolan",
 +  "固定顺序": "Urutan tetap",
 +  "新消息置前": "Terbaru lebih dulu",
@@ -2004,18 +2043,6 @@ index 0000000..ccbaa43
 +  "已渲染前 {0} 页（共 {1} 页），完整内容请保存到下载后查看。": "{0} halaman pertama dari {1} halaman dirender. Simpan ke Unduhan untuk melihat dokumen lengkap.",
 +  "正在渲染 PDF 预览…": "Merender pratinjau PDF…",
 +  "无法加载 PDF 预览，可保存到下载目录打开。": "Tidak dapat merender pratinjau PDF. Simpan ke Unduhan untuk membukanya.",
-+  "赞助": "Sponsor",
-+  "Token 赞助": "Sponsor Token",
-+  "Token 赞助 · 支持项目持续维护": "Sponsor Token · Dukung pengembangan berkelanjutan",
-+  "微信支付 · 支付宝 · 币安支付": "WeChat Pay · Alipay · Binance Pay",
-+  "如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕": "Jika Multimora menghemat waktu Anda, silakan sponsori beberapa token AI ☕",
-+  "开源免费、纯属自愿，感谢每一份支持！": "Gratis & sumber terbuka, sepenuhnya opsional. Terima kasih atas setiap dukungan!",
-+  "微信支付": "WeChat Pay",
-+  "支付宝": "Alipay",
-+  "币安支付": "Binance Pay",
-+  "微信支付二维码": "Kode QR WeChat Pay",
-+  "支付宝二维码": "Kode QR Alipay",
-+  "币安支付二维码": "Kode QR Binance Pay",
 +  "4 省内存": "4 (RAM Rendah)",
 +  "10 均衡": "10 (Seimbang)",
 +  "16 高保活": "16 (Tinggi)",
@@ -2611,12 +2638,152 @@ index 0000000..ccbaa43
 +  "登录中...": "Masuk...",
 +  "立即注册并登录": "Daftar & Masuk Sekarang",
 +  "立即登录": "Masuk Sekarang",
++  "关于 Multimora": "Tentang Multimora",
++  "关于": "Tentang",
++  "开源许可证 Apache-2.0": "Lisensi open source Apache-2.0",
++  "Multimora 是基于开源项目 multi-agent-account-manager 开发的多账号 AI 管理工具，遵循 Apache License 2.0。": "Multimora adalah pengelola akun AI yang dikembangkan dari proyek open source multi-agent-account-manager, berlisensi Apache License 2.0.",
++  "原始项目版权归其作者所有；本应用保留其许可证声明。": "Hak cipta proyek asli milik penulisnya; aplikasi ini mempertahankan pemberitahuan lisensinya.",
++  "请开发者喝咖啡": "Traktir Kopi Pengembang",
++  "咖啡": "Kopi",
++  "如果 Multimora 对你有帮助，欢迎请开发者喝杯咖啡，完全自愿。": "Kalau Multimora membantu, silakan traktir kopi buat pengembangnya. Sepenuhnya opsional.",
++  "打开 lynk.id": "Buka lynk.id",
++  "通过 lynk.id 自愿支持": "Dukungan opsional via lynk.id",
++  "Pro / 节点 / 账号": "Pro / Node / Akun",
++  "Pro 会员、住宅 IP、账号与兑换码中奖后统一在此领取查看": "Hadiah Pro, IP residensial, akun, dan kode penukaran diklaim dan dilihat di sini",
++  "QQ 3群：": "QQ Grup 3:",
++  "QQ 交流 3群": "QQ Grup 3",
++  "QQ 群 1138663613 · 微信群 · Telegram 群": "QQ 1138663613 · WeChat · Telegram",
++  "SOCKS5 模式默认先经系统代理连接 SOCKS5 服务器，最终出口 IP 为 SOCKS5 配置；如需指定专用前置线路，可勾选上方前置中转。": "Mode SOCKS5 secara bawaan terhubung lewat proxy sistem, IP keluar akhir mengikuti konfigurasi SOCKS5; centang relay depan di atas bila perlu jalur depan khusus.",
++  "一键导入代理池": "Impor pool proxy sekali klik",
++  "中奖代理池": "Pool proxy hadiah",
++  "中奖核销码": "Kode klaim hadiah",
++  "中奖记录已锁定，等待管理员发放奖品；发奖后重新登录即可在此一键领取查看。": "Catatan kemenangan terkunci, menunggu admin mengirim hadiah; sesudah terkirim, masuk lagi untuk klaim dan lihat di sini.",
++  "仅管理员": "Khusus admin",
++  "优惠码": "Kode promo",
++  "住宅 IP": "IP residensial",
++  "作者 QQ": "QQ penulis",
++  "作者 QQ：": "QQ penulis:",
++  "作者微信": "WeChat penulis",
++  "你已成功报名，等待开奖结果": "Pendaftaran berhasil, menunggu hasil undian",
++  "你已报名本期抽奖": "Anda sudah terdaftar di undian periode ini",
++  "你已报名，正在等待开奖": "Anda sudah terdaftar, menunggu undian",
++  "免费参与 · 每账号限报名 1 次": "Gratis · maks 1 pendaftaran per akun",
++  "免费报名参与，服务端随机开奖": "Daftar gratis, pemenang diundi acak oleh server",
++  "免费报名参与，服务端随机开奖，中奖奖品可在「我的奖品」长期查看": "Daftar gratis, pemenang diundi acak oleh server, hadiah bisa dilihat kapan saja di Hadiah Saya",
++  "兑换码": "Kode penukaran",
++  "前往了解": "Lihat detail",
++  "前往兑换": "Tukar sekarang",
++  "前往登录账号": "Masuk ke akun",
++  "前往登录页": "Ke halaman masuk",
++  "前往领奖": "Klaim hadiah",
++  "加入 AI 交流群 · QQ 1138663613": "Gabung komunitas AI · QQ 1138663613",
++  "单节点 URI": "URI node tunggal",
++  "即将开始": "Segera mulai",
++  "去看看福利抽奖": "Lihat undian hadiah",
++  "发送中...": "Mengirim...",
++  "发送验证码": "Kirim kode verifikasi",
++  "复制 QQ 号": "Salin nomor QQ",
++  "天": "hari",
++  "奖品已发放至你的账号，点击按钮立即领取并查看详情": "Hadiah sudah dikirim ke akun Anda, tap tombol untuk klaim dan lihat detail",
++  "尚未在「代理池」中启用全局前置线路；SOCKS5 模式将自动回退经系统代理连接落地 SOCKS5，也可在「代理池」配置专用前置。": "Jalur depan global belum aktif di Pool Proxy; mode SOCKS5 otomatis lewat proxy sistem, atau atur jalur depan khusus di Pool Proxy.",
++  "已刷新云端 Pro 授权状态": "Status lisensi Pro cloud diperbarui",
++  "已复制码": "Kode tersalin",
++  "已开奖": "Sudah diundi",
++  "已报名": "Sudah terdaftar",
++  "已直充时长": "Durasi sudah ditambahkan",
++  "已领取": "Sudah diklaim",
++  "已领取 Pro 会员奖品，可点击下方按钮刷新本机授权": "Hadiah Pro sudah diklaim, tap tombol di bawah untuk menyegarkan lisensi perangkat ini",
++  "当有新福利活动或管理员定向发奖时，会第一时间展示在这里": "Kegiatan hadiah baru atau hadiah dari admin akan tampil di sini",
++  "待发放": "Menunggu pengiriman",
++  "待开奖": "Menunggu undian",
++  "待领取": "Menunggu klaim",
++  "待领奖": "Menunggu klaim hadiah",
++  "微信交流 3群": "WeChat Grup 3",
++  "快去「福利抽奖」免费报名参与当前活动吧": "Daftar gratis di Undian Hadiah untuk ikut kegiatan saat ini",
++  "恭喜你在本期中奖！": "Selamat, Anda menang periode ini!",
++  "我的奖品": "Hadiah Saya",
++  "我的奖品 / 领奖中心": "Hadiah Saya / Pusat Klaim",
++  "我的奖品 · 领奖中心": "Hadiah Saya · Pusat Klaim",
++  "所有中奖的 Pro 天数、住宅 IP、账号与兑换码都会自动关联到你的叠号账号": "Semua hadiah hari Pro, IP residensial, akun, dan kode penukaran otomatis terhubung ke akun Multimora Anda",
++  "报名中": "Mendaftar",
++  "报名中...": "Mendaftar...",
++  "报名成功，祝你好运！": "Pendaftaran berhasil, semoga beruntung!",
++  "抽奖中": "Mengundi",
++  "显示": "Tampilkan",
++  "暂不可报名": "Pendaftaran belum dibuka",
++  "暂不满足本期参与条件": "Syarat periode ini belum terpenuhi",
++  "暂无中奖记录": "Belum ada catatan kemenangan",
++  "暂无节点内容，请联系管理员核对": "Belum ada isi node, hubungi admin untuk memeriksa",
++  "暂无赞助信息": "Belum ada info sponsor",
++  "有新发放的奖品可立即领取": "Ada hadiah baru yang bisa langsung diklaim",
++  "未开始": "Belum mulai",
++  "本期中奖公示": "Pengumuman pemenang periode ini",
++  "本期已开奖，下期开启后自动提醒": "Periode ini sudah diundi, pengingat otomatis saat periode berikutnya dibuka",
++  "本期报名已截止，等待开奖": "Pendaftaran periode ini ditutup, menunggu undian",
++  "查看 Pro 天数、住宅 IP 与账号奖品": "Lihat hadiah hari Pro, IP residensial, dan akun",
++  "查看奖品": "Lihat hadiah",
++  "查看第三方住宅 IP 赞助信息": "Lihat info sponsor IP residensial pihak ketiga",
++  "正在加载最新活动信息…": "Memuat info kegiatan terbaru…",
++  "正在加载赞助商信息…": "Memuat info sponsor…",
++  "永久 Pro": "Pro selamanya",
++  "活动即将开始": "Kegiatan segera mulai",
++  "点击按钮前往第三方官网": "Tap tombol untuk ke situs pihak ketiga",
++  "电脑控制已开启（点击管理设置）": "Kontrol komputer aktif (tap untuk atur)",
++  "登录叠号账号后即可免费报名": "Masuk akun Multimora untuk daftar gratis",
++  "登录后报名": "Masuk untuk daftar",
++  "登录后查看你的中奖与领奖记录": "Masuk untuk melihat catatan kemenangan dan klaim Anda",
++  "福利奖品": "Hadiah",
++  "福利抽奖": "Undian Hadiah",
++  "福利活动": "Kegiatan Hadiah",
++  "福利活动 · 社区抽奖": "Kegiatan Hadiah · Undian Komunitas",
++  "立即免费报名": "Daftar gratis sekarang",
++  "立即刷新云端配置（赞助商 / 福利活动 / 账号状态）": "Segarkan konfigurasi cloud sekarang (sponsor / kegiatan hadiah / status akun)",
++  "立即刷新本机 Pro 权益": "Segarkan hak Pro perangkat ini sekarang",
++  "立即领取查看": "Klaim dan lihat sekarang",
++  "第三方住宅 IP 赞助": "Sponsor IP residensial pihak ketiga",
++  "第三方赞助展示，与叠号无从属或担保关系": "Tampilan sponsor pihak ketiga, tidak berafiliasi atau dijamin Multimora",
++  "管理员预览": "Pratinjau admin",
++  "置顶赞助": "Sponsor unggulan",
++  "订阅链接": "Link langganan",
++  "请先完善个人信息（绑定并验证邮箱）后再参与抽奖": "Lengkapi profil dulu (tautkan dan verifikasi email) sebelum ikut undian",
++  "请先完善个人信息：绑定并验证邮箱后解锁抽奖": "Lengkapi profil: tautkan dan verifikasi email untuk membuka undian",
++  "请先输入邮箱地址": "Masukkan alamat email dulu",
++  "请填写邮箱和验证码": "Isi email dan kode verifikasi",
++  "赞助": "Sponsor",
++  "赞助商": "Sponsor",
++  "输入常用邮箱地址": "Masukkan alamat email yang biasa dipakai",
++  "输入邮件收到的 6 位验证码": "Masukkan 6 digit kode verifikasi dari email",
++  "邮箱验证成功，现在可以参与报名": "Email terverifikasi, sekarang bisa daftar",
++  "附加": "Tambahan",
++  "隐藏": "Sembunyikan",
++  "领取中...": "Mengklaim...",
++  "领取成功，奖品详情已展开": "Klaim berhasil, detail hadiah ditampilkan",
++  "验证并绑定": "Verifikasi dan tautkan",
++  "验证码已发送，请查收邮件": "Kode verifikasi terkirim, cek email Anda",
++  "1/2群已满可加3群：QQ 3群 1138663613，或扫码加入微信 3群 / 添加作者 QQ 550964438 或个人微信。": "Grup 1 dan 2 penuh — gabung Grup 3: QQ 1138663613, pindai WeChat Grup 3, atau tambah QQ penulis 550964438 / WeChat.",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index 1839bd8..6ad942a 100644
+index bb5fa235656dd34b7251be0644eef88515a1d9d4..ec86b18ad511be16a90fccfbfc8f4c5c349a8839 100644
 --- a/src/main.ts
 +++ b/src/main.ts
-@@ -874,7 +874,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
+@@ -699,6 +699,8 @@ type ModalMode =
+   | { kind: "update" }
+   | { kind: "community"; loading: boolean; data: CommunityQrInfo | null; error?: string }
+   | { kind: "thanks"; loading: boolean; data: SpecialThanksInfo | null; error?: string }
++  | { kind: "about" }
++  | { kind: "treat" }
+   | {
+       kind: "sponsors";
+       category: string;
+@@ -721,7 +723,6 @@ type ModalMode =
+       message?: string;
+       error?: string;
+     }
+-  | { kind: "sponsor" }
+   | { kind: "cue-auth"; providerId?: ProviderId; uuid: string }
+   | {
+       kind: "custom-provider";
+@@ -903,7 +904,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
              .replace(/\s+/g, " ")
              .trim();
            if (line) {
@@ -2625,7 +2792,7 @@ index 1839bd8..6ad942a 100644
              chunks.push(part);
              totalLen += part.length;
              if (totalLen >= 50_000) break;
-@@ -884,7 +884,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
+@@ -913,7 +914,7 @@ async function extractPdfTextFromBytes(bytes: Uint8Array): Promise<string> {
          }
        }
        if (pdf.numPages > maxPages && chunks.length > 0) {
@@ -2634,7 +2801,83 @@ index 1839bd8..6ad942a 100644
        }
        return chunks.join("\n\n").slice(0, 50_000);
      } finally {
-@@ -4277,7 +4277,7 @@ async function openSpecialThanksModal(force = false): Promise<void> {
+@@ -2103,7 +2104,9 @@ const ICON_PANEL_RIGHT_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24"
+ const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+ const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+ const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
+-const ICON_SPONSOR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
++// PLACEHOLDER: ganti dengan URL lynk.id bray yang sebenarnya sebelum rilis.
++const LYNK_TREAT_URL = "https://lynk.id/yansenid/vxk7q8lgjy0e";
++const ICON_ABOUT = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
+ const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
+ const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
+ const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
+@@ -4514,6 +4517,8 @@ let welfareRefreshSeq = 0;
+ let welfareRefreshInFlight: Promise<void> | null = null;
+ 
+ async function refreshWelfareData(force = false, silent = true): Promise<void> {
++  // Multimora: sponsor/undian upstream disembunyikan, jangan ambil data welfare.
++  return;
+   if (welfareRefreshInFlight && !force) {
+     return welfareRefreshInFlight;
+   }
+@@ -4594,6 +4599,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
+ }
+ 
+ async function openSponsorsModal(force = false): Promise<void> {
++  return; // Multimora: sponsor upstream disembunyikan.
+   trackSponsorImpressions(getActiveWelfareSponsors(), "welfare");
+   await setModal({
+     kind: "sponsors",
+@@ -4617,6 +4623,7 @@ async function openSponsorsModal(force = false): Promise<void> {
+ }
+ 
+ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false): Promise<void> {
++  return; // Multimora: undian upstream disembunyikan.
+   const hasRound = hasActiveLotteryRound();
+   const unclaimed = getUnclaimedWinsCount();
+   const forceWinsAllowed = preferredTab === "wins";
+@@ -4655,6 +4662,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
+ }
+ 
+ function renderSponsorsTopbarChip(): string {
++  return ""; // Multimora: sponsor/undian upstream disembunyikan.
+   const entry = getSponsorsEntryDisplay();
+   if (!entry) return "";
+   const badgeHtml = entry.badge
+@@ -4664,6 +4672,7 @@ function renderSponsorsTopbarChip(): string {
+ }
+ 
+ function renderWelfareTopbarChip(): string {
++  return ""; // Multimora: sponsor/undian upstream disembunyikan.
+   const entry = getWelfareEntryDisplay();
+   if (!entry) return "";
+   const badgeHtml = entry.badge
+@@ -4673,6 +4682,7 @@ function renderWelfareTopbarChip(): string {
+ }
+ 
+ function renderMobileWelfareEntry(): string {
++  return ""; // Multimora: sponsor/undian upstream disembunyikan.
+   const spEntry = getSponsorsEntryDisplay();
+   const wfEntry = getWelfareEntryDisplay();
+   const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
+@@ -4819,6 +4829,7 @@ function renderSponsorCardsHtml(
+ }
+ 
+ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
++  return ""; // Multimora: sponsor IP upstream disembunyikan.
+   const items = getActiveProxyPoolSponsors();
+   if (items.length === 0) return "";
+   const hasCoupon = items.some((it) => Boolean(it.couponCode));
+@@ -4831,6 +4842,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
+ }
+ 
+ function renderProxyPoolIpSponsorPanel(): string {
++  return ""; // Multimora: sponsor IP upstream disembunyikan.
+   const items = getActiveProxyPoolSponsors();
+   if (items.length === 0) return "";
+   return `
+@@ -4845,7 +4857,7 @@ function renderProxyPoolIpSponsorPanel(): string {
  }
  
  function renderAppLogoSvg(className: string): string {
@@ -2643,7 +2886,83 @@ index 1839bd8..6ad942a 100644
  }
  
  function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
-@@ -8830,6 +8830,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -5068,8 +5080,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+         <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1138663613")}" type="button">
+           ${ICON_COMMUNITY}
+         </button>
+-        <button id="sponsor-btn" class="wx-rail-util-btn" title="${tHtml("Token 赞助 · 支持项目持续维护")}" type="button">
+-          ${ICON_SPONSOR}
++        <button id="treat-btn" class="wx-rail-util-btn" title="${tHtml("请开发者喝咖啡")}" type="button">
++          ${ICON_ABOUT}
+         </button>
+         <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
+           ${ICON_SETTINGS}
+@@ -5247,7 +5259,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+               : `<span class="computer-control-dot" aria-hidden="true"></span>`;
+           return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
+         })()}
+-        <button id="topbar-refresh-btn" class="glass-icon-pill ${topbarRefreshing ? "spinning" : ""}" title="${tHtml("立即刷新云端配置（赞助商 / 福利活动 / 账号状态）")}" type="button" ${topbarRefreshing ? "disabled" : ""}>${ICON_REFRESH}</button>
++        <button id="topbar-refresh-btn" class="glass-icon-pill ${topbarRefreshing ? "spinning" : ""}" title="${tHtml("立即刷新账号状态")}" type="button" ${topbarRefreshing ? "disabled" : ""}>${ICON_REFRESH}</button>
+         <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
+           <span>${tHtml("命令")}</span>
+           <span class="glass-cmd-kbd">${kbdText}</span>
+@@ -8762,27 +8774,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       </div>
+     `;
+   }
+-  if (modal.kind === "sponsor") {
++  if (modal.kind === "treat") {
+     return `
+       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
+-        <div class="modal-card sponsor-modal-card">
+-          <div class="modal-title">${tHtml("Token 赞助")}</div>
+-          <div class="modal-desc">${tHtml("如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕")}</div>
+-          <div class="sponsor-qr-grid">
+-            <div class="community-qr-item">
+-              <div class="community-qr-label">${tHtml("微信支付")}</div>
+-              <div class="community-qr-frame"><img src="/sponsor-wechat.jpg" alt="${tHtml("微信支付二维码")}" class="sponsor-qr-img" /></div>
+-            </div>
+-            <div class="community-qr-item">
+-              <div class="community-qr-label">${tHtml("支付宝")}</div>
+-              <div class="community-qr-frame"><img src="/sponsor-alipay.jpg" alt="${tHtml("支付宝二维码")}" class="sponsor-qr-img" /></div>
+-            </div>
+-            <div class="community-qr-item">
+-              <div class="community-qr-label">${tHtml("币安支付")}</div>
+-              <div class="community-qr-frame"><img src="/sponsor-binance.png" alt="${tHtml("币安支付二维码")}" class="sponsor-qr-img" /></div>
+-            </div>
++        <div class="modal-card">
++          <div class="modal-title">☕ ${tHtml("请开发者喝咖啡")}</div>
++          <div class="modal-desc">${tHtml("如果 Multimora 对你有帮助，欢迎请开发者喝杯咖啡，完全自愿。")}</div>
++          <div class="community-tip-box">${escapeHtml(LYNK_TREAT_URL)}</div>
++          <div class="modal-footer">
++            <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
++            <button id="treat-open-lynk-btn" class="btn primary" type="button">${tHtml("打开 lynk.id")}</button>
+           </div>
+-          <div class="community-tip-box">${tHtml("开源免费、纯属自愿，感谢每一份支持！")}</div>
++        </div>
++      </div>
++    `;
++  }
++  if (modal.kind === "about") {
++    return `
++      <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
++        <div class="modal-card">
++          <div class="modal-title">${tHtml("关于 Multimora")}</div>
++          <div class="modal-desc">${tHtml("Multimora 是基于开源项目 multi-agent-account-manager 开发的多账号 AI 管理工具，遵循 Apache License 2.0。")}</div>
++          <div class="community-tip-box">${tHtml("原始项目版权归其作者所有；本应用保留其许可证声明。")}</div>
+           <div class="modal-footer">
+             <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
+           </div>
+@@ -8854,7 +8867,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+           ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
+           <div class="modal-footer">
+             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
+-            <button id="thanks-open-sponsor-btn" class="btn" type="button">${tHtml("Token 赞助")}</button>
++            <button id="thanks-open-treat-btn" class="btn" type="button">${tHtml("请开发者喝咖啡")}</button>
+             <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
+           </div>
+         </div>
+@@ -9966,6 +9979,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -2651,7 +2970,130 @@ index 1839bd8..6ad942a 100644
          </select>
        </label>
        <div class="appearance-section">
-@@ -20016,7 +20017,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -10535,9 +10549,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                     <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
+                     <span>${tHtml("AI 交流群")}</span>
+                   </button>
+-                  <button id="settings-sponsor-btn" class="settings-nav-link" type="button" title="${tHtml("微信支付 · 支付宝 · 币安支付")}">
+-                    <span class="settings-nav-link-icon">${ICON_SPONSOR}</span>
+-                    <span>${tHtml("Token 赞助")}</span>
++                  <button id="settings-treat-btn" class="settings-nav-link" type="button">
++                    <span class="settings-nav-link-icon">${ICON_ABOUT}</span>
++                    <span>${tHtml("请开发者喝咖啡")}</span>
++                  </button>
++                  <button id="settings-about-btn" class="settings-nav-link" type="button">
++                    <span class="settings-nav-link-icon">${ICON_ABOUT}</span>
++                    <span>${tHtml("关于 Multimora")}</span>
+                   </button>
+                   <button id="settings-update-btn" class="settings-nav-link" type="button">
+                     <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
+@@ -12866,7 +12884,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+       { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
+       { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
+       { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
+-      { label: t("Token 赞助支持"), tag: t("赞赏"), action: "open-sponsor" },
++      { label: t("请开发者喝咖啡"), tag: t("咖啡"), action: "open-treat" },
++      { label: t("关于 Multimora"), tag: t("关于"), action: "open-about" },
+     ];
+     for (const qc of quickCmds) {
+       if (!q || qc.label.toLowerCase().includes(q)) {
+@@ -13024,21 +13043,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+             <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
+           </div>
+ 
+-          <div class="account-panel-section account-wins-bar">
+-            <div class="account-section-head" style="margin-bottom:0">
+-              <span class="account-section-title">🏆 ${tHtml("我的奖品 / 领奖中心")}</span>
+-              <div style="display:flex;align-items:center;gap:8px">
+-                ${
+-                  getUnclaimedWinsCount() > 0
+-                    ? `<span class="welfare-entry-badge win">${tHtml("待领 {0}", getUnclaimedWinsCount())}</span>`
+-                    : getMyWinsList().length > 0
+-                      ? `<span class="account-section-meta">${tHtml("{0} 条记录", getMyWinsList().length)}</span>`
+-                      : `<span class="account-section-meta">${tHtml("Pro / 节点 / 账号")}</span>`
+-                }
+-                <button id="account-open-my-wins-btn" class="mini-btn" type="button">${tHtml("查看奖品")}</button>
+-              </div>
+-            </div>
+-          </div>
+ 
+           ${
+             proPluginAvailable && showProUi
+@@ -14179,11 +14183,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+             </span>
+             <span class="me-cell-arrow">›</span>
+           </button>
+-          <button id="sponsor-btn" class="me-cell" type="button">
+-            <span class="me-cell-icon">${ICON_SPONSOR}</span>
++          <button id="treat-btn" class="me-cell" type="button">
++            <span class="me-cell-icon">${ICON_ABOUT}</span>
+             <span class="me-cell-main">
+-              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
+-              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
++              <span class="me-cell-label">${tHtml("请开发者喝咖啡")}</span>
++              <span class="me-cell-sub">${tHtml("通过 lynk.id 自愿支持")}</span>
++            </span>
++            <span class="me-cell-arrow">›</span>
++          </button>
++          <button id="about-btn" class="me-cell" type="button">
++            <span class="me-cell-icon">${ICON_ABOUT}</span>
++            <span class="me-cell-main">
++              <span class="me-cell-label">${tHtml("关于 Multimora")}</span>
++              <span class="me-cell-sub">${tHtml("开源许可证 Apache-2.0")}</span>
+             </span>
+             <span class="me-cell-arrow">›</span>
+           </button>
+@@ -19594,17 +19606,36 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+     void openCommunityModal(false);
+   });
+ 
+-  document.querySelector("#sponsor-btn")?.addEventListener("click", () => {
++  document.querySelectorAll("#treat-btn").forEach((btn) =>
++    btn.addEventListener("click", () => {
++      if (modal.kind !== "none") return;
++      void setModal({ kind: "treat" });
++    })
++  );
++
++  document.querySelector("#settings-treat-btn")?.addEventListener("click", () => {
++    void setModal({ kind: "treat" });
++  });
++
++  document.querySelector("#thanks-open-treat-btn")?.addEventListener("click", () => {
++    void setModal({ kind: "treat" });
++  });
++
++  document.querySelector("#treat-open-lynk-btn")?.addEventListener("click", async () => {
++    await invoke("open_external_url", { url: LYNK_TREAT_URL }).catch(() => {});
++  });
++
++  document.querySelector("#about-btn")?.addEventListener("click", () => {
+     if (modal.kind !== "none") return;
+-    void setModal({ kind: "sponsor" });
++    void setModal({ kind: "about" });
+   });
+ 
+   document.querySelector("#settings-community-btn")?.addEventListener("click", () => {
+     void openCommunityModal(false);
+   });
+ 
+-  document.querySelector("#settings-sponsor-btn")?.addEventListener("click", () => {
+-    void setModal({ kind: "sponsor" });
++  document.querySelector("#settings-about-btn")?.addEventListener("click", () => {
++    void setModal({ kind: "about" });
+   });
+ 
+   document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
+@@ -19639,7 +19670,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+   });
+ 
+   document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
+-    void setModal({ kind: "sponsor" });
++    void setModal({ kind: "treat" });
+   });
+ 
+   document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
+@@ -21674,7 +21705,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -2660,7 +3102,7 @@ index 1839bd8..6ad942a 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -20104,7 +20105,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -21762,7 +21793,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -2669,8 +3111,72 @@ index 1839bd8..6ad942a 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
+@@ -28942,8 +28973,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+         cycleThemeMode();
+       } else if (act === "open-community") {
+         await openCommunityModal(false);
+-      } else if (act === "open-sponsor") {
+-        await setModal({ kind: "sponsor" });
++      } else if (act === "open-treat") {
++        await setModal({ kind: "treat" });
++      } else if (act === "open-about") {
++        await setModal({ kind: "about" });
+       } else if (act && snapshot && !isMobilePlatform(snapshot.platform)) {
+         const extCtx = buildDesktopExtensionContext(snapshot);
+         for (const ext of getDesktopExtensions()) {
+diff --git a/src/styles.css b/src/styles.css
+index 233b0d4193885ad65792a5ce337dc5face998487..c35f41f36ed2426e2c4b73eea78796674d826af9 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -9868,35 +9868,6 @@ body,
+   }
+ }
+ 
+-.sponsor-modal-card {
+-  text-align: center;
+-  align-items: center;
+-  max-width: 640px;
+-}
+-
+-.sponsor-qr-grid {
+-  margin: 6px 0;
+-  display: flex;
+-  flex-wrap: wrap;
+-  justify-content: center;
+-  gap: 12px;
+-  width: 100%;
+-}
+-
+-.sponsor-qr-img {
+-  width: 170px;
+-  height: 220px;
+-  object-fit: contain;
+-  display: block;
+-}
+-
+-@media (max-width: 480px) {
+-  .sponsor-qr-img {
+-    width: 140px;
+-    height: 180px;
+-  }
+-}
+-
+ .community-qr-placeholder {
+   width: 216px;
+   height: 160px;
+@@ -10032,10 +10003,6 @@ body,
+   width: min(860px, calc(100vw - 48px));
+ }
+ 
+-.wx-desktop > .inline-modal .sponsor-modal-card {
+-  width: min(640px, calc(100vw - 48px));
+-}
+-
+ .wx-desktop > .inline-modal .note-editor-card {
+   width: min(680px, calc(100vw - 48px));
+ }
 diff --git a/thanks.json b/thanks.json
-index 4ff8d54..19b933e 100644
+index 4ff8d541feab3e5c749bd9771af799a0fa5aca2e..19b933e06de7d1f726e6b6d523a21a9909f062b9 100644
 --- a/thanks.json
 +++ b/thanks.json
 @@ -1,7 +1,7 @@
