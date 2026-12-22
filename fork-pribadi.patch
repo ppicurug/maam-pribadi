@@ -1989,10 +1989,10 @@ index 879dbb4..e66f792 100644
        "minimumSystemVersion": "14.0"
 diff --git a/src/extensions/local/index.ts b/src/extensions/local/index.ts
 new file mode 100644
-index 0000000..c873e28
+index 0000000..0126e5e
 --- /dev/null
 +++ b/src/extensions/local/index.ts
-@@ -0,0 +1,248 @@
+@@ -0,0 +1,260 @@
 +// Multimora: Ruang Kerja Terpisah (Split Workspace versi kita).
 +// Panel akun memakai webview native tambahan dari host Rust
 +// (set_extra_desktop_webviews); panel grup menampilkan ringkasan pesan.
@@ -2105,28 +2105,39 @@ index 0000000..c873e28
 +    </section>`;
 +}
 +
-+function renderWorkspace(ctx: DesktopExtensionContext): string {
-+  const count = state.layout;
-+  return `
-+    <style>
++const MM_SPLIT_CSS = `
++      .mm-split-wrap{display:flex;flex-direction:column;flex:1;height:100%;min-height:0;width:100%;box-sizing:border-box;padding:12px;gap:10px}
 +      .mm-split-wrap{display:flex;flex-direction:column;height:100%;min-height:0;padding:10px;gap:10px}
-+      .mm-split-toolbar{display:flex;align-items:center;gap:8px}
++      .mm-split-toolbar{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 +      .mm-split-title{font-weight:700;font-size:15px;margin-right:auto}
 +      .mm-split-layout-btn{border:1px solid var(--wx-border,#ddd);background:transparent;border-radius:8px;padding:5px 12px;cursor:pointer;color:inherit}
 +      .mm-split-layout-btn.active{background:var(--primary,#2563eb);color:#fff;border-color:transparent}
 +      .mm-split-grid{display:grid;gap:10px;flex:1;min-height:0}
-+      .mm-split-grid.layout-2{grid-template-columns:1fr 1fr}
-+      .mm-split-grid.layout-4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-+      .mm-split-panel{display:flex;flex-direction:column;min-height:0;border:1px solid var(--wx-border,#ddd);border-radius:14px;overflow:hidden;background:var(--wx-card-bg,#fff)}
++      .mm-split-grid.layout-2{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}
++      .mm-split-grid.layout-4{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
++      .mm-split-panel{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;border:1px solid var(--wx-border,#ddd);border-radius:14px;overflow:hidden;background:var(--wx-card-bg,#fff)}
 +      .mm-split-panel-head{display:flex;gap:6px;padding:7px;border-bottom:1px solid var(--wx-border,#eee)}
-+      .mm-split-select{flex:1;min-width:0}
++      .mm-split-select{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--wx-border,#ddd);background:transparent;color:inherit;font-size:13px}.mm-split-zoom{padding:6px;border-radius:8px;border:1px solid var(--wx-border,#ddd);background:transparent;color:inherit;font-size:13px}
 +      .mm-split-panel-body{flex:1;min-height:0;position:relative}
 +      .mm-split-webview-slot{position:absolute;inset:0}
 +      .mm-split-empty{padding:18px;color:var(--wx-text-sub,#64748b);font-size:13px}
 +      .mm-split-group-msgs{position:absolute;inset:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 +      .mm-split-msg-name{font-size:11px;font-weight:700;color:var(--wx-text-sub,#64748b)}
 +      .mm-split-msg-text{font-size:13px;white-space:pre-wrap;word-break:break-word}
-+    </style>
++`;
++
++function ensureStyles(): void {
++  if (document.getElementById("mm-split-styles")) return;
++  const el = document.createElement("style");
++  el.id = "mm-split-styles";
++  el.textContent = MM_SPLIT_CSS;
++  document.head.appendChild(el);
++}
++
++function renderWorkspace(ctx: DesktopExtensionContext): string {
++  ensureStyles();
++  const count = state.layout;
++  return `
 +    <div class="mm-split-wrap">
 +      <div class="mm-split-toolbar">
 +        <span class="mm-split-title">Ruang Kerja Terpisah</span>
@@ -2183,6 +2194,7 @@ index 0000000..c873e28
 +  searchPlaceholder: () => "Cari akun…",
 +  plusTitle: () => "Ruang Kerja Terpisah",
 +  hidesNativeWebview: true,
++  fullWidthStage: true,
 +  renderList: (ctx) => `
 +    <div style="padding:14px;font-size:13px;color:var(--wx-text-sub,#64748b)">
 +      Pilih akun atau grup di tiap panel Ruang Kerja Terpisah. Panel akun tampil hidup berdampingan.
