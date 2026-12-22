@@ -4747,7 +4747,7 @@ index 0000000..eaff22a
 +  "预计开奖：{0}": "Perkiraan undian: {0}",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index 54ad243..427b124 100644
+index 54ad243..c5bd71f 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -411,7 +411,7 @@ type SettingsTab = "general" | "appearance" | "automation" | "broadcast" | "noti
@@ -5427,7 +5427,7 @@ index 54ad243..427b124 100644
            : "";
        compactSubHtml = `<div class="${subClass}">${barHtml}<span class="quota-label-text">${escapeHtml(quotaLabel)}</span></div>`;
      }
-@@ -15097,19 +15194,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -15097,19 +15194,27 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
              <span class="me-cell-arrow">›</span>
            </button>
@@ -5445,17 +5445,25 @@ index 54ad243..427b124 100644
            </button>
 -          <button id="sponsor-btn" class="me-cell" type="button">
 -            <span class="me-cell-icon">${ICON_SPONSOR}</span>
-+          <button id="about-btn" class="me-cell" type="button">
++          <button id="community-telegram-btn" class="me-cell" type="button" data-open-external="https://t.me/multimora">
 +            <span class="me-cell-icon">${ICON_ABOUT}</span>
              <span class="me-cell-main">
 -              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
 -              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
++              <span class="me-cell-label">Komunitas Telegram</span>
++              <span class="me-cell-sub">t.me/multimora</span>
++            </span>
++            <span class="me-cell-arrow">›</span>
++          </button>
++          <button id="about-btn" class="me-cell" type="button">
++            <span class="me-cell-icon">${ICON_ABOUT}</span>
++            <span class="me-cell-main">
 +              <span class="me-cell-label">${tHtml("关于 Multimora")}</span>
 +              <span class="me-cell-sub">${tHtml("开源许可证 Apache-2.0")}</span>
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -15299,14 +15396,14 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
+@@ -15299,14 +15404,14 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
    edges?: Array<{ from: string; to: string; [k: string]: unknown }>;
    rawJson: string;
  }> {
@@ -5472,7 +5480,7 @@ index 54ad243..427b124 100644
    let m: RegExpExecArray | null;
    while ((m = re.exec(text)) !== null) {
      const raw = (m[1] ?? "").trim();
-@@ -17289,6 +17386,34 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
+@@ -17289,6 +17394,34 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
    return out || renderPlainTextWithMentions(normalized, memberAliases);
  }
  
@@ -5507,7 +5515,7 @@ index 54ad243..427b124 100644
  function formatReviewStageChain(labels: string[]): string {
    if (labels.length < 2) return "";
    return labels
-@@ -17735,7 +17860,7 @@ function renderGroupMessagesHtml(
+@@ -17735,7 +17868,7 @@ function renderGroupMessagesHtml(
                            ? `<span class="group-status-pill err">${unconfirmed ? tHtml("提交待确认") : tHtml("发送受阻")}</span>`
                            : "";
              const stagePill = msg.stageLabel
@@ -5516,7 +5524,7 @@ index 54ad243..427b124 100644
                : "";
  
              const mediaItems = msg.media ?? [];
-@@ -20681,17 +20806,52 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20681,17 +20814,52 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      void openCommunityModal(false);
    });
  
@@ -5573,7 +5581,7 @@ index 54ad243..427b124 100644
    });
  
    document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
-@@ -20726,7 +20886,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20726,7 +20894,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
@@ -5582,7 +5590,7 @@ index 54ad243..427b124 100644
    });
  
    document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
-@@ -22847,7 +23007,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22847,7 +23015,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -5591,7 +5599,7 @@ index 54ad243..427b124 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -22891,7 +23051,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22891,7 +23059,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        imWechatQrStatus: null,
        imWechatQrPolling: false,
        translationEngine: state.settings.translationEngine || "free",
@@ -5600,7 +5608,7 @@ index 54ad243..427b124 100644
        translationSecondaryLang: state.settings.translationSecondaryLang || "en",
        translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
        broadcastChannel: (() => {
-@@ -22904,7 +23064,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22904,7 +23072,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        broadcastPrompt: (() => {
          try {
            const saved = localStorage.getItem(BROADCAST_PROMPT_STORAGE_KEY);
@@ -5610,7 +5618,7 @@ index 54ad243..427b124 100644
          } catch {
            return BROADCAST_DEFAULT_PROMPT;
          }
-@@ -22966,7 +23127,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22966,7 +23135,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -5619,7 +5627,7 @@ index 54ad243..427b124 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -30232,8 +30393,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -30232,8 +30401,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          cycleThemeMode();
        } else if (act === "open-community") {
          await openCommunityModal(false);
@@ -5632,7 +5640,7 @@ index 54ad243..427b124 100644
        } else if (act && snapshot && !isMobilePlatform(snapshot.platform)) {
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
-@@ -31132,11 +31295,11 @@ async function bootstrap(): Promise<void> {
+@@ -31132,11 +31303,11 @@ async function bootstrap(): Promise<void> {
        );
        if (inputEl) {
          const tpl = [
