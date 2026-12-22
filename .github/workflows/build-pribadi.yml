@@ -215,7 +215,7 @@ jobs:
       - name: Tempel patch Multimora
         shell: bash
         run: |
-          sed -i 's/\r$//' fork-pribadi.patch
+          sed -i '' 's/\r$//' fork-pribadi.patch
           git -C app apply --whitespace=nowarn ../fork-pribadi.patch
           printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAYwAAAGMAQMAAADz9wcJAAAABlBMVEUPFyr///9JwCnAAAABrElEQVR42u2cUY5CIQxFGzfA/nfJDtCnWNo+f2wx0XjIy8Rh3vkhN+VyqSPj3dEFBAQE5NsQ0dHG7blNHj91vrkXRr/I2wPkn5G7xtpUXNDYVGBzL6AxkJzGYhHr89f1rBdYZJCSxo6Zx57bRT+jMZCddWwM9WCHwNAYyG4/ZsvX0ht+DKSoMX+ufPFwrgSpacwOK63XYQgaA8n6Md0l53x3fuzxmToGkqxjzyTWCeyczeLHQCp7pYqquSsDl5VNQbLIINlzZXd6U2ktsVHHQAp7paYW9nS5zNiwF0wsMkjKj3UJO+a50JFdgJTqWAhj/byN+tEYSM7zO1HZC/GpKzE+jUUGSWYX8RLctJC5CyY0BpLVmPX2K5VtJoAluwCpZBcawz7jC/2TjcjQGEjej50aezR0RWMge86Vpr9C61gcaAxkX9/FuXlsyQyNgST8mKlUoSc2HAGoYyB5z++/lxS+M7K6MqhjIFmNhdrl9kpT4qhjIHWNiU1c+7L65ozJIoNUNeYiCxHbgIHGQOp+zLZe4/lBPnKuVG8/RjRjaAxkRz7Gf6EBAQH5NeQKwbpUA/ixqyEAAAAASUVORK5CYII=' | base64 -d > app/public/sponsor-wechat.jpg
           cp app/public/sponsor-wechat.jpg app/public/sponsor-alipay.jpg
@@ -307,7 +307,7 @@ jobs:
       - name: Tempel patch Multimora
         shell: bash
         run: |
-          sed -i 's/\r$//' fork-pribadi.patch
+          sed -i '' 's/\r$//' fork-pribadi.patch
           git -C app apply --whitespace=nowarn ../fork-pribadi.patch
           printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAYwAAAGMAQMAAADz9wcJAAAABlBMVEUPFyr///9JwCnAAAABrElEQVR42u2cUY5CIQxFGzfA/nfJDtCnWNo+f2wx0XjIy8Rh3vkhN+VyqSPj3dEFBAQE5NsQ0dHG7blNHj91vrkXRr/I2wPkn5G7xtpUXNDYVGBzL6AxkJzGYhHr89f1rBdYZJCSxo6Zx57bRT+jMZCddWwM9WCHwNAYyG4/ZsvX0ht+DKSoMX+ufPFwrgSpacwOK63XYQgaA8n6Md0l53x3fuzxmToGkqxjzyTWCeyczeLHQCp7pYqquSsDl5VNQbLIINlzZXd6U2ktsVHHQAp7paYW9nS5zNiwF0wsMkjKj3UJO+a50JFdgJTqWAhj/byN+tEYSM7zO1HZC/GpKzE+jUUGSWYX8RLctJC5CyY0BpLVmPX2K5VtJoAluwCpZBcawz7jC/2TjcjQGEjej50aezR0RWMge86Vpr9C61gcaAxkX9/FuXlsyQyNgST8mKlUoSc2HAGoYyB5z++/lxS+M7K6MqhjIFmNhdrl9kpT4qhjIHWNiU1c+7L65ozJIoNUNeYiCxHbgIHGQOp+zLZe4/lBPnKuVG8/RjRjaAxkRz7Gf6EBAQH5NeQKwbpUA/ixqyEAAAAASUVORK5CYII=' | base64 -d > app/public/sponsor-wechat.jpg
           cp app/public/sponsor-wechat.jpg app/public/sponsor-alipay.jpg
