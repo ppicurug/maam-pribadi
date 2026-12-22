@@ -1278,10 +1278,48 @@ index ba3f4aa..33fdfdc 100644
      let send_error = self.notification_text("发送测试通知失败", "Failed to send test notification");
      let task_error = self.notification_text("通知任务异常", "Notification task failed");
 diff --git a/src-tauri/src/session_manager/notes_desktop_tools.rs b/src-tauri/src/session_manager/notes_desktop_tools.rs
-index bc9d95c..c73df70 100644
+index bc9d95c..e69559d 100644
 --- a/src-tauri/src/session_manager/notes_desktop_tools.rs
 +++ b/src-tauri/src/session_manager/notes_desktop_tools.rs
-@@ -1644,12 +1644,12 @@ impl SessionManager {
+@@ -898,7 +898,7 @@ impl SessionManager {
+     current_text: &str,
+     recent_user_texts: &[&str],
+   ) -> bool {
+-    if current_text.contains("diehao-workflow") {
++    if current_text.contains("multimora-workflow") || current_text.contains("diehao-workflow") {
+       return false;
+     }
+     let mut combined = String::with_capacity(current_text.len() + 256);
+@@ -921,6 +921,8 @@ impl SessionManager {
+       "建个流",
+       "节点流",
+       "workflow",
++      "studio kreatif",
++      "multimora studio",
+       "studio canvas",
+       "diehao studio",
+     ];
+@@ -929,13 +931,13 @@ impl SessionManager {
+ 
+   pub(super) fn build_studio_workflow_prompt() -> &'static str {
+     concat!(
+-      "[叠号创意工作台协议]\n",
+-      "你正在「叠号 (Diehao)」客户端中协助用户。当用户要求搭建/创建/设计画布或工作流时，**严禁自己编写 HTML/网页/ZIP 演示文件**，必须直接操作叠号内置的「创意工作台无限画布」：\n",
+-      "只需在回复中输出一个 ```diehao-workflow 代码块（合法 JSON），前端会自动渲染「生成到工作台 / 生成并运行」按钮一键落地到用户的叠号画布：\n",
+-      "```diehao-workflow\n",
+-      "{\"name\":\"工作流名称\",\"nodes\":[{\"key\":\"n1\",\"kind\":\"asset\",\"title\":\"上传参考图片\"},{\"key\":\"n2\",\"kind\":\"ai_video\",\"title\":\"图生视频\",\"prompt\":\"镜头缓慢推进，画面自然生动\",\"duration_secs\":10,\"aspect_ratio\":\"16:9\"},{\"key\":\"n3\",\"kind\":\"export\",\"title\":\"导出\"}],\"edges\":[{\"from\":\"n1\",\"to\":\"n2\"},{\"from\":\"n2\",\"to\":\"n3\"}]}\n",
++      "[Protokol Studio Kreatif Multimora]\n",
++      "Kamu membantu pengguna di aplikasi Multimora. Bila pengguna meminta dibuatkan kanvas atau workflow, **dilarang membuat file HTML/halaman web/ZIP demo sendiri**; gunakan kanvas Studio Kreatif bawaan Multimora:\n",
++      "Cukup keluarkan satu blok kode ```multimora-workflow (JSON valid) dalam balasan; aplikasi akan menampilkan tombol buat/jalankan workflow ke kanvas pengguna:\n",
++      "```multimora-workflow\n",
++      "{\"name\":\"Nama workflow\",\"nodes\":[{\"key\":\"n1\",\"kind\":\"asset\",\"title\":\"Unggah gambar referensi\"},{\"key\":\"n2\",\"kind\":\"ai_video\",\"title\":\"Gambar jadi video\",\"prompt\":\"Kamera bergerak maju perlahan, gambar terasa hidup\",\"duration_secs\":10,\"aspect_ratio\":\"16:9\"},{\"key\":\"n3\",\"kind\":\"export\",\"title\":\"Ekspor\"}],\"edges\":[{\"from\":\"n1\",\"to\":\"n2\"},{\"from\":\"n2\",\"to\":\"n3\"}]}\n",
+       "```\n",
+-      "可用节点 kind：`asset`(上传图片/素材)、`text`(脚本/提示词)、`ai_image`(AI生图，可选 candidate_count/aspect_ratio)、`ai_video`(AI生视频，可选 duration_secs/aspect_ratio)、`llm`(大模型处理)、`export`(导出)。先直接给出可落地的工作流 JSON，无需反复追问。"
++      "Kind node yang tersedia: `asset` (unggah gambar/bahan), `text` (naskah/prompt), `ai_image` (gambar AI, opsional candidate_count/aspect_ratio), `ai_video` (video AI, opsional duration_secs/aspect_ratio), `llm` (proses model bahasa), `export` (ekspor). Langsung berikan JSON workflow yang bisa dipakai, tanpa bertanya berulang."
+     )
+   }
+ 
+@@ -1644,12 +1646,12 @@ impl SessionManager {
      }
  
      let summary_text = result_blocks.join("\n\n");
@@ -1297,7 +1335,7 @@ index bc9d95c..c73df70 100644
      }
      Some((trace, screenshot_atts, aborted))
    }
-@@ -2079,7 +2079,7 @@ impl SessionManager {
+@@ -2079,7 +2081,7 @@ impl SessionManager {
            );
            let body = parts.join("\n\n");
            let summary = format!(
@@ -1306,7 +1344,7 @@ index bc9d95c..c73df70 100644
            );
            (all_ok, last_host, summary)
          }
-@@ -3731,6 +3731,7 @@ impl SessionManager {
+@@ -3731,6 +3733,7 @@ impl SessionManager {
        .filter(|s| !s.is_empty())
        .unwrap_or(smart_default);
      let target_lang_name = match target_lang {
@@ -1314,7 +1352,7 @@ index bc9d95c..c73df70 100644
        "zh-CN" | "zh" => "简体中文",
        "zh-TW" => "繁體中文",
        "en" | "en-US" => "English",
-@@ -3895,6 +3896,10 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
+@@ -3895,6 +3898,10 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
        "en" | "en-US" => latin >= 3 && latin * 100 >= letters * 60,
        "ja" => kana >= 2,
        "ko" => hangul >= 2,
@@ -1325,7 +1363,7 @@ index bc9d95c..c73df70 100644
        _ => false,
      }
    };
-@@ -3905,9 +3910,40 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
+@@ -3905,9 +3912,40 @@ fn pick_smart_target_lang<'a>(text: &str, primary: &'a str, secondary: &'a str)
    if !secondary.is_empty() && secondary != primary {
      return secondary;
    }
@@ -4328,7 +4366,7 @@ index 0000000..eaff22a
 +  "预计开奖：{0}": "Perkiraan undian: {0}",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index 54ad243..9584dd3 100644
+index 54ad243..5b66e1b 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -411,7 +411,7 @@ type SettingsTab = "general" | "appearance" | "automation" | "broadcast" | "noti
@@ -4407,7 +4445,7 @@ index 54ad243..9584dd3 100644
    await setModal({ kind: "community", loading: true, data: null });
    try {
      const data = await invoke<CommunityQrInfo>("get_community_qr", { force });
-@@ -4374,31 +4378,95 @@ async function openCommunityModal(force = false): Promise<void> {
+@@ -4374,31 +4378,102 @@ async function openCommunityModal(force = false): Promise<void> {
    }
  }
  
@@ -4425,9 +4463,9 @@ index 54ad243..9584dd3 100644
 +  return `${chars[0]}****${chars[chars.length - 1]}`;
 +}
 +
-+function parseSupporterItems(raw: unknown): { name: string; note?: string | null }[] {
++function parseSupporterItems(raw: unknown): { name: string; note?: string | null; avatarDataUrl?: string | null }[] {
 +  if (!Array.isArray(raw)) return [];
-+  const items: { name: string; note?: string | null }[] = [];
++  const items: { name: string; note?: string | null; avatarDataUrl?: string | null }[] = [];
 +  for (const entry of raw) {
 +    if (typeof entry === "string" && entry.trim()) {
 +      items.push({ name: entry.trim() });
@@ -4438,9 +4476,16 @@ index 54ad243..9584dd3 100644
 +      const name = rawName.trim();
 +      if (name) {
 +        const tampil = rec.tampil !== false && rec.show !== false;
++        const fotoRaw =
++          typeof rec.foto === "string" ? rec.foto : typeof rec.avatar === "string" ? rec.avatar : "";
++        const foto =
++          tampil && (fotoRaw.startsWith("data:image/") || fotoRaw.startsWith("https://"))
++            ? fotoRaw
++            : null;
 +        items.push({
 +          name: tampil ? name : maskSupporterName(name),
-+          note: tampil && typeof rec.note === "string" ? rec.note : null
++          note: tampil && typeof rec.note === "string" ? rec.note : null,
++          avatarDataUrl: foto
 +        });
 +      }
 +    }
@@ -4519,7 +4564,7 @@ index 54ad243..9584dd3 100644
        rerenderPreservingScroll();
      }
    }
-@@ -4672,6 +4740,7 @@ function syncSponsorSidebarRotation(itemCount: number, forceRestart = false): vo
+@@ -4672,6 +4747,7 @@ function syncSponsorSidebarRotation(itemCount: number, forceRestart = false): vo
  }
  
  function renderSponsorBannerStrip(mode: "desktop" | "mobile"): string {
@@ -4527,7 +4572,7 @@ index 54ad243..9584dd3 100644
    const items = getVisibleBannerSponsorsForMode(mode);
    if (items.length === 0) return "";
    if (sponsorBannerIndex >= items.length) sponsorBannerIndex = 0;
-@@ -4848,6 +4917,7 @@ function renderSidebarSponsorCardHtml(
+@@ -4848,6 +4924,7 @@ function renderSidebarSponsorCardHtml(
  }
  
  function renderDesktopSidebarSponsorZone(): string {
@@ -4535,7 +4580,7 @@ index 54ad243..9584dd3 100644
    const items = getVisibleSidebarSponsors();
    if (items.length === 0) return "";
    if (sponsorSidebarIndex >= items.length) sponsorSidebarIndex = 0;
-@@ -5104,6 +5174,7 @@ function patchSponsorBannerStripInPlace(): void {
+@@ -5104,6 +5181,7 @@ function patchSponsorBannerStripInPlace(): void {
  }
  
  function renderMobileMineSponsorZone(): string {
@@ -4543,7 +4588,7 @@ index 54ad243..9584dd3 100644
    const items = getVisibleSidebarSponsors();
    if (items.length === 0) return "";
    const ids = items.map((it) => it.id).join(",");
-@@ -5244,7 +5315,14 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
+@@ -5244,7 +5322,14 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
  let welfareRefreshSeq = 0;
  let welfareRefreshInFlight: Promise<void> | null = null;
  
@@ -4558,7 +4603,7 @@ index 54ad243..9584dd3 100644
    if (welfareRefreshInFlight && !force) {
      return welfareRefreshInFlight;
    }
-@@ -5342,6 +5420,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
+@@ -5342,6 +5427,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
  }
  
  async function openSponsorsModal(force = false): Promise<void> {
@@ -4566,7 +4611,7 @@ index 54ad243..9584dd3 100644
    trackSponsorImpressions(getActiveWelfareSponsors(), "welfare");
    await setModal({
      kind: "sponsors",
-@@ -5365,6 +5444,7 @@ async function openSponsorsModal(force = false): Promise<void> {
+@@ -5365,6 +5451,7 @@ async function openSponsorsModal(force = false): Promise<void> {
  }
  
  async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false): Promise<void> {
@@ -4574,7 +4619,7 @@ index 54ad243..9584dd3 100644
    const hasRound = hasActiveLotteryRound();
    const unclaimed = getUnclaimedWinsCount();
    const forceWinsAllowed = preferredTab === "wins";
-@@ -5403,6 +5483,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
+@@ -5403,6 +5490,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
  }
  
  function renderSponsorsTopbarChip(): string {
@@ -4582,7 +4627,7 @@ index 54ad243..9584dd3 100644
    const entry = getSponsorsEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -5412,6 +5493,7 @@ function renderSponsorsTopbarChip(): string {
+@@ -5412,6 +5500,7 @@ function renderSponsorsTopbarChip(): string {
  }
  
  function renderWelfareTopbarChip(): string {
@@ -4590,7 +4635,7 @@ index 54ad243..9584dd3 100644
    const entry = getWelfareEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -5421,6 +5503,7 @@ function renderWelfareTopbarChip(): string {
+@@ -5421,6 +5510,7 @@ function renderWelfareTopbarChip(): string {
  }
  
  function renderMobileWelfareEntry(): string {
@@ -4598,7 +4643,7 @@ index 54ad243..9584dd3 100644
    const spEntry = getSponsorsEntryDisplay();
    const wfEntry = getWelfareEntryDisplay();
    const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
-@@ -5588,6 +5671,7 @@ function renderSponsorCardsHtml(
+@@ -5588,6 +5678,7 @@ function renderSponsorCardsHtml(
  }
  
  function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
@@ -4606,7 +4651,7 @@ index 54ad243..9584dd3 100644
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    const hasCoupon = items.some((it) => Boolean(it.couponCode));
-@@ -5600,6 +5684,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
+@@ -5600,6 +5691,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
  }
  
  function renderProxyPoolIpSponsorPanel(): string {
@@ -4614,7 +4659,7 @@ index 54ad243..9584dd3 100644
    const items = getActiveProxyPoolSponsors();
    if (items.length === 0) return "";
    return `
-@@ -5614,7 +5699,7 @@ function renderProxyPoolIpSponsorPanel(): string {
+@@ -5614,7 +5706,7 @@ function renderProxyPoolIpSponsorPanel(): string {
  }
  
  function renderAppLogoSvg(className: string): string {
@@ -4623,7 +4668,7 @@ index 54ad243..9584dd3 100644
  }
  
  function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
-@@ -5834,11 +5919,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+@@ -5834,11 +5926,8 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
                 </button>`
              : ""
          }
@@ -4637,7 +4682,7 @@ index 54ad243..9584dd3 100644
          </button>
          <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
            ${ICON_SETTINGS}
-@@ -6016,7 +6098,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+@@ -6016,7 +6105,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
                : `<span class="computer-control-dot" aria-hidden="true"></span>`;
            return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
          })()}
@@ -4646,7 +4691,7 @@ index 54ad243..9584dd3 100644
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
-@@ -8604,7 +8686,7 @@ function renderQuotaDetailPanel(
+@@ -8604,7 +8693,7 @@ function renderQuotaDetailPanel(
        : null;
    const barHtml =
      clamped !== null
@@ -4655,7 +4700,7 @@ index 54ad243..9584dd3 100644
        : `<div class="quota-compact-spacer"></div>`;
  
    const rawReset = tBackend(detail.planSubtext ?? "");
-@@ -9447,7 +9529,6 @@ function renderUpdateModal(): string {
+@@ -9447,7 +9536,6 @@ function renderUpdateModal(): string {
          ${bodyHtml}
          <div class="modal-footer">
            <button id="modal-cancel-btn" class="btn" type="button" ${updateState.installing ? "disabled" : ""}>${tHtml("关闭")}</button>
@@ -4663,7 +4708,7 @@ index 54ad243..9584dd3 100644
            ${pageBtn}
            ${primaryBtn}
          </div>
-@@ -9497,12 +9578,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9497,12 +9585,12 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
    }
    if (modal.kind === "community") {
      const info = modal.data;
@@ -4682,7 +4727,7 @@ index 54ad243..9584dd3 100644
      const telegramUrl = info?.telegramUrl || "https://t.me/+MvesIGdQFGxiODk9";
      const qrBody = modal.loading
        ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新交流群二维码…")}</span></div>`
-@@ -9533,7 +9614,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9533,7 +9621,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <div class="modal-title">${escapeHtml(t(info?.title || "加入「叠号」AI交流群"))}</div>
            <div class="modal-desc">${escapeHtml(t(info?.subtitle || "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法"))}</div>
            <div class="community-qr-stage">${qrBody}</div>
@@ -4691,7 +4736,7 @@ index 54ad243..9584dd3 100644
            <div class="community-wechat-row">
              <span>${tHtml("QQ 3群：")}<code>${escapeHtml(groupNumber2)}</code></span>
              <button class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber2)}" type="button">${tHtml("复制群号")}</button>
-@@ -9555,27 +9636,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9555,27 +9643,29 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        </div>
      `;
    }
@@ -4739,7 +4784,7 @@ index 54ad243..9584dd3 100644
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn primary" type="button">${tHtml("关闭")}</button>
            </div>
-@@ -9587,30 +9670,25 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9587,9 +9677,16 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      const info = modal.data;
      const renderThanksSection = (
        title: string,
@@ -4758,30 +4803,17 @@ index 54ad243..9584dd3 100644
        const gridHtml =
          items.length === 0
            ? `<div class="thanks-empty">${tHtml("虚位以待，欢迎支持加入名单")}</div>`
-           : `
--            <div class="thanks-avatar-grid">
-+            <div class="thanks-name-chips">
+@@ -9597,7 +9694,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+             <div class="thanks-avatar-grid">
                ${items
                  .map((item) => {
 -                  const initial = Array.from(item.name.trim())[0]?.toUpperCase() || "★";
++                  const masked = item.name.includes("****");
++                  const initial = masked ? "★" : Array.from(item.name.trim())[0]?.toUpperCase() || "★";
                    const tip = item.note ? `${item.name} · ${item.note}` : item.name;
--                  return `
--                    <div class="thanks-avatar-card" title="${escapeHtml(tip)}">
--                      <div class="thanks-avatar-circle ${badgeCls}">
--                        ${
--                          item.avatarDataUrl
--                            ? `<img src="${escapeHtml(item.avatarDataUrl)}" alt="${escapeHtml(item.name)}" class="thanks-avatar-img" draggable="false" />`
--                            : `<span>${escapeHtml(initial)}</span>`
--                        }
--                      </div>
--                      <div class="thanks-avatar-name">${escapeHtml(item.name)}</div>
--                    </div>
--                  `;
-+                  return `<span class="thanks-name-chip" title="${escapeHtml(tip)}">${escapeHtml(item.name)}</span>`;
-                 })
-                 .join("")}
-             </div>
-@@ -9622,6 +9700,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+                   return `
+                     <div class="thanks-avatar-card" title="${escapeHtml(tip)}">
+@@ -9622,6 +9720,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <span class="thanks-cat-count">${tHtml("{0} 位", items.length)}</span>
            </div>
            ${gridHtml}
@@ -4789,7 +4821,7 @@ index 54ad243..9584dd3 100644
          </div>
        `;
      };
-@@ -9631,10 +9710,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9631,10 +9730,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>`
          : `
            <div class="thanks-sections-wrap">
@@ -4805,7 +4837,7 @@ index 54ad243..9584dd3 100644
            </div>
          `;
      return `
-@@ -9645,9 +9725,17 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -9645,9 +9745,17 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${bodyHtml}
            <div class="community-tip-box">${escapeHtml(t(info?.footerTip || "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。"))}</div>
            ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
@@ -4824,7 +4856,7 @@ index 54ad243..9584dd3 100644
              <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
            </div>
          </div>
-@@ -10146,7 +10234,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10146,7 +10254,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${modalSubtitle ? `<div class="modal-desc">${escapeHtml(modalSubtitle)}</div>` : ""}
            ${tabsHtml}
            ${modal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>` : ""}
@@ -4833,7 +4865,7 @@ index 54ad243..9584dd3 100644
            <div class="welfare-modal-scroll">${bodyHtml}</div>
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-@@ -10744,6 +10832,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10744,6 +10852,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -4841,7 +4873,7 @@ index 54ad243..9584dd3 100644
          </select>
        </label>
        <div class="appearance-section">
-@@ -10776,6 +10865,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10776,6 +10885,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <label class="setting-row" for="modal-translation-lang">
            <span class="setting-label">${tHtml("接收消息默认译为")}</span>
            <select id="modal-translation-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
@@ -4849,7 +4881,7 @@ index 54ad243..9584dd3 100644
              <option value="zh-CN" ${modal.translationTargetLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>English (en)</option>
              <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
-@@ -10787,6 +10877,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -10787,6 +10897,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <span class="setting-label">${tHtml("已是默认语言时互译为（含输入框）")}</span>
            <select id="modal-translation-secondary-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
              <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>English (en)</option>
@@ -4857,7 +4889,7 @@ index 54ad243..9584dd3 100644
              <option value="zh-CN" ${modal.translationSecondaryLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
              <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
-@@ -11272,7 +11363,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11272,7 +11383,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            </div>
            <input id="appearance-perf-mode" class="setting-checkbox" type="checkbox" ${appearanceConfig.performanceMode ? "checked" : ""} />
          </label>
@@ -4866,7 +4898,7 @@ index 54ad243..9584dd3 100644
          <label class="setting-row" style="padding:4px 0 0;" for="appearance-sponsor-banner-enabled">
            <div>
              <div class="appearance-title">${tHtml("显示赞助专区与横幅")}</div>
-@@ -11309,9 +11400,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11309,9 +11420,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      const broadcastPreviewNames = broadcastTargets
        .slice(0, 6)
        .map((a) => a.alias || a.uuid)
@@ -4878,7 +4910,7 @@ index 54ad243..9584dd3 100644
      const broadcastPromptIsDefault = (modal.broadcastPrompt.trim() || BROADCAST_DEFAULT_PROMPT) === BROADCAST_DEFAULT_PROMPT && modal.broadcastPrompt === BROADCAST_DEFAULT_PROMPT;
      const broadcastTabHtml = `
        <div class="appearance-section">
-@@ -11423,13 +11514,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11423,13 +11534,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    )
                    .join("")}
                  <div class="settings-nav-footer">
@@ -4898,7 +4930,7 @@ index 54ad243..9584dd3 100644
                    </button>
                    <button id="settings-update-btn" class="settings-nav-link" type="button">
                      <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
-@@ -11610,7 +11701,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -11610,7 +11721,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    }
                  `
              }
@@ -4907,7 +4939,7 @@ index 54ad243..9584dd3 100644
              <div class="modal-hint">${
                selectedPool
                  ? tHtml("固定节点后该账号优先走所选节点；若全部池节点挂掉则拦截直连。点击「测速查IP」可实时验证命中节点与出口 IP。")
-@@ -12959,7 +13050,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12959,7 +13070,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        if (!result) return "";
        if (result.ok) {
          const cls = result.latencyMs < 300 ? "fast" : result.latencyMs <= 1000 ? "medium" : "slow";
@@ -4916,7 +4948,7 @@ index 54ad243..9584dd3 100644
        }
        const shortErr = /403|451|受限|封锁|拦截/.test(result.message)
          ? t("受限")
-@@ -12970,7 +13061,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12970,7 +13081,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              : /\btimeout\b(?!\s*=)|超时/i.test(result.message)
                ? t("超时")
                : t("失败");
@@ -4925,7 +4957,7 @@ index 54ad243..9584dd3 100644
      };
  
      const relayPool = ppModal.relayPoolIdDraft
-@@ -13146,7 +13237,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13146,7 +13257,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                                ${ppModal.testResults
                                  .map(
                                    (r) =>
@@ -4934,7 +4966,7 @@ index 54ad243..9584dd3 100644
                                  )
                                  .join("")}
                              </div>`
-@@ -13772,8 +13863,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13772,8 +13883,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
        { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
        { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
@@ -4945,7 +4977,7 @@ index 54ad243..9584dd3 100644
      ];
      for (const qc of quickCmds) {
        if (!q || qc.label.toLowerCase().includes(q)) {
-@@ -13931,21 +14022,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13931,21 +14042,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
            </div>
  
@@ -4967,7 +4999,7 @@ index 54ad243..9584dd3 100644
  
            ${
              proPluginAvailable && showProUi
-@@ -14166,11 +14242,11 @@ function renderAccountRowHtml(
+@@ -14166,11 +14262,11 @@ function renderAccountRowHtml(
      } else if (health.ok) {
        const msText = typeof health.latencyMs === "number" ? `${health.latencyMs}ms` : t("已连通");
        const label = boundPool
@@ -4981,7 +5013,7 @@ index 54ad243..9584dd3 100644
        proxyBadgeHtml = `<span class="proxy-status-icon is-err" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
      }
    }
-@@ -14227,7 +14303,7 @@ function renderAccountRowHtml(
+@@ -14227,7 +14323,7 @@ function renderAccountRowHtml(
            : "account-sub";
        const barHtml =
          typeof acc.quotaPercent === "number"
@@ -4990,7 +5022,7 @@ index 54ad243..9584dd3 100644
            : "";
        compactSubHtml = `<div class="${subClass}">${barHtml}<span class="quota-label-text">${escapeHtml(quotaLabel)}</span></div>`;
      }
-@@ -15097,19 +15173,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -15097,19 +15193,19 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
              <span class="me-cell-arrow">›</span>
            </button>
@@ -5018,7 +5050,24 @@ index 54ad243..9584dd3 100644
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -17289,6 +17365,34 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
+@@ -15299,14 +15395,14 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
+   edges?: Array<{ from: string; to: string; [k: string]: unknown }>;
+   rawJson: string;
+ }> {
+-  if (!text || !text.includes("diehao-workflow")) return [];
++  if (!text || (!text.includes("multimora-workflow") && !text.includes("diehao-workflow"))) return [];
+   const results: Array<{
+     name: string;
+     nodes: Array<{ kind: string; title?: string; prompt?: string; [k: string]: unknown }>;
+     edges?: Array<{ from: string; to: string; [k: string]: unknown }>;
+     rawJson: string;
+   }> = [];
+-  const re = /```\s*diehao-workflow\b[^\n]*\r?\n([\s\S]*?)```/gi;
++  const re = /```\s*(?:multimora-workflow|diehao-workflow)\b[^\n]*\r?\n([\s\S]*?)```/gi;
+   let m: RegExpExecArray | null;
+   while ((m = re.exec(text)) !== null) {
+     const raw = (m[1] ?? "").trim();
+@@ -17289,6 +17385,34 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
    return out || renderPlainTextWithMentions(normalized, memberAliases);
  }
  
@@ -5053,7 +5102,7 @@ index 54ad243..9584dd3 100644
  function formatReviewStageChain(labels: string[]): string {
    if (labels.length < 2) return "";
    return labels
-@@ -17735,7 +17839,7 @@ function renderGroupMessagesHtml(
+@@ -17735,7 +17859,7 @@ function renderGroupMessagesHtml(
                            ? `<span class="group-status-pill err">${unconfirmed ? tHtml("提交待确认") : tHtml("发送受阻")}</span>`
                            : "";
              const stagePill = msg.stageLabel
@@ -5062,7 +5111,7 @@ index 54ad243..9584dd3 100644
                : "";
  
              const mediaItems = msg.media ?? [];
-@@ -20681,17 +20785,52 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20681,17 +20805,52 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      void openCommunityModal(false);
    });
  
@@ -5119,7 +5168,7 @@ index 54ad243..9584dd3 100644
    });
  
    document.querySelector("#settings-update-btn")?.addEventListener("click", async () => {
-@@ -20726,7 +20865,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -20726,7 +20885,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
    });
  
    document.querySelector("#thanks-open-sponsor-btn")?.addEventListener("click", () => {
@@ -5128,7 +5177,7 @@ index 54ad243..9584dd3 100644
    });
  
    document.querySelector("#topbar-computer-control-btn")?.addEventListener("click", (ev) => {
-@@ -22847,7 +22986,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22847,7 +23006,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: initialTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -5137,7 +5186,7 @@ index 54ad243..9584dd3 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -22891,7 +23030,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22891,7 +23050,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        imWechatQrStatus: null,
        imWechatQrPolling: false,
        translationEngine: state.settings.translationEngine || "free",
@@ -5146,7 +5195,7 @@ index 54ad243..9584dd3 100644
        translationSecondaryLang: state.settings.translationSecondaryLang || "en",
        translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
        broadcastChannel: (() => {
-@@ -22904,7 +23043,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22904,7 +23063,8 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        broadcastPrompt: (() => {
          try {
            const saved = localStorage.getItem(BROADCAST_PROMPT_STORAGE_KEY);
@@ -5156,7 +5205,7 @@ index 54ad243..9584dd3 100644
          } catch {
            return BROADCAST_DEFAULT_PROMPT;
          }
-@@ -22966,7 +23106,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -22966,7 +23126,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -5165,7 +5214,7 @@ index 54ad243..9584dd3 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -30232,8 +30372,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -30232,8 +30392,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          cycleThemeMode();
        } else if (act === "open-community") {
          await openCommunityModal(false);
@@ -5178,8 +5227,24 @@ index 54ad243..9584dd3 100644
        } else if (act && snapshot && !isMobilePlatform(snapshot.platform)) {
          const extCtx = buildDesktopExtensionContext(snapshot);
          for (const ext of getDesktopExtensions()) {
+@@ -31132,11 +31294,11 @@ async function bootstrap(): Promise<void> {
+       );
+       if (inputEl) {
+         const tpl = [
+-          "请帮我设计一个叠号创意工作台工作流，并用以下格式输出 JSON：",
+-          "```diehao-workflow",
+-          '{"name":"工作流名称","nodes":[{"key":"n1","kind":"text","title":"脚本","prompt":"..."},{"key":"n2","kind":"ai_image","title":"出图","prompt":"...","candidate_count":2,"aspect_ratio":"9:16"},{"key":"n3","kind":"ai_video","title":"图生视频","prompt":"...","duration_secs":10,"aspect_ratio":"9:16"},{"key":"n4","kind":"export","title":"导出"}],"edges":[{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"}]}',
++          "Tolong buatkan workflow Studio Kreatif Multimora, keluarkan dalam format JSON berikut:",
++          "```multimora-workflow",
++          '{"name":"Nama workflow","nodes":[{"key":"n1","kind":"text","title":"Naskah","prompt":"..."},{"key":"n2","kind":"ai_image","title":"Gambar","prompt":"...","candidate_count":2,"aspect_ratio":"9:16"},{"key":"n3","kind":"ai_video","title":"Gambar jadi video","prompt":"...","duration_secs":10,"aspect_ratio":"9:16"},{"key":"n4","kind":"export","title":"Ekspor"}],"edges":[{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"}]}',
+           "```",
+-          "我的需求是：",
++          "Kebutuhan saya:",
+         ].join("\n");
+         inputEl.value = inputEl.value.trim() ? `${inputEl.value.trim()}\n\n${tpl}` : tpl;
+         inputEl.dispatchEvent(new Event("input", { bubbles: true }));
 diff --git a/src/styles.css b/src/styles.css
-index e7e2c24..89d23b7 100644
+index e7e2c24..0b3fa82 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -1115,40 +1115,65 @@ body,
@@ -5524,14 +5589,14 @@ index e7e2c24..89d23b7 100644
 +.thanks-cat-badge.qris {
 +  background: rgba(192, 38, 211, 0.14);
 +  color: #a21caf;
-+}
-+
-+.thanks-cat-badge.saweria {
-+  background: rgba(234, 179, 8, 0.18);
-+  color: #a16207;
  }
  
 -.thanks-cat-badge.binance {
++.thanks-cat-badge.saweria {
++  background: rgba(234, 179, 8, 0.18);
++  color: #a16207;
++}
++
 +.thanks-cat-badge.binance-legacy {
    background: rgba(240, 185, 11, 0.16);
    color: #b45309;
@@ -5552,6 +5617,38 @@ index e7e2c24..89d23b7 100644
    color: #60a5fa;
  }
  
+@@ -15509,22 +15585,26 @@ body.wx-split-dragging {
+   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+ }
+ 
+-.thanks-avatar-circle.wechat {
++.thanks-avatar-circle.traktirkopi {
+   background: linear-gradient(135deg, #07c160, #059669);
+ }
+ 
+-.thanks-avatar-circle.qq {
++.thanks-avatar-circle.trakteer {
+   background: linear-gradient(135deg, #12b7f5, #2563eb);
+ }
+ 
+-.thanks-avatar-circle.alipay {
+-  background: linear-gradient(135deg, #1677ff, #0958d9);
++.thanks-avatar-circle.qris {
++  background: linear-gradient(135deg, #c026d3, #86198f);
+ }
+ 
+-.thanks-avatar-circle.binance {
++.thanks-avatar-circle.saweria {
+   background: linear-gradient(135deg, #f0b90b, #d97706);
+ }
+ 
++.thanks-avatar-circle.internasional {
++  background: linear-gradient(135deg, #0284c7, #0369a1);
++}
++
+ .thanks-avatar-img {
+   width: 100%;
+   height: 100%;
 diff --git a/src/types.ts b/src/types.ts
 index c56e010..fd8dcf2 100644
 --- a/src/types.ts
