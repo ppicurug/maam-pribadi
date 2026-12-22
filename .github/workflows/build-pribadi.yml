@@ -1,7 +1,8 @@
-name: Build Multimora (Windows + Android + macOS + iOS)
+name: Build Multimora (Windows + Android; macOS/iOS manual)
 
-# Private fork build: no Pro overlay, no upstream secrets, no release publish.
-# Run manually from the Actions tab; artifacts are uploaded to the run.
+# Private fork build: no Pro overlay, no upstream secrets.
+# HEMAT KUOTA (22 Des 2026, sampai 1 Jan 2027): push biasa hanya Windows+Android.
+# Job macOS/iOS (tarif ~10x) hanya jalan bila workflow_dispatch dengan apple=true.
 
 on:
   workflow_dispatch:
@@ -11,6 +12,10 @@ on:
         type: choice
         options: [beta, main]
         default: beta
+      apple:
+        description: "Ikut build macOS + iOS (boros kuota, hanya rilis penting)"
+        type: boolean
+        default: false
   push:
     branches: [main, beta]
 
@@ -226,6 +231,7 @@ jobs:
           if-no-files-found: error
 
   macos:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.apple == true }}
     name: macOS universal DMG
     runs-on: macos-15
     timeout-minutes: 70
@@ -327,6 +333,7 @@ jobs:
           if-no-files-found: error
 
   ios:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.apple == true }}
     name: iOS unsigned IPA
     runs-on: macos-15
     timeout-minutes: 60
@@ -491,6 +498,23 @@ jobs:
           }
           if dmg: manifest["platforms"]["macos"] = info(pathlib.Path(dmg_name), dmg_name)
           if ipa: manifest["platforms"]["ios"] = info(pathlib.Path(ipa_name), ipa_name)
+          # Hemat kuota: macOS/iOS tidak selalu terbuild. Pertahankan entri lama
+          # dari manifest sebelumnya supaya pengguna Apple tetap punya unduhan
+          # (URL menunjuk rilis lama yang masih ada), bukan hilang dari manifest.
+          if not dmg or not ipa:
+              import urllib.request
+              prev_url = (f"https://github.com/{repo}/releases/download/beta/latest-beta.json"
+                          if beta else
+                          f"https://github.com/{repo}/releases/latest/download/latest.json")
+              try:
+                  with urllib.request.urlopen(prev_url, timeout=30) as r:
+                      prev = json.loads(r.read().decode())
+                  for plat, built in (("macos", dmg), ("ios", ipa)):
+                      if not built and plat in prev.get("platforms", {}):
+                          manifest["platforms"][plat] = prev["platforms"][plat]
+                          print(f"manifest: entri {plat} lama dipertahankan dari {prev.get('version')}")
+              except Exception as e:
+                  print(f"manifest: gagal baca manifest lama ({e}), entri Apple dilewati")
           pathlib.Path("latest-beta.json" if beta else "latest.json").write_text(json.dumps(manifest, indent=2))
           pathlib.Path("names.env").write_text(
               f"APK_NAME={apk_name}\nEXE_NAME={exe_name}\nTAG={tag}\n"
