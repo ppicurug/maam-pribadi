@@ -5,8 +5,14 @@ name: Build Multimora (Windows + Android + macOS + iOS)
 
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "Saluran build"
+        type: choice
+        options: [beta, main]
+        default: beta
   push:
-    branches: [main]
+    branches: [main, beta]
 
 permissions:
   contents: read
@@ -18,6 +24,7 @@ jobs:
     timeout-minutes: 70
     env:
       MULTIMORA_BUILD: ${{ github.run_number }}
+      CHANNEL: ${{ inputs.channel || (github.ref_name == 'beta' && 'beta' || 'main') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +46,16 @@ jobs:
           cp app/public/sponsor-wechat.jpg app/public/sponsor-binance.png
           cp app/public/sponsor-wechat.jpg app/public/community-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-qr-2.jpg
+
+      - name: Varian Beta (identifier, nama, ikon, manifest terpisah)
+        if: env.CHANNEL == 'beta'
+        shell: bash
+        run: |
+          base64 -d assets/multimora-beta-icon.b64 > assets/multimora-icon.png
+          grep -rl 'com.yandu.rumpun' app/src-tauri --include='*.json' --include='*.toml' --include='*.plist' | xargs sed -i.bak 's/com\.yandu\.rumpun/com.yandu.rumpun.beta/g'
+          grep -rl '"productName": "Multimora"' app/src-tauri --include='*.json' | xargs sed -i.bak 's/"productName": "Multimora"/"productName": "Multimora Beta"/g'
+          sed -i.bak 's|releases/latest/download/latest.json|releases/download/beta/latest-beta.json|' app/src-tauri/src/updater.rs
+          find app/src-tauri -name '*.bak' -delete
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr-2.jpg
       - uses: actions/setup-node@v6
@@ -75,6 +92,7 @@ jobs:
     timeout-minutes: 70
     env:
       MULTIMORA_BUILD: ${{ github.run_number }}
+      CHANNEL: ${{ inputs.channel || (github.ref_name == 'beta' && 'beta' || 'main') }}
       NDK_VERSION: 28.2.13676358
       BUILD_TOOLS: 36.0.0
       SINGBOX_ANDROID_ABIS: arm64-v8a
@@ -104,6 +122,16 @@ jobs:
           cp app/public/sponsor-wechat.jpg app/public/sponsor-binance.png
           cp app/public/sponsor-wechat.jpg app/public/community-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-qr-2.jpg
+
+      - name: Varian Beta (identifier, nama, ikon, manifest terpisah)
+        if: env.CHANNEL == 'beta'
+        shell: bash
+        run: |
+          base64 -d assets/multimora-beta-icon.b64 > assets/multimora-icon.png
+          grep -rl 'com.yandu.rumpun' app/src-tauri --include='*.json' --include='*.toml' --include='*.plist' | xargs sed -i.bak 's/com\.yandu\.rumpun/com.yandu.rumpun.beta/g'
+          grep -rl '"productName": "Multimora"' app/src-tauri --include='*.json' | xargs sed -i.bak 's/"productName": "Multimora"/"productName": "Multimora Beta"/g'
+          sed -i.bak 's|releases/latest/download/latest.json|releases/download/beta/latest-beta.json|' app/src-tauri/src/updater.rs
+          find app/src-tauri -name '*.bak' -delete
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr-2.jpg
       - uses: actions/setup-node@v6
@@ -144,7 +172,9 @@ jobs:
           en_strings = res_dir / "values" / "strings.xml"
           txt = en_strings.read_text(encoding="utf-8")
           for key in ("app_name", "main_activity_title"):
-              txt = re.sub(rf'(<string name="{key}">)[^<]*(</string>)', r'\1Multimora\2', txt)
+              import os
+          nama = 'Multimora Beta' if os.environ.get('CHANNEL')=='beta' else 'Multimora'
+          txt = re.sub(rf'(<string name="{key}">)[^<]*(</string>)', rf'\1{nama}\2', txt)
           en_strings.write_text(txt, encoding="utf-8")
           PY
       - name: Pin Android compileSdk/targetSdk to 36
@@ -201,6 +231,7 @@ jobs:
     timeout-minutes: 70
     env:
       MULTIMORA_BUILD: ${{ github.run_number }}
+      CHANNEL: ${{ inputs.channel || (github.ref_name == 'beta' && 'beta' || 'main') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -222,6 +253,16 @@ jobs:
           cp app/public/sponsor-wechat.jpg app/public/sponsor-binance.png
           cp app/public/sponsor-wechat.jpg app/public/community-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-qr-2.jpg
+
+      - name: Varian Beta (identifier, nama, ikon, manifest terpisah)
+        if: env.CHANNEL == 'beta'
+        shell: bash
+        run: |
+          base64 -d assets/multimora-beta-icon.b64 > assets/multimora-icon.png
+          grep -rl 'com.yandu.rumpun' app/src-tauri --include='*.json' --include='*.toml' --include='*.plist' | xargs sed -i.bak 's/com\.yandu\.rumpun/com.yandu.rumpun.beta/g'
+          grep -rl '"productName": "Multimora"' app/src-tauri --include='*.json' | xargs sed -i.bak 's/"productName": "Multimora"/"productName": "Multimora Beta"/g'
+          sed -i.bak 's|releases/latest/download/latest.json|releases/download/beta/latest-beta.json|' app/src-tauri/src/updater.rs
+          find app/src-tauri -name '*.bak' -delete
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr-2.jpg
       - uses: actions/setup-node@v6
@@ -291,6 +332,7 @@ jobs:
     timeout-minutes: 60
     env:
       MULTIMORA_BUILD: ${{ github.run_number }}
+      CHANNEL: ${{ inputs.channel || (github.ref_name == 'beta' && 'beta' || 'main') }}
       HOMEBREW_NO_AUTO_UPDATE: 1
       IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     steps:
@@ -314,6 +356,16 @@ jobs:
           cp app/public/sponsor-wechat.jpg app/public/sponsor-binance.png
           cp app/public/sponsor-wechat.jpg app/public/community-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-qr-2.jpg
+
+      - name: Varian Beta (identifier, nama, ikon, manifest terpisah)
+        if: env.CHANNEL == 'beta'
+        shell: bash
+        run: |
+          base64 -d assets/multimora-beta-icon.b64 > assets/multimora-icon.png
+          grep -rl 'com.yandu.rumpun' app/src-tauri --include='*.json' --include='*.toml' --include='*.plist' | xargs sed -i.bak 's/com\.yandu\.rumpun/com.yandu.rumpun.beta/g'
+          grep -rl '"productName": "Multimora"' app/src-tauri --include='*.json' | xargs sed -i.bak 's/"productName": "Multimora"/"productName": "Multimora Beta"/g'
+          sed -i.bak 's|releases/latest/download/latest.json|releases/download/beta/latest-beta.json|' app/src-tauri/src/updater.rs
+          find app/src-tauri -name '*.bak' -delete
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr.jpg
           cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr-2.jpg
       - uses: actions/setup-node@v6
@@ -347,7 +399,9 @@ jobs:
           import pathlib
           p = pathlib.Path("app/scripts/build-ios-ipa.sh")
           t = p.read_text(encoding="utf-8")
-          t = t.replace("CFBundleDisplayName: 叠号", "CFBundleDisplayName: Multimora")
+          import os
+          nama_ios = "Multimora Beta" if os.environ.get("CHANNEL")=="beta" else "Multimora"
+          t = t.replace("CFBundleDisplayName: 叠号", f"CFBundleDisplayName: {nama_ios}")
           t = t.replace("CFBundleDevelopmentRegion: zh_CN", "CFBundleDevelopmentRegion: id_ID")
           t = t.replace("- zh_CN", "- id")
           t = t.replace("用于局域网多端加密同步账号与登录态", "Untuk sinkronisasi akun terenkripsi antar perangkat di jaringan lokal")
@@ -356,7 +410,7 @@ jobs:
           t = t.replace("保存图片和媒体文件到您的系统相册", "Menyimpan gambar dan media ke galeri foto")
           t = t.replace("访问您的系统相册以保存或选择图片", "Mengakses galeri foto untuk menyimpan atau memilih gambar")
           p.write_text(t, encoding="utf-8")
-          assert "CFBundleDisplayName: Multimora" in t, "nama tampil iOS belum jadi Multimora"
+          assert f"CFBundleDisplayName: {nama_ios}" in t, "nama tampil iOS belum jadi Multimora"
           print("script iOS: nama tampil Multimora OK")
           PY
       - name: Build unsigned iOS IPA
@@ -376,6 +430,7 @@ jobs:
     timeout-minutes: 20
     env:
       MULTIMORA_BUILD: ${{ github.run_number }}
+      CHANNEL: ${{ inputs.channel || (github.ref_name == 'beta' && 'beta' || 'main') }}
       RELEASES_REPO: ppicurug/multimora-releases
       # Fine-grained PAT khusus repo rilis (Contents: write), dipasang bray
       # sebagai secret; GITHUB_TOKEN bawaan tidak bisa menulis repo lain.
@@ -405,7 +460,8 @@ jobs:
           import hashlib, json, os, pathlib, datetime
           build = os.environ["MULTIMORA_BUILD"]
           repo = os.environ["RELEASES_REPO"]
-          tag = f"v0.9.11.{build}"
+          beta = os.environ.get("CHANNEL") == "beta"
+          tag = f"v0.9.11.{build}-beta" if beta else f"v0.9.11.{build}"
           base = f"https://github.com/{repo}/releases/download/{tag}"
           apk = next(pathlib.Path("dist/android").glob("*.apk"))
           exe = next(pathlib.Path("dist/windows").glob("*-setup.exe"))
@@ -414,11 +470,11 @@ jobs:
               return {"url": f"{base}/{name}",
                       "sha256": hashlib.sha256(data).hexdigest(),
                       "filename": name, "size": len(data)}
-          apk_name = f"multimora-0.9.11-{build}-android.apk"
-          exe_name = f"multimora-0.9.11-{build}-windows-setup.exe"
+          apk_name = f"multimora-beta-0.9.11-{build}-android.apk" if beta else f"multimora-0.9.11-{build}-android.apk"
+          exe_name = f"multimora-beta-0.9.11-{build}-windows-setup.exe" if beta else f"multimora-0.9.11-{build}-windows-setup.exe"
           apk.rename(apk_name); exe.rename(exe_name)
-          dmg_name = f"multimora-0.9.11-{build}-macos-universal.dmg"
-          ipa_name = f"multimora-0.9.11-{build}-ios-unsigned.ipa"
+          dmg_name = f"multimora-beta-0.9.11-{build}-macos-universal.dmg" if beta else f"multimora-0.9.11-{build}-macos-universal.dmg"
+          ipa_name = f"multimora-beta-0.9.11-{build}-ios-unsigned.ipa" if beta else f"multimora-0.9.11-{build}-ios-unsigned.ipa"
           dmg = next(pathlib.Path("dist/macos").glob("*.dmg"), None)
           ipa = next(pathlib.Path("dist/ios").glob("*.ipa"), None)
           if dmg: dmg.rename(dmg_name)
@@ -435,17 +491,17 @@ jobs:
           }
           if dmg: manifest["platforms"]["macos"] = info(pathlib.Path(dmg_name), dmg_name)
           if ipa: manifest["platforms"]["ios"] = info(pathlib.Path(ipa_name), ipa_name)
-          pathlib.Path("latest.json").write_text(json.dumps(manifest, indent=2))
+          pathlib.Path("latest-beta.json" if beta else "latest.json").write_text(json.dumps(manifest, indent=2))
           pathlib.Path("names.env").write_text(
               f"APK_NAME={apk_name}\nEXE_NAME={exe_name}\nTAG={tag}\n"
-              f"DMG_NAME={dmg_name if dmg else ''}\nIPA_NAME={ipa_name if ipa else ''}\n")
+              f"DMG_NAME={dmg_name if dmg else ''}\nIPA_NAME={ipa_name if ipa else ''}\nMANIFEST={'latest-beta.json' if beta else 'latest.json'}\n")
           print(json.dumps(manifest, indent=2))
           PY
           cat names.env >> "$GITHUB_ENV"
       - name: Terbitkan GitHub Release (manifest ikut di rilis terbaru)
         run: |
           : "${GH_TOKEN:?Secret MULTIMORA_RELEASES_TOKEN belum dipasang}"
-          files=("$APK_NAME" "$EXE_NAME" latest.json)
+          files=("$APK_NAME" "$EXE_NAME" "$MANIFEST")
           [ -n "$DMG_NAME" ] && files+=("$DMG_NAME")
           [ -n "$IPA_NAME" ] && files+=("$IPA_NAME")
           echo "Aset rilis: ${files[*]}"
@@ -453,8 +509,14 @@ jobs:
             gh release upload "$TAG" "${files[@]}" \
               --repo "$RELEASES_REPO" --clobber
           else
+            extra=(); title="Multimora 0.9.11 build $MULTIMORA_BUILD"
+            if [ "$CHANNEL" = "beta" ]; then extra=(--prerelease); title="Multimora Beta 0.9.11 build $MULTIMORA_BUILD"; fi
             gh release create "$TAG" "${files[@]}" \
-              --repo "$RELEASES_REPO" \
-              --title "Multimora 0.9.11 build $MULTIMORA_BUILD" \
-              --notes "Build $MULTIMORA_BUILD. Update otomatis Multimora membaca latest.json dari rilis terbaru repo ini."
+              --repo "$RELEASES_REPO" "${extra[@]}" \
+              --title "$title" \
+              --notes "Build $MULTIMORA_BUILD saluran $CHANNEL."
+          fi
+          if [ "$CHANNEL" = "beta" ]; then
+            gh release view beta --repo "$RELEASES_REPO" >/dev/null 2>&1 || gh release create beta --repo "$RELEASES_REPO" --prerelease --title "Multimora Beta (saluran update)" --notes "Manifest update Multimora Beta."
+            gh release upload beta latest-beta.json --repo "$RELEASES_REPO" --clobber
           fi
