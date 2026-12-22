@@ -130,6 +130,36 @@ index 9c57efd..cdd10c6 100644
  
  [lib]
  name = "multi_agent_account_manager_lib"
+diff --git a/src-tauri/Info.ios.plist b/src-tauri/Info.ios.plist
+index b60bcc7..756df00 100644
+--- a/src-tauri/Info.ios.plist
++++ b/src-tauri/Info.ios.plist
+@@ -7,8 +7,8 @@
+   <key>UIFileSharingEnabled</key>
+   <true/>
+   <key>NSPhotoLibraryAddUsageDescription</key>
+-  <string>保存图片和媒体文件到您的系统相册</string>
++  <string>Menyimpan gambar dan media ke galeri foto</string>
+   <key>NSPhotoLibraryUsageDescription</key>
+-  <string>访问您的系统相册以保存或选择图片</string>
++  <string>Mengakses galeri foto untuk menyimpan atau memilih gambar</string>
+ </dict>
+ </plist>
+diff --git a/src-tauri/Info.plist b/src-tauri/Info.plist
+index 8ccd66f..47f88c3 100644
+--- a/src-tauri/Info.plist
++++ b/src-tauri/Info.plist
+@@ -3,8 +3,8 @@
+ <plist version="1.0">
+ <dict>
+   <key>NSMicrophoneUsageDescription</key>
+-  <string>用于在 AI 助手页面中进行实时语音对话</string>
++  <string>Untuk percakapan suara langsung di halaman asisten AI</string>
+   <key>NSCameraUsageDescription</key>
+-  <string>用于在 AI 助手页面中进行视频通话或扫码</string>
++  <string>Untuk panggilan video atau memindai kode di halaman asisten AI</string>
+ </dict>
+ </plist>
 diff --git a/src-tauri/nsis/installer.nsi b/src-tauri/nsis/installer.nsi
 index 8857abc..6cc9950 100644
 --- a/src-tauri/nsis/installer.nsi
