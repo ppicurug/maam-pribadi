@@ -1,4 +1,4 @@
-name: Build Multimora (Windows + Android)
+name: Build Multimora (Windows + Android + macOS + iOS)
 
 # Private fork build: no Pro overlay, no upstream secrets, no release publish.
 # Run manually from the Actions tab; artifacts are uploaded to the run.
@@ -195,9 +195,183 @@ jobs:
           path: ${{ runner.temp }}/multimora-debug.apk
           if-no-files-found: error
 
+  macos:
+    name: macOS universal DMG
+    runs-on: macos-15
+    timeout-minutes: 70
+    env:
+      MULTIMORA_BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ambil kode MAAM asli pada commit terkunci
+        uses: actions/checkout@v7
+        with:
+          repository: ldjx7/multi-agent-account-manager
+          ref: 53042ec48da191ce71c9e0f2133d3df08397b752
+          path: app
+          persist-credentials: false
+      - name: Tempel patch Multimora
+        shell: bash
+        run: |
+          sed -i 's/\r$//' fork-pribadi.patch
+          git -C app apply --whitespace=nowarn ../fork-pribadi.patch
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAYwAAAGMAQMAAADz9wcJAAAABlBMVEUPFyr///9JwCnAAAABrElEQVR42u2cUY5CIQxFGzfA/nfJDtCnWNo+f2wx0XjIy8Rh3vkhN+VyqSPj3dEFBAQE5NsQ0dHG7blNHj91vrkXRr/I2wPkn5G7xtpUXNDYVGBzL6AxkJzGYhHr89f1rBdYZJCSxo6Zx57bRT+jMZCddWwM9WCHwNAYyG4/ZsvX0ht+DKSoMX+ufPFwrgSpacwOK63XYQgaA8n6Md0l53x3fuzxmToGkqxjzyTWCeyczeLHQCp7pYqquSsDl5VNQbLIINlzZXd6U2ktsVHHQAp7paYW9nS5zNiwF0wsMkjKj3UJO+a50JFdgJTqWAhj/byN+tEYSM7zO1HZC/GpKzE+jUUGSWYX8RLctJC5CyY0BpLVmPX2K5VtJoAluwCpZBcawz7jC/2TjcjQGEjej50aezR0RWMge86Vpr9C61gcaAxkX9/FuXlsyQyNgST8mKlUoSc2HAGoYyB5z++/lxS+M7K6MqhjIFmNhdrl9kpT4qhjIHWNiU1c+7L65ozJIoNUNeYiCxHbgIHGQOp+zLZe4/lBPnKuVG8/RjRjaAxkRz7Gf6EBAQH5NeQKwbpUA/ixqyEAAAAASUVORK5CYII=' | base64 -d > app/public/sponsor-wechat.jpg
+          cp app/public/sponsor-wechat.jpg app/public/sponsor-alipay.jpg
+          cp app/public/sponsor-wechat.jpg app/public/sponsor-binance.png
+          cp app/public/sponsor-wechat.jpg app/public/community-qr.jpg
+          cp app/public/sponsor-wechat.jpg app/public/community-qr-2.jpg
+          cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr.jpg
+          cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr-2.jpg
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./app/src-tauri -> target
+      - run: npm ci
+        working-directory: app
+      - name: Generate ikon Multimora
+        working-directory: app
+        run: npm run tauri -- icon ../assets/multimora-icon.png
+      - name: Fetch sing-box sidecar binaries
+        working-directory: app
+        run: node scripts/fetch-sing-box.mjs --targets aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build macOS universal .app
+        working-directory: app
+        run: npm run tauri -- build --target universal-apple-darwin --bundles app --config src-tauri/tauri.desktop.conf.json --ci
+      - name: Kemas DMG macOS
+        working-directory: app
+        run: |
+          macos_dir="src-tauri/target/universal-apple-darwin/release/bundle/macos"
+          dmg_dir="src-tauri/target/universal-apple-darwin/release/bundle/dmg"
+          app_path=$(find "$macos_dir" -maxdepth 1 -name '*.app' -type d | head -n 1)
+          if [ -z "$app_path" ]; then
+            echo "macOS .app bundle not found" >&2
+            exit 1
+          fi
+          app_name=$(basename "$app_path")
+          echo "APP_NAME=$app_name"
+          dmg_stage="$RUNNER_TEMP/dmg-stage"
+          rm -rf "$dmg_stage" "$dmg_dir"
+          mkdir -p "$dmg_stage" "$dmg_dir"
+          cp -R "$app_path" "$dmg_stage/$app_name"
+          ln -s /Applications "$dmg_stage/Applications"
+          touch "$dmg_stage/.metadata_never_index"
+          dmg_out="$dmg_dir/multimora-macos-universal.dmg"
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            if hdiutil create -volname "Multimora" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
+              ok=1
+              break
+            fi
+            echo "hdiutil create failed on attempt $attempt, retrying..." >&2
+            sleep 5
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "Failed to create macOS DMG after 5 attempts" >&2
+            exit 1
+          fi
+          ls -lh "$dmg_out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: multimora-macos-universal-dmg
+          path: app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+
+  ios:
+    name: iOS unsigned IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      MULTIMORA_BUILD: ${{ github.run_number }}
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ambil kode MAAM asli pada commit terkunci
+        uses: actions/checkout@v7
+        with:
+          repository: ldjx7/multi-agent-account-manager
+          ref: 53042ec48da191ce71c9e0f2133d3df08397b752
+          path: app
+          persist-credentials: false
+      - name: Tempel patch Multimora
+        shell: bash
+        run: |
+          sed -i 's/\r$//' fork-pribadi.patch
+          git -C app apply --whitespace=nowarn ../fork-pribadi.patch
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAYwAAAGMAQMAAADz9wcJAAAABlBMVEUPFyr///9JwCnAAAABrElEQVR42u2cUY5CIQxFGzfA/nfJDtCnWNo+f2wx0XjIy8Rh3vkhN+VyqSPj3dEFBAQE5NsQ0dHG7blNHj91vrkXRr/I2wPkn5G7xtpUXNDYVGBzL6AxkJzGYhHr89f1rBdYZJCSxo6Zx57bRT+jMZCddWwM9WCHwNAYyG4/ZsvX0ht+DKSoMX+ufPFwrgSpacwOK63XYQgaA8n6Md0l53x3fuzxmToGkqxjzyTWCeyczeLHQCp7pYqquSsDl5VNQbLIINlzZXd6U2ktsVHHQAp7paYW9nS5zNiwF0wsMkjKj3UJO+a50JFdgJTqWAhj/byN+tEYSM7zO1HZC/GpKzE+jUUGSWYX8RLctJC5CyY0BpLVmPX2K5VtJoAluwCpZBcawz7jC/2TjcjQGEjej50aezR0RWMge86Vpr9C61gcaAxkX9/FuXlsyQyNgST8mKlUoSc2HAGoYyB5z++/lxS+M7K6MqhjIFmNhdrl9kpT4qhjIHWNiU1c+7L65ozJIoNUNeYiCxHbgIHGQOp+zLZe4/lBPnKuVG8/RjRjaAxkRz7Gf6EBAQH5NeQKwbpUA/ixqyEAAAAASUVORK5CYII=' | base64 -d > app/public/sponsor-wechat.jpg
+          cp app/public/sponsor-wechat.jpg app/public/sponsor-alipay.jpg
+          cp app/public/sponsor-wechat.jpg app/public/sponsor-binance.png
+          cp app/public/sponsor-wechat.jpg app/public/community-qr.jpg
+          cp app/public/sponsor-wechat.jpg app/public/community-qr-2.jpg
+          cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr.jpg
+          cp app/public/sponsor-wechat.jpg app/public/community-wechat-qr-2.jpg
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: app/src-tauri/mobile-sing-box/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./app/src-tauri -> target
+      - name: Ensure iOS CLI dependencies
+        run: |
+          for pkg in xcodegen libimobiledevice cocoapods; do
+            brew list "$pkg" >/dev/null 2>&1 || brew install "$pkg"
+          done
+      - run: npm ci
+        working-directory: app
+      - name: Generate ikon Multimora
+        working-directory: app
+        run: npm run tauri -- icon ../assets/multimora-icon.png
+      - name: Nama tampil iOS jadi Multimora
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("app/scripts/build-ios-ipa.sh")
+          t = p.read_text(encoding="utf-8")
+          t = t.replace("CFBundleDisplayName: 叠号", "CFBundleDisplayName: Multimora")
+          t = t.replace("CFBundleDevelopmentRegion: zh_CN", "CFBundleDevelopmentRegion: id_ID")
+          t = t.replace("- zh_CN", "- id")
+          t = t.replace("用于局域网多端加密同步账号与登录态", "Untuk sinkronisasi akun terenkripsi antar perangkat di jaringan lokal")
+          t = t.replace("用于扫描局域网同步二维码，快速导入账号与登录态", "Untuk memindai kode QR sinkronisasi dan mengimpor akun dengan cepat")
+          t = t.replace("用于在 AI 助手页面中进行实时语音对话", "Untuk percakapan suara langsung di halaman asisten AI")
+          t = t.replace("保存图片和媒体文件到您的系统相册", "Menyimpan gambar dan media ke galeri foto")
+          t = t.replace("访问您的系统相册以保存或选择图片", "Mengakses galeri foto untuk menyimpan atau memilih gambar")
+          p.write_text(t, encoding="utf-8")
+          assert "CFBundleDisplayName: Multimora" in t, "nama tampil iOS belum jadi Multimora"
+          print("script iOS: nama tampil Multimora OK")
+          PY
+      - name: Build unsigned iOS IPA
+        working-directory: app
+        run: bash scripts/build-ios-ipa.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: multimora-ios-unsigned-ipa
+          path: app/src-tauri/target/ios/account-manager-ios-unsigned.ipa
+          if-no-files-found: error
+
   publish-update:
     name: Terbitkan ke repo rilis publik
-    needs: [windows, android]
+    needs: [windows, android, macos, ios]
+    if: ${{ !cancelled() && needs.windows.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -215,6 +389,16 @@ jobs:
         with:
           name: multimora-windows-x64-nsis
           path: dist/windows
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: multimora-macos-universal-dmg
+          path: dist/macos
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: multimora-ios-unsigned-ipa
+          path: dist/ios
       - name: Buat manifest latest.json
         run: |
           python3 - <<'PY'
@@ -233,6 +417,12 @@ jobs:
           apk_name = f"multimora-0.9.11-{build}-android.apk"
           exe_name = f"multimora-0.9.11-{build}-windows-setup.exe"
           apk.rename(apk_name); exe.rename(exe_name)
+          dmg_name = f"multimora-0.9.11-{build}-macos-universal.dmg"
+          ipa_name = f"multimora-0.9.11-{build}-ios-unsigned.ipa"
+          dmg = next(pathlib.Path("dist/macos").glob("*.dmg"), None)
+          ipa = next(pathlib.Path("dist/ios").glob("*.ipa"), None)
+          if dmg: dmg.rename(dmg_name)
+          if ipa: ipa.rename(ipa_name)
           manifest = {
               "version": f"0.9.11.{build}",
               "notes": f"Multimora 0.9.11 build {build}",
@@ -243,20 +433,27 @@ jobs:
                   "windows": info(pathlib.Path(exe_name), exe_name),
               },
           }
+          if dmg: manifest["platforms"]["macos"] = info(pathlib.Path(dmg_name), dmg_name)
+          if ipa: manifest["platforms"]["ios"] = info(pathlib.Path(ipa_name), ipa_name)
           pathlib.Path("latest.json").write_text(json.dumps(manifest, indent=2))
           pathlib.Path("names.env").write_text(
-              f"APK_NAME={apk_name}\nEXE_NAME={exe_name}\nTAG={tag}\n")
+              f"APK_NAME={apk_name}\nEXE_NAME={exe_name}\nTAG={tag}\n"
+              f"DMG_NAME={dmg_name if dmg else ''}\nIPA_NAME={ipa_name if ipa else ''}\n")
           print(json.dumps(manifest, indent=2))
           PY
           cat names.env >> "$GITHUB_ENV"
       - name: Terbitkan GitHub Release (manifest ikut di rilis terbaru)
         run: |
           : "${GH_TOKEN:?Secret MULTIMORA_RELEASES_TOKEN belum dipasang}"
+          files=("$APK_NAME" "$EXE_NAME" latest.json)
+          [ -n "$DMG_NAME" ] && files+=("$DMG_NAME")
+          [ -n "$IPA_NAME" ] && files+=("$IPA_NAME")
+          echo "Aset rilis: ${files[*]}"
           if gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_NAME" "$EXE_NAME" latest.json \
+            gh release upload "$TAG" "${files[@]}" \
               --repo "$RELEASES_REPO" --clobber
           else
-            gh release create "$TAG" "$APK_NAME" "$EXE_NAME" latest.json \
+            gh release create "$TAG" "${files[@]}" \
               --repo "$RELEASES_REPO" \
               --title "Multimora 0.9.11 build $MULTIMORA_BUILD" \
               --notes "Build $MULTIMORA_BUILD. Update otomatis Multimora membaca latest.json dari rilis terbaru repo ini."
