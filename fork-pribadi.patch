@@ -42029,10 +42029,10 @@ index d9b369f..0d1ff0b 100644
  }
 diff --git a/src/extensions/local/index.ts b/src/extensions/local/index.ts
 new file mode 100644
-index 0000000..a6d0502
+index 0000000..def9d9d
 --- /dev/null
 +++ b/src/extensions/local/index.ts
-@@ -0,0 +1,425 @@
+@@ -0,0 +1,489 @@
 +// Multimora: Ruang Kerja Terpisah (Split Workspace versi kita).
 +// Panel akun memakai webview native tambahan dari host Rust
 +// (set_extra_desktop_webviews); panel grup menampilkan ringkasan pesan.
@@ -42094,6 +42094,10 @@ index 0000000..a6d0502
 +// Scroll panel grup per indeks panel, dipulihkan sesudah render ulang
 +// (host mengganti innerHTML penuh tiap render).
 +const groupScrollTop: Record<number, number> = {};
++// Panel mode Langsung: draft + status kirim per panel, scroll dipulihkan
++// seperti panel grup (host mengganti innerHTML tiap render).
++const directDraft: Record<number, string> = {};
++const directSending: Record<number, boolean> = {};
 +
 +function saveState(): void {
 +  try {
@@ -42166,9 +42170,32 @@ index 0000000..a6d0502
 +  } else if (panel.target.startsWith("acc:")) {
 +    const [, providerId, uuid] = panel.target.split(":");
 +    const acc = ctx.snapshot.accounts.find((a) => a.providerId === providerId && a.uuid === uuid);
-+    body = acc?.lightweightChat
-+      ? `<div class="mm-split-empty">Akun ini memakai mode protokol ringan, jadi tidak tampil sebagai webview di panel. Matikan mode ringan akun ini untuk menampilkannya di sini.</div>`
-+      : `<div class="mm-split-webview-slot" data-mm-panel-slot="${index}"></div>`;
++    if (acc?.lightweightChat) {
++      // Mode Langsung di PC: tampilkan direct chat sederhana yang kebaca
++      // (riwayat dari snapshot + kotak kirim), bukan pesan kosong.
++      const chat = (ctx.snapshot.cueDirectChats ?? []).find(
++        (c) => (c.providerId ?? "cue") === providerId && c.accountUuid === uuid
++      );
++      const msgs = (chat?.messages ?? []).slice(-30);
++      body = `<div class="mm-split-direct">
++        <div class="mm-split-direct-msgs" data-mm-group-scroll="${index}">${
++          msgs.length === 0
++            ? `<div class="mm-split-empty">Belum ada pesan direct chat dengan ${ctx.escapeHtml(acc.alias)}. Tulis pesan pertama di bawah.</div>`
++            : msgs.map((m) => {
++                const mine = m.role === "user";
++                const media = (m.media ?? []).filter((x) => x.kind === "image" && x.url)
++                  .map((x) => `<img class="mm-split-direct-img" src="${ctx.escapeHtml(x.url)}" alt="">`).join("");
++                return `<div class="mm-split-bubble${mine ? " mine" : ""}"><div class="mm-split-msg-name">${ctx.escapeHtml(mine ? "Kamu" : (m.senderName || acc.alias))}</div><div class="mm-split-msg-text">${ctx.escapeHtml((m.content || "").slice(0, 2000))}</div>${media}${m.error ? `<div class="mm-split-msg-text">${ctx.escapeHtml(m.error)}</div>` : ""}</div>`;
++              }).join("")
++        }</div>
++        <div class="mm-split-direct-compose">
++          <textarea id="mm-split-direct-input-${index}" data-mm-direct-input="${index}" rows="2" placeholder="Pesan ke ${ctx.escapeHtml(acc.alias)} (mode Langsung)…" ${directSending[index] ? "disabled" : ""}>${ctx.escapeHtml(directDraft[index] ?? "")}</textarea>
++          <button class="mm-split-layout-btn active" data-mm-direct-send="${index}" type="button" ${directSending[index] ? "disabled" : ""}>${directSending[index] ? "Mengirim…" : "Kirim"}</button>
++        </div>
++      </div>`;
++    } else {
++      body = `<div class="mm-split-webview-slot" data-mm-panel-slot="${index}"></div>`;
++    }
 +  }
 +  return `
 +    <section class="mm-split-panel">
@@ -42204,6 +42231,14 @@ index 0000000..a6d0502
 +      .mm-split-group-msgs{position:absolute;inset:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 +      .mm-split-msg-name{font-size:11px;font-weight:700;color:var(--wx-text-sub,#64748b)}
 +      .mm-split-msg-text{font-size:13px;white-space:pre-wrap;word-break:break-word}
++      .mm-split-direct{position:absolute;inset:0;display:flex;flex-direction:column}
++      .mm-split-direct-msgs{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
++      .mm-split-bubble{max-width:88%;align-self:flex-start;border:1px solid var(--wx-border,#ddd);border-radius:14px;padding:9px 12px;background:var(--wx-card-bg,#fff)}
++      .mm-split-bubble.mine{align-self:flex-end;background:#0f8b68;color:#fff;border-color:transparent}
++      .mm-split-bubble.mine .mm-split-msg-name{color:rgba(255,255,255,.8)}
++      .mm-split-direct-img{display:block;max-width:100%;border-radius:10px;margin-top:8px}
++      .mm-split-direct-compose{flex:0 0 auto;display:flex;gap:8px;padding:10px;border-top:1px solid var(--wx-border,#eee)}
++      .mm-split-direct-compose textarea{flex:1;min-width:0;resize:none;border:1px solid var(--wx-border,#ddd);border-radius:10px;padding:9px;background:transparent;color:inherit;font-family:inherit;font-size:13px}
 +`;
 +
 +function ensureStyles(): void {
@@ -42342,6 +42377,7 @@ index 0000000..a6d0502
 +
 +const extension: DesktopExtension = {
 +  id: "multimora-split-workspace",
++  preservedInputIds: [0, 1, 2, 3].map((i) => `mm-split-direct-input-${i}`),
 +  desktopTabs: [tab],
 +  bindEvents(ctx) {
 +    latestCtx = ctx;
@@ -42445,10 +42481,38 @@ index 0000000..a6d0502
 +        if (target.startsWith("acc:")) {
 +          const [, providerId, uuid] = target.split(":");
 +          void invoke("reload_desktop_webview", { providerId, uuid }).catch(() => {});
-+        } else if (target.startsWith("group:")) {
++        } else if (target.startsWith("group:") || target.startsWith("acc:")) {
 +          delete groupScrollTop[index];
 +          (latestCtx ?? ctx).rerender();
 +        }
++      })
++    );
++    document.querySelectorAll<HTMLTextAreaElement>("[data-mm-direct-input]").forEach((ta) => {
++      const index = Number(ta.dataset.mmDirectInput);
++      ta.addEventListener("input", () => { directDraft[index] = ta.value; });
++      ta.addEventListener("keydown", (ev) => {
++        if (ev.key === "Enter" && !ev.shiftKey) {
++          ev.preventDefault();
++          document.querySelector<HTMLButtonElement>(`[data-mm-direct-send="${index}"]`)?.click();
++        }
++      });
++    });
++    document.querySelectorAll<HTMLButtonElement>("[data-mm-direct-send]").forEach((btn) =>
++      btn.addEventListener("click", () => {
++        const index = Number(btn.dataset.mmDirectSend);
++        const target = state.panels[index]?.target ?? "";
++        const content = (directDraft[index] ?? "").trim();
++        if (!target.startsWith("acc:") || !content || directSending[index]) return;
++        const [, providerId, uuid] = target.split(":");
++        directSending[index] = true;
++        (latestCtx ?? ctx).rerender();
++        void invoke("send_direct_message", { providerId, uuid, content })
++          .then(() => { directDraft[index] = ""; delete groupScrollTop[index]; })
++          .catch((err) => (latestCtx ?? ctx).showToast(String(err)))
++          .finally(() => {
++            directSending[index] = false;
++            (latestCtx ?? ctx).rerender();
++          });
 +      })
 +    );
 +    syncExtraWebviews(ctx);
@@ -42460,10 +42524,10 @@ index 0000000..a6d0502
 +export default [extension, studioExtension];
 diff --git a/src/extensions/local/studio.ts b/src/extensions/local/studio.ts
 new file mode 100644
-index 0000000..5e17154
+index 0000000..74e2a10
 --- /dev/null
 +++ b/src/extensions/local/studio.ts
-@@ -0,0 +1,740 @@
+@@ -0,0 +1,827 @@
 +// Multimora: Creative Studio tahap pertama (Beta).
 +// Kanvas node pola percobaan Diehao 31 Des 2026, versi kita:
 +// Text setup -> Image reference (kandidat + Use) -> Lock character ->
@@ -42526,6 +42590,10 @@ index 0000000..5e17154
 +}
 +
 +let showBudget = false;
++// Layar Studio ala MAAM: beranda menu kiri + kartu dulu, kanvas dibuka
++// dari kartu/templat. "kanvas" = flow node bersambung garis.
++type StudioSection = "beranda" | "proyek" | "kemampuan" | "aset" | "tugas" | "kanvas";
++let studioSection: StudioSection = "beranda";
 +let studioRunning = false;
 +let latestStudioCtx: DesktopExtensionContext | null = null;
 +
@@ -42702,6 +42770,25 @@ index 0000000..5e17154
 +.mm-studio-result{font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;border:1px solid var(--wx-border,#ddd);border-radius:10px;padding:10px;margin-top:10px;max-height:260px;overflow:auto}
 +.mm-studio-budget{border:1px solid #0f8b68;border-radius:14px;padding:14px;background:var(--wx-card-bg,#fff);flex:0 0 auto}
 +.mm-studio-budget li{margin:5px 0;font-size:13px}
++.mm-studio-shell{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;flex:1;min-height:0}
++.mm-studio-nav{border:1px solid var(--wx-border,#ddd);border-radius:14px;padding:12px;background:var(--wx-card-bg,#fff);overflow:auto}
++.mm-studio-nav h3{margin:2px 4px 12px;font-size:14px}
++.mm-studio-nav button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;border-radius:9px;padding:9px 10px;cursor:pointer;font-size:13px}
++.mm-studio-nav button.active{background:#0f8b68;color:#fff;font-weight:700}
++.mm-studio-nav .mm-studio-nav-sub{font-size:11px;color:var(--wx-text-sub,#64748b);padding:10px 4px 2px;line-height:1.5}
++.mm-studio-main{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
++.mm-studio-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
++.mm-studio-card{border:1px solid var(--wx-border,#ddd);border-radius:16px;padding:18px;background:var(--wx-card-bg,#fff);cursor:pointer;text-align:left;color:inherit}
++.mm-studio-card:hover{border-color:#0f8b68}
++.mm-studio-card .mm-studio-card-tag{font-size:11px;font-weight:800;color:#a8841a;text-transform:uppercase;letter-spacing:.06em}
++.mm-studio-card b{display:block;font-size:17px;margin:7px 0}
++.mm-studio-card p{margin:0;font-size:13px;line-height:1.55;color:var(--wx-text-sub,#64748b)}
++.mm-studio-list{border:1px solid var(--wx-border,#ddd);border-radius:14px;padding:14px;background:var(--wx-card-bg,#fff)}
++.mm-studio-list li{margin:7px 0;font-size:13px;line-height:1.5}
++.mm-studio-stage{display:flex;flex-direction:column;align-items:stretch;gap:0}
++.mm-studio-arrow{align-self:center;color:#0f8b68;font-size:20px;line-height:1.15;font-weight:800}
++.mm-studio-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
++.mm-studio-flowline{font-size:12px;color:var(--wx-text-sub,#64748b);text-align:center;padding:2px}
 +`;
 +
 +function ensureStudioStyles(): void {
@@ -42766,17 +42853,83 @@ index 0000000..5e17154
 +  return { nodes: studio.nodes.length, text, image, video, requests: text + image };
 +}
 +
++function studioNav(ctx: DesktopExtensionContext): string {
++  const items: Array<[StudioSection, string]> = [
++    ["beranda", "Aplikasi Saya"],
++    ["proyek", "Proyek Terakhir"],
++    ["kemampuan", "Kolam Kemampuan"],
++    ["aset", "Perpustakaan Aset"],
++    ["tugas", "Pusat Tugas"],
++    ["kanvas", "Kanvas Workflow"],
++  ];
++  const online = ctx.snapshot.accounts.filter((a) => a.authState !== "logged_out").length;
++  return `<nav class="mm-studio-nav"><h3>Creative Studio</h3>
++    ${items.map(([id, label]) => `<button type="button" class="${studioSection === id ? "active" : ""}" data-mm-studio-section="${id}">${label}</button>`).join("")}
++    <div class="mm-studio-nav-sub">${online}/${ctx.snapshot.accounts.length} akun online<br>Proyek: ${ctx.escapeHtml(studio.projectName)}<br>Tersimpan v${studio.version}</div>
++  </nav>`;
++}
++
++function renderStudioHome(ctx: DesktopExtensionContext): string {
++  if (studioSection === "proyek") {
++    return `<div class="mm-studio-list"><b>Proyek Terakhir</b><ul>
++      <li><button type="button" class="mm-studio-btn" data-mm-studio-section="kanvas">${ctx.escapeHtml(studio.projectName)}</button>
++      ${studio.ratio} · ${studio.nodes.length} node · tersimpan v${studio.version}</li></ul>
++      <p style="font-size:13px">Hasil tiap langkah tersimpan, proyek bisa dilanjut dari langkah terakhir.</p></div>`;
++  }
++  if (studioSection === "kemampuan") {
++    const rows = ctx.snapshot.accounts.map((a) =>
++      `<li><b>${ctx.escapeHtml(a.alias)}</b> — ${a.lightweightChat ? "Langsung" : "Web"} · ${a.authState === "logged_out" ? "keluar" : "online"}${a.quotaPercent != null ? ` · kuota terpakai ${Math.round(a.quotaPercent)}%` : ""}</li>`).join("");
++    return `<div class="mm-studio-list"><b>Kolam Kemampuan</b>
++      <p style="font-size:13px">Node dikerjakan akun Muse kamu sendiri. Auto-match memilih akun online yang kuotanya paling siap, atau kunci node ke agent tertentu di panel kanan kanvas.</p>
++      <ul>${rows || "<li>Belum ada akun.</li>"}</ul></div>`;
++  }
++  if (studioSection === "aset") {
++    const image = studio.nodes.find((n) => n.kind === "image");
++    const cands = (image?.candidates ?? []).map((c, i) =>
++      `<li>Kandidat #${i + 1}${image && image.picked === i ? " — terkunci ✓" : ""}${c.url ? ` · <a href="${ctx.escapeHtml(c.url)}" target="_blank" rel="noreferrer">buka gambar</a>` : ""}</li>`).join("");
++    return `<div class="mm-studio-list"><b>Perpustakaan Aset</b><ul>${cands || "<li>Belum ada aset. Jalankan node Referensi Karakter di kanvas, kandidat gambarnya muncul di sini.</li>"}</ul></div>`;
++  }
++  if (studioSection === "tugas") {
++    const rows = studio.nodes.map((n) =>
++      `<li><b>${ctx.escapeHtml(n.title)}</b> — ${STATUS_LABEL[n.status]}${n.ranBy ? ` · dikerjakan ${ctx.escapeHtml(n.ranBy)}` : ""}${n.error ? ` · ${ctx.escapeHtml(n.error)}` : ""}</li>`).join("");
++    return `<div class="mm-studio-list"><b>Pusat Tugas</b><ul>${rows}</ul>
++      <button type="button" class="mm-studio-btn primary" data-mm-studio-section="kanvas">Buka Kanvas</button></div>`;
++  }
++  return `<div class="mm-studio-cards">
++    <button type="button" class="mm-studio-card" data-mm-studio-section="kanvas">
++      <span class="mm-studio-card-tag">Pro Studio</span><b>Workflow Kanvas Tanpa Batas</b>
++      <p>Setup karakter → referensi gambar → kunci → tiga adegan video → ekspor. Klik node buat atur prompt, akun, dan rasio di panel kanan.</p>
++    </button>
++    <button type="button" class="mm-studio-card" data-mm-studio-open-split>
++      <span class="mm-studio-card-tag">2 / 4 Split</span><b>Ruang Kerja Multi Layar</b>
++      <p>Panel akun/grup berdampingan 2 atau 4, zoom global, label Langsung/Web, refresh per panel.</p>
++    </button>
++  </div>
++  <div class="mm-studio-list"><b>Proyek Terakhir</b><ul>
++    <li>${ctx.escapeHtml(studio.projectName)} · ${studio.nodes.length} node · tersimpan v${studio.version}</li></ul></div>`;
++}
++
 +function renderStudio(ctx: DesktopExtensionContext): string {
 +  latestStudioCtx = ctx;
 +  ensureStudioStyles();
 +  const node = selectedNode();
 +  const counts = budgetCounts();
 +  const templates: Array<[string, string]> = [
-+    ["vertikal", "Vertikal 30 Detik"],
-+    ["horizontal", "Horizontal 16:9"],
-+    ["film", "Film Pendek"],
-+    ["kosong", "Kanvas Kosong"],
++    ["vertikal", "+ Vertikal 30 Detik"],
++    ["horizontal", "+ Horizontal 16:9"],
++    ["film", "+ Film Pendek"],
++    ["kosong", "+ Kanvas Kosong"],
 +  ];
++  const byKind = (kind: NodeKind) => studio.nodes.filter((n) => n.kind === kind);
++  const stage = (nodes: StudioNode[]) =>
++    nodes.length ? `<div class="mm-studio-videos">${nodes.map((n) => renderNode(ctx, n)).join("")}</div>` : "";
++  const flow = [
++    stage(byKind("text")),
++    stage(byKind("image")),
++    stage(byKind("lock")),
++    stage(byKind("video")),
++    stage(byKind("export")),
++  ].filter(Boolean).join(`<div class="mm-studio-arrow">↓</div>`);
 +  return `<div class="mm-studio-wrap">
 +    <div class="mm-studio-toolbar">
 +      <span class="mm-studio-title">Creative Studio</span>
@@ -42784,17 +42937,11 @@ index 0000000..5e17154
 +      <span class="mm-studio-badge">${ctx.escapeHtml(studio.ratio)}</span>
 +      <span class="mm-studio-badge">Tersimpan v${studio.version}</span>
 +      <span style="flex:1"></span>
-+      ${templates
-+        .map(
-+          ([id, label]) =>
-+            `<button type="button" class="mm-studio-btn${studio.template === id ? " active" : ""}" data-mm-studio-template="${id}">${label}</button>`
-+        )
-+        .join("")}
++      ${templates.map(([id, label]) =>
++        `<button type="button" class="mm-studio-btn${studio.template === id ? " active" : ""}" data-mm-studio-template="${id}">${label}</button>`).join("")}
 +      <button type="button" class="mm-studio-btn primary" data-mm-studio-budget ${studioRunning ? "disabled" : ""}>Cek Anggaran &amp; Jalankan</button>
 +    </div>
-+    ${
-+      showBudget
-+        ? `<div class="mm-studio-budget"><b>Cek Anggaran Kuota</b>
++    ${showBudget ? `<div class="mm-studio-budget"><b>Cek Anggaran Kuota</b>
 +      <ul>
 +        <li>Node: <b>${counts.nodes}</b></li>
 +        <li>Perkiraan permintaan ke akun Muse kamu: <b>${counts.requests}</b> (Teks ${counts.text} • Gambar ${counts.image} • Video ${counts.video} jadi paket prompt, tanpa permintaan)</li>
@@ -42805,43 +42952,37 @@ index 0000000..5e17154
 +      <div style="display:flex;gap:8px;justify-content:flex-end">
 +        <button type="button" class="mm-studio-btn" data-mm-studio-budget-cancel>Batal</button>
 +        <button type="button" class="mm-studio-btn primary" data-mm-studio-run-all>Mulai Jalan</button>
-+      </div></div>`
-+        : ""
-+    }
-+    <div class="mm-studio-body">
-+      <div class="mm-studio-canvas"><div class="mm-studio-flow">
-+        ${studio.nodes.map((n) => renderNode(ctx, n)).join("")}
-+      </div>
-+      <div class="mm-studio-note">Catatan jujur: generate video di akun yang kehalang wilayah gagal pada percobaan 31 Des, termasuk VPN. Node video di sini menghasilkan paket prompt + referensi terkunci buat jalur produksi yang memang bisa, statusnya ditampilkan apa adanya.</div>
-+      </div>
-+      <aside class="mm-studio-side">
-+        <span class="mm-studio-kind">${KIND_LABEL[node.kind]}</span>
-+        <b style="display:block;margin:5px 0">${ctx.escapeHtml(node.title)}</b>
-+        <span class="mm-studio-badge">${STATUS_LABEL[node.status]}</span>
-+        <label for="mm-studio-prompt">Prompt / Instruksi</label>
-+        <textarea id="mm-studio-prompt" data-mm-studio-prompt>${ctx.escapeHtml(node.prompt)}</textarea>
-+        <label>Model / Akun</label>
-+        <select data-mm-studio-account>${accountOptions(ctx, node.account)}</select>
-+        <label>Rasio</label>
-+        <select data-mm-studio-ratio>${["9:16", "16:9", "1:1"]
-+          .map((r) => `<option value="${r}"${r === studio.ratio ? " selected" : ""}>${r}</option>`)
-+          .join("")}</select>
-+        <label>Durasi video per adegan (detik)</label>
-+        <select data-mm-studio-duration>${[5, 10, 15]
-+          .map((d) => `<option value="${d}"${d === studio.durationSec ? " selected" : ""}>${d} detik</option>`)
-+          .join("")}</select>
-+        <label>Batas maksimal permintaan per run</label>
-+        <input type="number" min="1" max="50" value="${studio.budgetMax}" data-mm-studio-budget-max>
-+        <button type="button" class="mm-studio-btn primary" style="width:100%;margin-top:14px" data-mm-studio-run-node ${studioRunning ? "disabled" : ""}>Jalankan Node Ini</button>
-+        ${
-+          node.kind === "export"
-+            ? `<button type="button" class="mm-studio-btn" style="width:100%;margin-top:8px" data-mm-studio-download>Unduh Paket Ekspor (.md)</button>`
-+            : ""
-+        }
-+        ${node.error ? `<div class="mm-studio-note">${ctx.escapeHtml(node.error)}</div>` : ""}
-+        ${node.result ? `<div class="mm-studio-result">${ctx.escapeHtml(node.result)}</div>` : ""}
-+        <div class="mm-studio-note">Kuota memakai akun Muse kamu sendiri. Hasil tiap langkah tersimpan, bisa dilanjut dari langkah terakhir.</div>
-+      </aside>
++      </div></div>` : ""}
++    <div class="mm-studio-shell">
++      ${studioNav(ctx)}
++      ${studioSection !== "kanvas" ? `<div class="mm-studio-main">${renderStudioHome(ctx)}</div>` : `
++      <div class="mm-studio-body">
++        <div class="mm-studio-canvas">
++          <div class="mm-studio-flowline">Setup → Referensi → Kunci → Adegan 1–3 → Ekspor</div>
++          <div class="mm-studio-stage">${flow}</div>
++          <div class="mm-studio-note">Catatan jujur: generate video di akun yang kehalang wilayah gagal pada percobaan 31 Des, termasuk VPN. Node video di sini menghasilkan paket prompt + referensi terkunci buat jalur produksi yang memang bisa, statusnya ditampilkan apa adanya.</div>
++        </div>
++        <aside class="mm-studio-side">
++          <span class="mm-studio-kind">${KIND_LABEL[node.kind]}</span>
++          <b style="display:block;margin:5px 0">${ctx.escapeHtml(node.title)}</b>
++          <span class="mm-studio-badge">${STATUS_LABEL[node.status]}</span>
++          <label for="mm-studio-prompt">Prompt / Instruksi</label>
++          <textarea id="mm-studio-prompt" data-mm-studio-prompt>${ctx.escapeHtml(node.prompt)}</textarea>
++          <label>Model / Akun</label>
++          <select data-mm-studio-account>${accountOptions(ctx, node.account)}</select>
++          <label>Rasio</label>
++          <select data-mm-studio-ratio>${["9:16", "16:9", "1:1"].map((r) => `<option value="${r}"${r === studio.ratio ? " selected" : ""}>${r}</option>`).join("")}</select>
++          <label>Durasi video per adegan (detik)</label>
++          <select data-mm-studio-duration>${[5, 10, 15].map((d) => `<option value="${d}"${d === studio.durationSec ? " selected" : ""}>${d} detik</option>`).join("")}</select>
++          <label>Batas maksimal permintaan per run</label>
++          <input type="number" min="1" max="50" value="${studio.budgetMax}" data-mm-studio-budget-max>
++          <button type="button" class="mm-studio-btn primary" style="width:100%;margin-top:14px" data-mm-studio-run-node ${studioRunning ? "disabled" : ""}>Jalankan Node Ini</button>
++          ${node.kind === "export" ? `<button type="button" class="mm-studio-btn" style="width:100%;margin-top:8px" data-mm-studio-download>Unduh Paket Ekspor (.md)</button>` : ""}
++          ${node.error ? `<div class="mm-studio-note">${ctx.escapeHtml(node.error)}</div>` : ""}
++          ${node.result ? `<div class="mm-studio-result">${ctx.escapeHtml(node.result)}</div>` : ""}
++          <div class="mm-studio-note">Kuota memakai akun Muse kamu sendiri. Hasil tiap langkah tersimpan, bisa dilanjut dari langkah terakhir.</div>
++        </aside>
++      </div>`}
 +    </div>
 +  </div>`;
 +}
@@ -43089,6 +43230,14 @@ index 0000000..5e17154
 +  desktopTabs: [studioTab],
 +  bindEvents(ctx) {
 +    latestStudioCtx = ctx;
++    document.querySelectorAll<HTMLElement>("[data-mm-studio-section]").forEach((el) =>
++      el.addEventListener("click", () => {
++        studioSection = (el.dataset.mmStudioSection as StudioSection) || "beranda";
++        (latestStudioCtx ?? ctx).rerender();
++      })
++    );
++    document.querySelector<HTMLButtonElement>("[data-mm-studio-open-split]")
++      ?.addEventListener("click", () => (latestStudioCtx ?? ctx).setActiveTab("multimora-split"));
 +    document
 +      .querySelectorAll<HTMLElement>("[data-mm-studio-node]")
 +      .forEach((el) =>
@@ -43104,6 +43253,7 @@ index 0000000..5e17154
 +        btn.addEventListener("click", () => {
 +          const next = freshState(btn.dataset.mmStudioTemplate || "vertikal");
 +          Object.assign(studio, next);
++          studioSection = "kanvas";
 +          showBudget = false;
 +          saveStudio();
 +          (latestStudioCtx ?? ctx).rerender();
@@ -43146,6 +43296,7 @@ index 0000000..5e17154
 +    document
 +      .querySelector<HTMLButtonElement>("[data-mm-studio-budget]")
 +      ?.addEventListener("click", () => {
++        studioSection = "kanvas";
 +        showBudget = true;
 +        (latestStudioCtx ?? ctx).rerender();
 +      });
