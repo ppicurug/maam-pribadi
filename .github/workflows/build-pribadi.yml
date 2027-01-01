@@ -86,7 +86,7 @@ jobs:
           if-no-files-found: error
 
   android:
-    name: Android debug APK (arm64)
+    name: Android release APK (arm64)
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
@@ -186,13 +186,13 @@ jobs:
               )
           p.write_text(txt, encoding="utf-8")
           PY
-      - name: Build debug APK (installable test build)
+      - name: Build release APK (tes keyboard freeze, 1 Jan 2027)
         run: |
           cd app
-          npm run tauri -- android build --debug --apk --target aarch64 --ci
-          debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
-          : "${debug_apk:?Missing debug APK}"
-          cp "$debug_apk" "$RUNNER_TEMP/multimora-unsigned.apk"
+          npm run tauri -- android build --apk --target aarch64 --ci
+          release_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*-unsigned.apk' | head -n 1)
+          : "${release_apk:?Missing unsigned release APK}"
+          cp "$release_apk" "$RUNNER_TEMP/multimora-unsigned.apk"
       - name: Tanda tangani APK dengan kunci tetap Multimora
         env:
           MULTIMORA_KEYSTORE_BASE64: ${{ secrets.MULTIMORA_KEYSTORE_BASE64 }}
@@ -208,14 +208,14 @@ jobs:
             --ks-key-alias multimora \
             --ks-pass env:MULTIMORA_KEYSTORE_PASSWORD \
             --key-pass env:MULTIMORA_KEYSTORE_PASSWORD \
-            --out "$RUNNER_TEMP/multimora-debug.apk" \
+            --out "$RUNNER_TEMP/multimora-release.apk" \
             "$RUNNER_TEMP/multimora-aligned.apk"
           rm -f "$RUNNER_TEMP/multimora.keystore"
-          "$build_tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/multimora-debug.apk"
+          "$build_tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/multimora-release.apk"
       - uses: actions/upload-artifact@v7
         with:
-          name: multimora-android-debug-apk
-          path: ${{ runner.temp }}/multimora-debug.apk
+          name: multimora-android-release-apk
+          path: ${{ runner.temp }}/multimora-release.apk
           if-no-files-found: error
 
   macos:
@@ -421,7 +421,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: multimora-android-debug-apk
+          name: multimora-android-release-apk
           path: dist/android
       - uses: actions/download-artifact@v7
         with:
