@@ -42029,10 +42029,10 @@ index d9b369f..0d1ff0b 100644
  }
 diff --git a/src/extensions/local/index.ts b/src/extensions/local/index.ts
 new file mode 100644
-index 0000000..f3e1a74
+index 0000000..0048a41
 --- /dev/null
 +++ b/src/extensions/local/index.ts
-@@ -0,0 +1,393 @@
+@@ -0,0 +1,422 @@
 +// Multimora: Ruang Kerja Terpisah (Split Workspace versi kita).
 +// Panel akun memakai webview native tambahan dari host Rust
 +// (set_extra_desktop_webviews); panel grup menampilkan ringkasan pesan.
@@ -42137,7 +42137,7 @@ index 0000000..f3e1a74
 +  const [, providerId, uuid] = target.split(":");
 +  const acc = ctx.snapshot.accounts.find((a) => a.providerId === providerId && a.uuid === uuid);
 +  if (!acc) return "—";
-+  return acc.lightweightChat ? "Direct" : "Web";
++  return acc.lightweightChat ? "Langsung" : "Web";
 +}
 +
 +function renderPanel(ctx: DesktopExtensionContext, index: number): string {
@@ -42175,7 +42175,7 @@ index 0000000..f3e1a74
 +        <select class="mm-split-select" data-mm-panel-target="${index}" aria-label="Akun panel ${index + 1}">
 +          ${accountOptions(ctx, panel.target)}
 +        </select>
-+        <span class="mm-split-mode" title="Mode akun panel ini">${panelModeLabel(ctx, panel.target)}</span>
++        ${panel.target.startsWith("acc:") ? `<button class="mm-split-mode mm-split-mode-btn" data-mm-panel-mode="${index}" title="Ganti mode akun panel ini: Langsung / Web" aria-label="Ganti mode akun panel ${index + 1}" type="button">${panelModeLabel(ctx, panel.target)}</button>` : `<span class="mm-split-mode" title="Mode akun panel ini">${panelModeLabel(ctx, panel.target)}</span>`}
 +        <button class="mm-split-refresh" data-mm-panel-refresh="${index}" title="Refresh panel ini" aria-label="Refresh panel ${index + 1}" type="button">↻</button>
 +      </header>
 +      <div class="mm-split-panel-body">${body}</div>
@@ -42196,7 +42196,7 @@ index 0000000..f3e1a74
 +      .mm-split-wrap.narrow .mm-split-grid.layout-2{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 +      .mm-split-panel{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%;border:1px solid var(--wx-border,#ddd);border-radius:14px;overflow:hidden;background:var(--wx-card-bg,#fff)}
 +      .mm-split-panel-head{display:flex;gap:6px;padding:7px;border-bottom:1px solid var(--wx-border,#eee)}
-+      .mm-split-select{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--wx-border,#ddd);background:transparent;color:inherit;font-size:13px}.mm-split-zoom{padding:5px 6px;border-radius:8px;border:1px solid var(--wx-border,#ddd);background:transparent;color:inherit;font-size:13px}.mm-split-mode{flex:0 0 auto;align-self:center;padding:3px 9px;border-radius:999px;border:1px solid var(--wx-border,#ddd);font-size:11px;font-weight:700;color:var(--wx-text-sub,#64748b)}.mm-split-refresh{flex:0 0 auto;border:1px solid var(--wx-border,#ddd);background:transparent;border-radius:8px;padding:4px 10px;cursor:pointer;color:inherit;font-size:15px;line-height:1}
++      .mm-split-select{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--wx-border,#ddd);background:transparent;color:inherit;font-size:13px}.mm-split-zoom{padding:5px 6px;border-radius:8px;border:1px solid var(--wx-border,#ddd);background:transparent;color:inherit;font-size:13px}.mm-split-mode{flex:0 0 auto;align-self:center;padding:3px 9px;border-radius:999px;border:1px solid var(--wx-border,#ddd);font-size:11px;font-weight:700;color:var(--wx-text-sub,#64748b)}.mm-split-mode-btn{cursor:pointer;background:transparent;font-family:inherit}.mm-split-mode-btn:hover{color:inherit;border-color:var(--primary,#2563eb)}.mm-split-refresh{flex:0 0 auto;border:1px solid var(--wx-border,#ddd);background:transparent;border-radius:8px;padding:4px 10px;cursor:pointer;color:inherit;font-size:15px;line-height:1}
 +      .mm-split-panel-body{flex:1;min-height:0;position:relative}
 +      .mm-split-webview-slot{position:absolute;inset:0}
 +      .mm-split-empty{padding:18px;color:var(--wx-text-sub,#64748b);font-size:13px}
@@ -42406,6 +42406,35 @@ index 0000000..f3e1a74
 +        saveState();
 +        lastSyncSignature = "";
 +        syncExtraWebviews(latestCtx ?? ctx);
++      })
++    );
++    document.querySelectorAll<HTMLButtonElement>("[data-mm-panel-mode]").forEach((btn) =>
++      btn.addEventListener("click", () => {
++        const index = Number(btn.dataset.mmPanelMode);
++        const target = state.panels[index]?.target ?? "";
++        if (!target.startsWith("acc:")) return;
++        const [, providerId, uuid] = target.split(":");
++        const acc = (latestCtx ?? ctx).snapshot.accounts.find(
++          (a) => a.providerId === providerId && a.uuid === uuid
++        );
++        if (!acc) return;
++        btn.disabled = true;
++        // Mode akun berubah beneran lewat perintah host yang sama
++        // dengan toggle di daftar akun; snapshot baru di-emit backend
++        // sehingga panel render ulang (Web = webview hidup,
++        // Langsung = mode protokol ringan).
++        void invoke("set_account_lightweight_chat", {
++          providerId,
++          uuid,
++          enabled: !acc.lightweightChat,
++        })
++          .then(() => {
++            lastSyncSignature = "";
++          })
++          .catch((err) => {
++            btn.disabled = false;
++            (latestCtx ?? ctx).showToast(String(err));
++          });
 +      })
 +    );
 +    document.querySelectorAll<HTMLButtonElement>("[data-mm-panel-refresh]").forEach((btn) =>
@@ -47897,7 +47926,7 @@ index 7bab0cf..b5d5f9b 100644
                  .join("")}
              </div>`
 diff --git a/src/styles.css b/src/styles.css
-index 23994e6..38b17ec 100644
+index 23994e6..eee9467 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -1217,40 +1217,65 @@ body,
@@ -48141,7 +48170,27 @@ index 23994e6..38b17ec 100644
    border-color: var(--glass-border);
  }
  
-@@ -16154,7 +16143,10 @@ body.wx-col-resizing * {
+@@ -14531,7 +14520,18 @@ body.wx-col-resizing * {
+   padding: 10px 12px;
+   border-radius: 12px;
+   border: 1px solid var(--border);
+-  background: rgba(127, 127, 127, 0.04);
++  /* Multimora: latar rata panel modal, jangan belang gelap. */
++  background: transparent;
++}
++
++/* Multimora: kartu Pengaturan Tampilan latarnya rata dengan panel.
++   Baris setting-row di dalam appearance-section (Ruang Kerja
++   Terpisah, Kurangi Gerakan, Mode Performa) memakai --stage-bg
++   yang jauh lebih gelap dari panel modal, jadi kelihatan belang
++   hitam; Avatar Saya ikut disamakan lewat latar section. */
++.appearance-section .setting-row {
++  background: transparent;
++  border-color: transparent;
+ }
+ 
+ .appearance-row-head {
+@@ -16154,7 +16154,10 @@ body.wx-col-resizing * {
    margin: 0;
    overflow-y: auto;
    border-radius: 24px 24px 0 0;
@@ -48153,7 +48202,7 @@ index 23994e6..38b17ec 100644
    border: 1px solid var(--glass-border);
    border-bottom: none;
    box-shadow: var(--glass-modal-shadow);
-@@ -16172,12 +16164,17 @@ body.wx-col-resizing * {
+@@ -16172,12 +16175,17 @@ body.wx-col-resizing * {
  :root[data-platform="android"] .wx-mobile .mobile-quick-menu {
    backdrop-filter: none !important;
    -webkit-backdrop-filter: none !important;
@@ -48173,7 +48222,7 @@ index 23994e6..38b17ec 100644
  }
  
  .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card::before {
-@@ -16205,9 +16202,13 @@ body.wx-col-resizing * {
+@@ -16205,9 +16213,13 @@ body.wx-col-resizing * {
  }
  
  .wx-mobile .mobile-quick-menu {
@@ -48188,7 +48237,7 @@ index 23994e6..38b17ec 100644
    padding: 6px;
    box-shadow: var(--glass-modal-shadow);
    backdrop-filter: blur(var(--lg-mob-blur)) saturate(170%);
-@@ -16249,7 +16250,11 @@ body.wx-col-resizing * {
+@@ -16249,7 +16261,11 @@ body.wx-col-resizing * {
  :root[data-perf-mode="true"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
    backdrop-filter: none !important;
    -webkit-backdrop-filter: none !important;
@@ -48201,7 +48250,7 @@ index 23994e6..38b17ec 100644
  }
  
  .wx-desktop .wx-split-social-pane {
-@@ -16969,6 +16974,74 @@ body.wx-split-dragging {
+@@ -16969,6 +16985,74 @@ body.wx-split-dragging {
    color: #f472b6;
  }
  
@@ -48276,7 +48325,7 @@ index 23994e6..38b17ec 100644
  .thanks-modal-card,
  .wx-desktop > .inline-modal .thanks-modal-card {
    width: min(640px, calc(100vw - 48px));
-@@ -17008,35 +17081,40 @@ body.wx-split-dragging {
+@@ -17008,35 +17092,40 @@ body.wx-split-dragging {
    border-radius: 999px;
  }
  
@@ -48326,7 +48375,7 @@ index 23994e6..38b17ec 100644
    color: #60a5fa;
  }
  
-@@ -17084,22 +17162,26 @@ body.wx-split-dragging {
+@@ -17084,22 +17173,26 @@ body.wx-split-dragging {
    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
  }
  
