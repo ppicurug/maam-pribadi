@@ -42029,10 +42029,10 @@ index d9b369f..0d1ff0b 100644
  }
 diff --git a/src/extensions/local/index.ts b/src/extensions/local/index.ts
 new file mode 100644
-index 0000000..0048a41
+index 0000000..a6d0502
 --- /dev/null
 +++ b/src/extensions/local/index.ts
-@@ -0,0 +1,422 @@
+@@ -0,0 +1,425 @@
 +// Multimora: Ruang Kerja Terpisah (Split Workspace versi kita).
 +// Panel akun memakai webview native tambahan dari host Rust
 +// (set_extra_desktop_webviews); panel grup menampilkan ringkasan pesan.
@@ -42042,6 +42042,7 @@ index 0000000..0048a41
 +  DesktopExtensionContext,
 +  DesktopExtensionTab,
 +} from "../index";
++import studioExtension from "./studio";
 +
 +const TAB_ID = "multimora-split";
 +const STORAGE_KEY = "multimora_split_workspace_v1";
@@ -42454,7 +42455,755 @@ index 0000000..0048a41
 +  },
 +};
 +
-+export default extension;
++// Urutan penting: tab split harus pertama (host mencari tab pertama
++// dengan renderSplitStage buat mode Pisah); Creative Studio sesudahnya.
++export default [extension, studioExtension];
+diff --git a/src/extensions/local/studio.ts b/src/extensions/local/studio.ts
+new file mode 100644
+index 0000000..5e17154
+--- /dev/null
++++ b/src/extensions/local/studio.ts
+@@ -0,0 +1,740 @@
++// Multimora: Creative Studio tahap pertama (Beta).
++// Kanvas node pola percobaan Diehao 31 Des 2026, versi kita:
++// Text setup -> Image reference (kandidat + Use) -> Lock character ->
++// tiga Video shot -> Export. Node teks/gambar dikerjakan beneran lewat
++// direct chat agent terpilih (send_direct_message), hasil tersimpan per
++// langkah di localStorage. Kotak video jujur: generate video mentok
++// batas wilayah di akun pengguna (percobaan 31 Des, termasuk VPN),
++// jadi node video menghasilkan paket prompt siap jalur produksi,
++// bukan janji klip jadi.
++import { invoke } from "@tauri-apps/api/core";
++import type {
++  DesktopExtension,
++  DesktopExtensionContext,
++  DesktopExtensionTab,
++} from "../index";
++import type { ManagerSnapshot } from "../../types";
++
++const STUDIO_TAB_ID = "multimora-creative-studio";
++const STUDIO_STORAGE_KEY = "multimora_creative_studio_v1";
++
++type NodeKind = "text" | "image" | "lock" | "video" | "export";
++type NodeStatus =
++  | "siap"
++  | "jalan"
++  | "pilih"
++  | "selesai"
++  | "menunggu"
++  | "paket"
++  | "gagal";
++
++interface StudioCandidate {
++  url: string;
++  label: string;
++}
++
++interface StudioNode {
++  id: string;
++  kind: NodeKind;
++  title: string;
++  prompt: string;
++  account: string; // "auto" | "<providerId>:<uuid>"
++  status: NodeStatus;
++  result: string;
++  candidates: StudioCandidate[];
++  picked: number; // indeks kandidat terkunci, -1 belum
++  error: string;
++  ranBy: string;
++  updatedAtMs: number;
++}
++
++interface StudioState {
++  template: string;
++  projectName: string;
++  ratio: string;
++  durationSec: number;
++  budgetMax: number;
++  version: number;
++  selectedId: string;
++  nodes: StudioNode[];
++}
++
++let showBudget = false;
++let studioRunning = false;
++let latestStudioCtx: DesktopExtensionContext | null = null;
++
++function makeNode(
++  id: string,
++  kind: NodeKind,
++  title: string,
++  prompt: string
++): StudioNode {
++  return {
++    id,
++    kind,
++    title,
++    prompt,
++    account: "auto",
++    status: kind === "lock" || kind === "export" ? "menunggu" : "siap",
++    result: "",
++    candidates: [],
++    picked: -1,
++    error: "",
++    ranBy: "",
++    updatedAtMs: 0,
++  };
++}
++
++function templateNodes(template: string): { name: string; ratio: string; nodes: StudioNode[] } {
++  const ratio = template === "horizontal" || template === "film" ? "16:9" : "9:16";
++  const orient = ratio === "9:16" ? "vertikal 9:16" : "horizontal 16:9";
++  if (template === "kosong") {
++    return {
++      name: "Kanvas Kosong",
++      ratio: "9:16",
++      nodes: [
++        makeNode("text", "text", "Setup Karakter & Adegan", ""),
++        makeNode("image", "image", "Referensi Karakter", ""),
++        makeNode("lock", "lock", "Kunci Referensi Karakter", ""),
++        makeNode("video1", "video", "Adegan 1", ""),
++        makeNode("export", "export", "Ekspor Final", ""),
++      ],
++    };
++  }
++  const name =
++    template === "horizontal"
++      ? "Eko di Sawah — Horizontal 16:9"
++      : template === "film"
++        ? "Film Pendek — Naskah ke Ekspor"
++        : "Eko di Sawah — Vertikal 30 Detik";
++  return {
++    name,
++    ratio,
++    nodes: [
++      makeNode(
++        "text",
++        "text",
++        "Setup Karakter & Adegan",
++        `Character & scene: Eko, a cute friendly yellow excavator with big expressive eyes on the cab window and a smiling mouth on the front body, no arms and no hands, in a bright green rice field in Indonesia under a clear blue sky, colorful cartoon style for kids, ${orient}. Tulis setup singkatnya dalam Bahasa Indonesia.`
++      ),
++      makeNode(
++        "image",
++        "image",
++        "Referensi Karakter",
++        `${orient === "vertikal 9:16" ? "Vertical 9:16" : "Horizontal 16:9"} colorful cartoon character reference: Eko the cute yellow excavator with big expressive eyes on the cab window and a smiling mouth, no arms, no hands, full body view in a bright green Indonesian rice field, clear blue sky, kids animation style. Buatkan 2 kandidat gambar.`
++      ),
++      makeNode("lock", "lock", "Kunci Referensi Karakter", ""),
++      makeNode(
++        "video1",
++        "video",
++        "Adegan 1 — Jalan Maju (0–10 dtk)",
++        `Based on the locked character frame, 10s ${orient} shot: Eko the yellow excavator rolls slowly forward along a rice field path toward camera, bucket arm raised high, eyes blinking happily, bright morning light, colorful kids cartoon style`
++      ),
++      makeNode(
++        "video2",
++        "video",
++        "Adegan 2 — Gali Tanah (10–20 dtk)",
++        `Keep the same Eko character and rice field, 10s ${orient} shot: Eko digs a scoop of soil with his bucket arm and lifts it high, soil sparkling in sunlight, proud happy expression, smooth continuous motion, colorful kids cartoon style`
++      ),
++      makeNode(
++        "video3",
++        "video",
++        "Adegan 3 — Tuang & Senyum (20–30 dtk)",
++        `Keep the same Eko character and rice field, 10s ${orient} finale shot: Eko pours the soil into a neat pile, spins his cab happily toward camera with a big smile, golden sunset light, freeze on his cheerful face, colorful kids cartoon style`
++      ),
++      makeNode("export", "export", "Ekspor Final 30 Detik", ""),
++    ],
++  };
++}
++
++function freshState(template: string): StudioState {
++  const t = templateNodes(template);
++  return {
++    template,
++    projectName: t.name,
++    ratio: t.ratio,
++    durationSec: 10,
++    budgetMax: 10,
++    version: 1,
++    selectedId: t.nodes[1]?.id ?? t.nodes[0].id,
++    nodes: t.nodes,
++  };
++}
++
++function loadStudioState(): StudioState {
++  try {
++    const raw = JSON.parse(
++      localStorage.getItem(STUDIO_STORAGE_KEY) || "null"
++    ) as StudioState | null;
++    if (raw && Array.isArray(raw.nodes) && raw.nodes.length > 0) return raw;
++  } catch {}
++  return freshState("vertikal");
++}
++
++const studio: StudioState = loadStudioState();
++
++function saveStudio(): void {
++  studio.version += 1;
++  try {
++    localStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify(studio));
++  } catch {}
++}
++
++function selectedNode(): StudioNode {
++  return studio.nodes.find((n) => n.id === studio.selectedId) ?? studio.nodes[0];
++}
++
++const KIND_LABEL: Record<NodeKind, string> = {
++  text: "Teks",
++  image: "Gambar",
++  lock: "Pilih",
++  video: "Video",
++  export: "Ekspor",
++};
++
++const STATUS_LABEL: Record<NodeStatus, string> = {
++  siap: "Siap",
++  jalan: "Berjalan…",
++  pilih: "Pilih kandidat",
++  selesai: "Selesai",
++  menunggu: "Menunggu",
++  paket: "Paket prompt siap",
++  gagal: "Gagal",
++};
++
++const STUDIO_CSS = `
++.mm-studio-wrap{display:flex;flex-direction:column;flex:1;height:100%;min-height:0;width:100%;box-sizing:border-box;padding:10px;gap:10px;overflow:hidden}
++.mm-studio-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 0 auto}
++.mm-studio-title{font-weight:700;font-size:15px}
++.mm-studio-badge{font-size:11px;border:1px solid var(--wx-border,#ddd);border-radius:999px;padding:3px 9px;color:var(--wx-text-sub,#64748b)}
++.mm-studio-btn{border:1px solid var(--wx-border,#ddd);background:transparent;border-radius:8px;padding:5px 12px;cursor:pointer;color:inherit;font-size:13px}
++.mm-studio-btn.active{background:#0f8b68;color:#fff;border-color:transparent}
++.mm-studio-btn.primary{background:#0f8b68;color:#fff;border-color:transparent;font-weight:700}
++.mm-studio-btn:disabled{opacity:.5;cursor:default}
++.mm-studio-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;flex:1;min-height:0}
++.mm-studio-canvas{overflow:auto;border:1px dashed var(--wx-border,#ddd);border-radius:14px;padding:14px;background-image:radial-gradient(var(--wx-border,#ddd) 1px,transparent 1px);background-size:24px 24px}
++.mm-studio-flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
++.mm-studio-node{border:1px solid var(--wx-border,#ddd);border-radius:14px;padding:12px;cursor:pointer;background:var(--wx-card-bg,#fff);min-width:0}
++.mm-studio-node.sel{outline:2px solid #c9a227}
++.mm-studio-node.video{border-color:#c9a227}
++.mm-studio-node.export{border-color:#0f8b68}
++.mm-studio-kind{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#0f8b68}
++.mm-studio-node.video .mm-studio-kind{color:#a8841a}
++.mm-studio-status{float:right;font-size:10px;border:1px solid var(--wx-border,#ddd);border-radius:999px;padding:2px 8px;color:var(--wx-text-sub,#64748b)}
++.mm-studio-node b{display:block;margin:5px 0;font-size:13px}
++.mm-studio-node p{margin:0;font-size:12px;line-height:1.45;color:var(--wx-text-sub,#64748b);white-space:pre-wrap;word-break:break-word;max-height:96px;overflow:hidden}
++.mm-studio-cands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
++.mm-studio-cand{border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--wx-border,#eee);text-align:center}
++.mm-studio-cand.pick{border-color:#c9a227}
++.mm-studio-cand img{width:100%;height:110px;object-fit:cover;display:block}
++.mm-studio-cand button{width:100%;border:0;background:#0f8b68;color:#fff;padding:5px;cursor:pointer;font-weight:700;font-size:12px}
++.mm-studio-side{overflow:auto;border:1px solid var(--wx-border,#ddd);border-radius:14px;padding:14px;background:var(--wx-card-bg,#fff)}
++.mm-studio-side label{font-size:12px;color:var(--wx-text-sub,#64748b);display:block;margin:12px 0 5px}
++.mm-studio-side textarea,.mm-studio-side select,.mm-studio-side input{width:100%;box-sizing:border-box;border:1px solid var(--wx-border,#ddd);border-radius:8px;padding:8px;background:transparent;color:inherit;font-size:13px}
++.mm-studio-side textarea{min-height:110px;resize:vertical}
++.mm-studio-note{font-size:12px;line-height:1.5;border:1px solid #c9a227;border-radius:10px;padding:10px;margin-top:12px}
++.mm-studio-result{font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;border:1px solid var(--wx-border,#ddd);border-radius:10px;padding:10px;margin-top:10px;max-height:260px;overflow:auto}
++.mm-studio-budget{border:1px solid #0f8b68;border-radius:14px;padding:14px;background:var(--wx-card-bg,#fff);flex:0 0 auto}
++.mm-studio-budget li{margin:5px 0;font-size:13px}
++`;
++
++function ensureStudioStyles(): void {
++  const existing = document.getElementById("mm-studio-styles");
++  if (existing) {
++    if (existing.textContent !== STUDIO_CSS) existing.textContent = STUDIO_CSS;
++    return;
++  }
++  const el = document.createElement("style");
++  el.id = "mm-studio-styles";
++  el.textContent = STUDIO_CSS;
++  document.head.appendChild(el);
++}
++
++function accountOptions(ctx: DesktopExtensionContext, current: string): string {
++  const opts = ctx.snapshot.accounts
++    .filter((a) => a.authState !== "logged_out")
++    .map((a) => {
++      const value = `${a.providerId}:${a.uuid}`;
++      const mode = a.lightweightChat ? "Langsung" : "Web";
++      return `<option value="${ctx.escapeHtml(value)}"${value === current ? " selected" : ""}>${ctx.escapeHtml(a.alias)} (${mode})</option>`;
++    })
++    .join("");
++  return `<option value="auto"${current === "auto" ? " selected" : ""}>Auto-match — akun online kuota paling siap</option>${opts}`;
++}
++
++function renderNode(ctx: DesktopExtensionContext, node: StudioNode): string {
++  const cands =
++    node.kind === "image" && node.candidates.length > 0
++      ? `<div class="mm-studio-cands">${node.candidates
++          .map(
++            (c, i) => `<div class="mm-studio-cand${node.picked === i ? " pick" : ""}">
++              ${c.url ? `<img src="${ctx.escapeHtml(c.url)}" alt="Kandidat ${i + 1}">` : ""}
++              <button type="button" data-mm-studio-use="${i}">Use #${i + 1}${node.picked === i ? " ✓ terkunci" : ""}</button>
++            </div>`
++          )
++          .join("")}</div>`
++      : "";
++  const preview =
++    node.result && node.kind !== "image"
++      ? `<p style="margin-top:8px">${ctx.escapeHtml(node.result.slice(0, 280))}</p>`
++      : node.prompt
++        ? `<p>${ctx.escapeHtml(node.prompt.slice(0, 220))}</p>`
++        : `<p>Belum diisi. Klik node ini, tulis prompt di panel kanan.</p>`;
++  return `<section class="mm-studio-node ${node.kind}${node.id === studio.selectedId ? " sel" : ""}" data-mm-studio-node="${ctx.escapeHtml(node.id)}">
++    <span class="mm-studio-status">${STATUS_LABEL[node.status]}</span>
++    <span class="mm-studio-kind">${KIND_LABEL[node.kind]}</span>
++    <b>${ctx.escapeHtml(node.title)}</b>
++    ${preview}
++    ${node.ranBy ? `<p style="margin-top:6px">Dikerjakan: ${ctx.escapeHtml(node.ranBy)}</p>` : ""}
++    ${node.error ? `<p style="margin-top:6px">${ctx.escapeHtml(node.error)}</p>` : ""}
++    ${cands}
++  </section>`;
++}
++
++function budgetCounts(): { nodes: number; text: number; image: number; video: number; requests: number } {
++  const text = studio.nodes.filter((n) => n.kind === "text").length;
++  const image = studio.nodes.filter((n) => n.kind === "image").length;
++  const video = studio.nodes.filter((n) => n.kind === "video").length;
++  // Node video tidak mengirim permintaan (paket prompt), jadi yang
++  // dihitung ke kuota hanya teks + gambar.
++  return { nodes: studio.nodes.length, text, image, video, requests: text + image };
++}
++
++function renderStudio(ctx: DesktopExtensionContext): string {
++  latestStudioCtx = ctx;
++  ensureStudioStyles();
++  const node = selectedNode();
++  const counts = budgetCounts();
++  const templates: Array<[string, string]> = [
++    ["vertikal", "Vertikal 30 Detik"],
++    ["horizontal", "Horizontal 16:9"],
++    ["film", "Film Pendek"],
++    ["kosong", "Kanvas Kosong"],
++  ];
++  return `<div class="mm-studio-wrap">
++    <div class="mm-studio-toolbar">
++      <span class="mm-studio-title">Creative Studio</span>
++      <span class="mm-studio-badge">${ctx.escapeHtml(studio.projectName)}</span>
++      <span class="mm-studio-badge">${ctx.escapeHtml(studio.ratio)}</span>
++      <span class="mm-studio-badge">Tersimpan v${studio.version}</span>
++      <span style="flex:1"></span>
++      ${templates
++        .map(
++          ([id, label]) =>
++            `<button type="button" class="mm-studio-btn${studio.template === id ? " active" : ""}" data-mm-studio-template="${id}">${label}</button>`
++        )
++        .join("")}
++      <button type="button" class="mm-studio-btn primary" data-mm-studio-budget ${studioRunning ? "disabled" : ""}>Cek Anggaran &amp; Jalankan</button>
++    </div>
++    ${
++      showBudget
++        ? `<div class="mm-studio-budget"><b>Cek Anggaran Kuota</b>
++      <ul>
++        <li>Node: <b>${counts.nodes}</b></li>
++        <li>Perkiraan permintaan ke akun Muse kamu: <b>${counts.requests}</b> (Teks ${counts.text} • Gambar ${counts.image} • Video ${counts.video} jadi paket prompt, tanpa permintaan)</li>
++        <li>Gerbang pilihan manual: Referensi Karakter, Kunci Referensi</li>
++        <li>Batas maksimal run ini: <b>${studio.budgetMax} permintaan</b> — kalau proses muter-muter, berhenti sendiri sebelum kuota habis.</li>
++        <li>Generate video mentok batas wilayah di akun yang kehalang; node video menghasilkan paket prompt siap jalur produksi, bukan klip jadi.</li>
++      </ul>
++      <div style="display:flex;gap:8px;justify-content:flex-end">
++        <button type="button" class="mm-studio-btn" data-mm-studio-budget-cancel>Batal</button>
++        <button type="button" class="mm-studio-btn primary" data-mm-studio-run-all>Mulai Jalan</button>
++      </div></div>`
++        : ""
++    }
++    <div class="mm-studio-body">
++      <div class="mm-studio-canvas"><div class="mm-studio-flow">
++        ${studio.nodes.map((n) => renderNode(ctx, n)).join("")}
++      </div>
++      <div class="mm-studio-note">Catatan jujur: generate video di akun yang kehalang wilayah gagal pada percobaan 31 Des, termasuk VPN. Node video di sini menghasilkan paket prompt + referensi terkunci buat jalur produksi yang memang bisa, statusnya ditampilkan apa adanya.</div>
++      </div>
++      <aside class="mm-studio-side">
++        <span class="mm-studio-kind">${KIND_LABEL[node.kind]}</span>
++        <b style="display:block;margin:5px 0">${ctx.escapeHtml(node.title)}</b>
++        <span class="mm-studio-badge">${STATUS_LABEL[node.status]}</span>
++        <label for="mm-studio-prompt">Prompt / Instruksi</label>
++        <textarea id="mm-studio-prompt" data-mm-studio-prompt>${ctx.escapeHtml(node.prompt)}</textarea>
++        <label>Model / Akun</label>
++        <select data-mm-studio-account>${accountOptions(ctx, node.account)}</select>
++        <label>Rasio</label>
++        <select data-mm-studio-ratio>${["9:16", "16:9", "1:1"]
++          .map((r) => `<option value="${r}"${r === studio.ratio ? " selected" : ""}>${r}</option>`)
++          .join("")}</select>
++        <label>Durasi video per adegan (detik)</label>
++        <select data-mm-studio-duration>${[5, 10, 15]
++          .map((d) => `<option value="${d}"${d === studio.durationSec ? " selected" : ""}>${d} detik</option>`)
++          .join("")}</select>
++        <label>Batas maksimal permintaan per run</label>
++        <input type="number" min="1" max="50" value="${studio.budgetMax}" data-mm-studio-budget-max>
++        <button type="button" class="mm-studio-btn primary" style="width:100%;margin-top:14px" data-mm-studio-run-node ${studioRunning ? "disabled" : ""}>Jalankan Node Ini</button>
++        ${
++          node.kind === "export"
++            ? `<button type="button" class="mm-studio-btn" style="width:100%;margin-top:8px" data-mm-studio-download>Unduh Paket Ekspor (.md)</button>`
++            : ""
++        }
++        ${node.error ? `<div class="mm-studio-note">${ctx.escapeHtml(node.error)}</div>` : ""}
++        ${node.result ? `<div class="mm-studio-result">${ctx.escapeHtml(node.result)}</div>` : ""}
++        <div class="mm-studio-note">Kuota memakai akun Muse kamu sendiri. Hasil tiap langkah tersimpan, bisa dilanjut dari langkah terakhir.</div>
++      </aside>
++    </div>
++  </div>`;
++}
++
++function pickAccount(
++  ctx: DesktopExtensionContext,
++  node: StudioNode
++): { providerId: string; uuid: string; alias: string } | null {
++  const accounts = ctx.snapshot.accounts.filter((a) => a.authState !== "logged_out");
++  if (node.account !== "auto") {
++    const [providerId, uuid] = node.account.split(":");
++    const acc = accounts.find((a) => a.providerId === providerId && a.uuid === uuid);
++    if (acc) return { providerId: acc.providerId, uuid: acc.uuid, alias: acc.alias };
++  }
++  // Auto-match: utamakan mode Langsung (direct chat jalan), lalu kuota
++  // terpakai paling rendah.
++  const sorted = [...accounts].sort((a, b) => {
++    const direct = Number(Boolean(b.lightweightChat)) - Number(Boolean(a.lightweightChat));
++    if (direct !== 0) return direct;
++    return (a.quotaPercent ?? 0) - (b.quotaPercent ?? 0);
++  });
++  const acc = sorted[0];
++  return acc ? { providerId: acc.providerId, uuid: acc.uuid, alias: acc.alias } : null;
++}
++
++function lastAssistantResult(
++  snapshot: ManagerSnapshot,
++  providerId: string,
++  uuid: string,
++  sinceMs: number
++): { text: string; candidates: StudioCandidate[] } {
++  const chat = (snapshot.cueDirectChats ?? []).find(
++    (c) => (c.providerId ?? "cue") === providerId && c.accountUuid === uuid
++  );
++  const msgs = (chat?.messages ?? []).filter(
++    (m) => m.role === "assistant" && m.createdAtMs >= sinceMs - 5000
++  );
++  const last = msgs[msgs.length - 1];
++  if (!last) return { text: "", candidates: [] };
++  const candidates = (last.media ?? [])
++    .filter((m) => m.kind === "image" && m.url)
++    .map((m, i) => ({ url: m.url, label: m.name || `Kandidat ${i + 1}` }));
++  return { text: (last.content || "").trim(), candidates };
++}
++
++async function runNode(ctx: DesktopExtensionContext, node: StudioNode): Promise<boolean> {
++  node.error = "";
++  if (node.kind === "lock") {
++    const image = studio.nodes.find((n) => n.kind === "image");
++    if (!image || image.picked < 0) {
++      node.status = "menunggu";
++      node.error = "Pilih dulu kandidat gambar dengan tombol Use, baru referensi bisa dikunci.";
++      saveStudio();
++      ctx.rerender();
++      return false;
++    }
++    node.status = "selesai";
++    node.result = `Referensi terkunci: kandidat #${image.picked + 1} dari node Referensi Karakter. Semua adegan memakai patokan ini.`;
++    saveStudio();
++    ctx.rerender();
++    return true;
++  }
++  if (node.kind === "video") {
++    const image = studio.nodes.find((n) => n.kind === "image");
++    const ref =
++      image && image.picked >= 0
++        ? `Referensi terkunci: kandidat #${image.picked + 1}${image.candidates[image.picked]?.url ? ` (${image.candidates[image.picked].url})` : ""}`
++        : "Referensi belum dikunci — pilih kandidat gambar dulu.";
++    node.status = "paket";
++    node.result = [
++      `PAKET PROMPT VIDEO — ${node.title}`,
++      `Rasio ${studio.ratio} • Durasi ${studio.durationSec} detik`,
++      ref,
++      "",
++      node.prompt,
++      "",
++      "Status jujur: generate video dari akun yang kehalang wilayah gagal (percobaan 31 Des, termasuk VPN). Paket ini siap dikirim ke jalur produksi yang bisa: agent Luar login VPN / direct chat agent yang jatah videonya jalan.",
++    ].join("\n");
++    node.updatedAtMs = Date.now();
++    saveStudio();
++    ctx.rerender();
++    return true;
++  }
++  if (node.kind === "export") {
++    node.status = "selesai";
++    node.result = exportPackage();
++    node.updatedAtMs = Date.now();
++    saveStudio();
++    ctx.rerender();
++    return true;
++  }
++  // Node teks/gambar: jalan beneran lewat direct chat agent terpilih.
++  if (!node.prompt.trim()) {
++    node.status = "gagal";
++    node.error = "Prompt masih kosong. Isi dulu di panel kanan.";
++    saveStudio();
++    ctx.rerender();
++    return false;
++  }
++  const acc = pickAccount(ctx, node);
++  if (!acc) {
++    node.status = "gagal";
++    node.error = "Tidak ada akun online yang bisa mengerjakan node ini.";
++    saveStudio();
++    ctx.rerender();
++    return false;
++  }
++  node.status = "jalan";
++  node.ranBy = acc.alias;
++  saveStudio();
++  ctx.rerender();
++  const startedAt = Date.now();
++  const setup = studio.nodes.find((n) => n.kind === "text");
++  const content = [
++    `[Multimora Creative Studio — node ${KIND_LABEL[node.kind]}: ${node.title}]`,
++    `Proyek: ${studio.projectName} • Rasio ${studio.ratio}`,
++    node.kind === "image" && setup?.result
++      ? `Setup dari langkah sebelumnya:\n${setup.result}`
++      : "",
++    node.prompt,
++    node.kind === "image"
++      ? "Hasilkan gambarnya langsung (2 kandidat bila bisa), jangan hanya menjelaskan prompt."
++      : "Jawab ringkas dalam Bahasa Indonesia, hasil ini disimpan sebagai keluaran node.",
++  ]
++    .filter(Boolean)
++    .join("\n\n");
++  try {
++    const snapshot = await invoke<ManagerSnapshot>("send_direct_message", {
++      providerId: acc.providerId,
++      uuid: acc.uuid,
++      content,
++    });
++    const { text, candidates } = lastAssistantResult(
++      snapshot,
++      acc.providerId,
++      acc.uuid,
++      startedAt
++    );
++    if (node.kind === "image") {
++      node.candidates = candidates;
++      node.picked = -1;
++      node.result = text;
++      node.status = candidates.length > 0 ? "pilih" : "gagal";
++      if (candidates.length === 0) {
++        node.error =
++          "Agent membalas tanpa gambar kandidat. Cek direct chat agent itu, lalu jalankan node ini lagi.";
++      }
++    } else {
++      node.result = text;
++      node.status = text ? "selesai" : "gagal";
++      if (!text) node.error = "Balasan agent kosong. Cek direct chat agent itu.";
++    }
++    node.updatedAtMs = Date.now();
++    saveStudio();
++    (latestStudioCtx ?? ctx).rerender();
++    return node.status !== "gagal";
++  } catch (err) {
++    node.status = "gagal";
++    node.error = String(err);
++    node.updatedAtMs = Date.now();
++    saveStudio();
++    (latestStudioCtx ?? ctx).rerender();
++    return false;
++  }
++}
++
++function exportPackage(): string {
++  const lines = [
++    `# ${studio.projectName}`,
++    `Rasio ${studio.ratio} • Durasi per adegan ${studio.durationSec} detik • Versi ${studio.version}`,
++    "",
++  ];
++  for (const n of studio.nodes) {
++    lines.push(`## ${KIND_LABEL[n.kind]} — ${n.title} (${STATUS_LABEL[n.status]})`);
++    if (n.prompt) lines.push(`Prompt:\n${n.prompt}`);
++    if (n.kind === "image" && n.picked >= 0) {
++      lines.push(
++        `Kandidat terkunci: #${n.picked + 1}${n.candidates[n.picked]?.url ? ` ${n.candidates[n.picked].url}` : ""}`
++      );
++    }
++    if (n.result && n.kind !== "export") lines.push(`Hasil:\n${n.result}`);
++    if (n.error) lines.push(`Catatan: ${n.error}`);
++    lines.push("");
++  }
++  lines.push(
++    "Ekspor tahap pertama: paket prompt + referensi + hasil teks/gambar. Gabung klip + subtitle ID/EN + thumbnail frame 0 menyusul sesudah klip video jadi dari jalur produksi."
++  );
++  return lines.join("\n");
++}
++
++async function runWorkflow(ctx: DesktopExtensionContext): Promise<void> {
++  if (studioRunning) return;
++  studioRunning = true;
++  showBudget = false;
++  let requests = 0;
++  try {
++    for (const node of studio.nodes) {
++      if (node.kind === "text" || node.kind === "image") {
++        if (requests >= studio.budgetMax) {
++          ctx.showToast(
++            `Batas maksimal ${studio.budgetMax} permintaan tercapai, workflow berhenti sendiri.`
++          );
++          break;
++        }
++        requests += 1;
++      }
++      const ok = await runNode(ctx, node);
++      // Gerbang pilihan manual: berhenti di node gambar sampai
++      // kandidat dipilih dengan Use.
++      if (node.kind === "image" && node.status === "pilih") {
++        ctx.showToast("Pilih kandidat gambar dengan tombol Use, lalu jalankan lagi.");
++        break;
++      }
++      if (!ok && node.kind !== "video") break;
++    }
++  } finally {
++    studioRunning = false;
++    saveStudio();
++    (latestStudioCtx ?? ctx).rerender();
++  }
++}
++
++const studioTab: DesktopExtensionTab = {
++  id: STUDIO_TAB_ID,
++  label: (ctx) => ctx.t("创作工作台"),
++  railLabel: (ctx) => ctx.t("创作工作台"),
++  searchPlaceholder: () => "Cari proyek…",
++  plusTitle: () => "Creative Studio",
++  hidesNativeWebview: true,
++  fullWidthStage: true,
++  renderList: (ctx) => `
++    <div style="padding:14px;font-size:13px;color:var(--wx-text-sub,#64748b)">
++      <b>Creative Studio</b>
++      <div style="margin-top:8px">${ctx.escapeHtml(studio.projectName)} · ${studio.nodes.length} node · tersimpan v${studio.version}</div>
++      <div style="margin-top:8px">Templat Vertikal 30 Detik, Horizontal, Film Pendek, Kanvas Kosong ada di toolbar kanvas.</div>
++      <div style="margin-top:8px">${ctx.snapshot.accounts.length} akun tersedia buat mengerjakan node.</div>
++    </div>`,
++  renderStage: renderStudio,
++  onPlusClick: () => {},
++};
++
++const studioExtension: DesktopExtension = {
++  id: "multimora-creative-studio",
++  preservedInputIds: ["mm-studio-prompt"],
++  desktopTabs: [studioTab],
++  bindEvents(ctx) {
++    latestStudioCtx = ctx;
++    document
++      .querySelectorAll<HTMLElement>("[data-mm-studio-node]")
++      .forEach((el) =>
++        el.addEventListener("click", () => {
++          studio.selectedId = el.dataset.mmStudioNode || studio.selectedId;
++          saveStudio();
++          (latestStudioCtx ?? ctx).rerender();
++        })
++      );
++    document
++      .querySelectorAll<HTMLButtonElement>("[data-mm-studio-template]")
++      .forEach((btn) =>
++        btn.addEventListener("click", () => {
++          const next = freshState(btn.dataset.mmStudioTemplate || "vertikal");
++          Object.assign(studio, next);
++          showBudget = false;
++          saveStudio();
++          (latestStudioCtx ?? ctx).rerender();
++        })
++      );
++    document
++      .querySelector<HTMLTextAreaElement>("[data-mm-studio-prompt]")
++      ?.addEventListener("input", (ev) => {
++        selectedNode().prompt = (ev.target as HTMLTextAreaElement).value;
++        saveStudio();
++      });
++    document
++      .querySelector<HTMLSelectElement>("[data-mm-studio-account]")
++      ?.addEventListener("change", (ev) => {
++        selectedNode().account = (ev.target as HTMLSelectElement).value;
++        saveStudio();
++      });
++    document
++      .querySelector<HTMLSelectElement>("[data-mm-studio-ratio]")
++      ?.addEventListener("change", (ev) => {
++        studio.ratio = (ev.target as HTMLSelectElement).value;
++        saveStudio();
++        (latestStudioCtx ?? ctx).rerender();
++      });
++    document
++      .querySelector<HTMLSelectElement>("[data-mm-studio-duration]")
++      ?.addEventListener("change", (ev) => {
++        studio.durationSec = Number((ev.target as HTMLSelectElement).value) || 10;
++        saveStudio();
++      });
++    document
++      .querySelector<HTMLInputElement>("[data-mm-studio-budget-max]")
++      ?.addEventListener("change", (ev) => {
++        studio.budgetMax = Math.max(
++          1,
++          Math.min(50, Number((ev.target as HTMLInputElement).value) || 10)
++        );
++        saveStudio();
++      });
++    document
++      .querySelector<HTMLButtonElement>("[data-mm-studio-budget]")
++      ?.addEventListener("click", () => {
++        showBudget = true;
++        (latestStudioCtx ?? ctx).rerender();
++      });
++    document
++      .querySelector<HTMLButtonElement>("[data-mm-studio-budget-cancel]")
++      ?.addEventListener("click", () => {
++        showBudget = false;
++        (latestStudioCtx ?? ctx).rerender();
++      });
++    document
++      .querySelector<HTMLButtonElement>("[data-mm-studio-run-all]")
++      ?.addEventListener("click", () => {
++        void runWorkflow(latestStudioCtx ?? ctx);
++      });
++    document
++      .querySelector<HTMLButtonElement>("[data-mm-studio-run-node]")
++      ?.addEventListener("click", () => {
++        if (studioRunning) return;
++        studioRunning = true;
++        void runNode(latestStudioCtx ?? ctx, selectedNode()).finally(() => {
++          studioRunning = false;
++          (latestStudioCtx ?? ctx).rerender();
++        });
++      });
++    document
++      .querySelectorAll<HTMLButtonElement>("[data-mm-studio-use]")
++      .forEach((btn) =>
++        btn.addEventListener("click", (ev) => {
++          ev.stopPropagation();
++          const image = studio.nodes.find((n) => n.kind === "image");
++          if (!image) return;
++          image.picked = Number(btn.dataset.mmStudioUse);
++          image.status = "selesai";
++          const lock = studio.nodes.find((n) => n.kind === "lock");
++          if (lock) {
++            lock.status = "selesai";
++            lock.error = "";
++            lock.result = `Referensi terkunci: kandidat #${image.picked + 1} dari node Referensi Karakter. Semua adegan memakai patokan ini.`;
++          }
++          saveStudio();
++          (latestStudioCtx ?? ctx).rerender();
++        })
++      );
++    document
++      .querySelector<HTMLButtonElement>("[data-mm-studio-download]")
++      ?.addEventListener("click", () => {
++        const blob = new Blob([exportPackage()], { type: "text/markdown" });
++        const url = URL.createObjectURL(blob);
++        const a = document.createElement("a");
++        a.href = url;
++        a.download = "creative-studio-paket-ekspor.md";
++        a.click();
++        setTimeout(() => URL.revokeObjectURL(url), 5000);
++      });
++  },
++};
++
++export default studioExtension;
 diff --git a/src/i18n.ts b/src/i18n.ts
 index 6357e47..9161b26 100644
 --- a/src/i18n.ts
