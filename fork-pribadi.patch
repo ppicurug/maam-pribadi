@@ -45523,7 +45523,7 @@ index 0000000..9e7af37
 +  "若共享上下文或前序成员发言存在矛盾、假设漏洞或遗漏，请先指出修正，再给出补充判断。": "Jika konteks bersama atau ucapan anggota sebelumnya mengandung pertentangan, celah asumsi, atau kelalaian, tunjukkan dan perbaiki dulu, baru beri penilaian tambahan.",
 +};
 diff --git a/src/main.ts b/src/main.ts
-index ddeb77f..d8b8b20 100644
+index ddeb77f..6250ce8 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -13,6 +13,13 @@ import {
@@ -45660,7 +45660,37 @@ index ddeb77f..d8b8b20 100644
    nativeLanguageUpdate = nativeLanguageUpdate
      .then(() => invoke<void>("set_app_language", { language }))
      .catch(() => {});
-@@ -3868,9 +3905,10 @@ let desktopSplitSocialSearchQuery = "";
+@@ -3022,6 +3059,7 @@ const DEFAULT_APPEARANCE: AppearanceConfig = {
+   glassBlurPx: 28,
+   reduceMotion: false,
+   performanceMode: false,
++  transparentMode: false,
+ };
+ 
+ function loadAppearanceConfig(): AppearanceConfig {
+@@ -3043,6 +3081,7 @@ function loadAppearanceConfig(): AppearanceConfig {
+       glassBlurPx,
+       reduceMotion: Boolean(parsed.reduceMotion),
+       performanceMode: Boolean(parsed.performanceMode),
++      transparentMode: Boolean(parsed.transparentMode),
+     };
+   } catch {
+     return { ...DEFAULT_APPEARANCE };
+@@ -3079,7 +3118,12 @@ function applyAppearance(): void {
+   rootEl.dataset.density = appearanceConfig.density;
+   rootEl.dataset.reduceMotion = appearanceConfig.reduceMotion ? "true" : "false";
+   const forcePerf = Boolean((window as unknown as { __maamForcePerfMode?: boolean }).__maamForcePerfMode);
+-  rootEl.dataset.perfMode = appearanceConfig.performanceMode || forcePerf ? "true" : "false";
++  const perf = appearanceConfig.performanceMode || forcePerf;
++  rootEl.dataset.perfMode = perf ? "true" : "false";
++  // Mode transparan hanya desktop (CSS-nya ter-scope .wx-desktop,
++  // HP tidak terpengaruh); Mode Performa mematikannya.
++  rootEl.dataset.transparentMode =
++    appearanceConfig.transparentMode && !perf ? "true" : "false";
+ }
+ 
+ function updateAppearanceConfig(patch: Partial<AppearanceConfig>, rerender = true): void {
+@@ -3868,9 +3912,10 @@ let desktopSplitSocialSearchQuery = "";
  type DesktopSocialSwitchMode = "split" | "rail";
  let desktopSocialEnabled = (() => {
    try {
@@ -45673,7 +45703,7 @@ index ddeb77f..d8b8b20 100644
    }
  })();
  let desktopSocialSwitchMode: DesktopSocialSwitchMode = (() => {
-@@ -4021,7 +4059,11 @@ function computeDesktopSplitLayout(): {
+@@ -4021,7 +4066,11 @@ function computeDesktopSplitLayout(): {
    const leftW = leftVisible ? getDesktopLeftPaneWidth() : 0;
    const minStageW = leftVisible ? 280 : 0;
    const availWithList = window.innerWidth - leftW - minStageW - rightRailSpace - 230;
@@ -45686,7 +45716,7 @@ index ddeb77f..d8b8b20 100644
    const rightExtra = rightRailSpace + (effectiveListVisible ? 230 : 0);
    const avail = window.innerWidth - leftW - minStageW - rightExtra;
    const maxAllowed = Math.max(220, Math.min(960, avail));
-@@ -4897,7 +4939,7 @@ function renderSidebarQuotaStrip(acc: AccountRecord, summary: SidebarQuotaSummar
+@@ -4897,7 +4946,7 @@ function renderSidebarQuotaStrip(acc: AccountRecord, summary: SidebarQuotaSummar
    }
    const barHtml =
      summary.barPct !== null
@@ -45695,7 +45725,7 @@ index ddeb77f..d8b8b20 100644
        : "";
    const resetHtml = summary.resetText
      ? `<span class="wx-quota-reset">${escapeHtml(summary.resetText)}</span>`
-@@ -5091,31 +5133,119 @@ function renderGroupAvatarGrid(
+@@ -5091,31 +5140,119 @@ function renderGroupAvatarGrid(
    return `<div class="wx-group-grid count-${members.length} ${sizeClass}">${cells}</div>`;
  }
  
@@ -45831,7 +45861,7 @@ index ddeb77f..d8b8b20 100644
        rerenderPreservingScroll();
      }
    }
-@@ -5228,10 +5358,16 @@ function announcementToken(item: AnnouncementItem): string {
+@@ -5228,10 +5365,16 @@ function announcementToken(item: AnnouncementItem): string {
  }
  
  function getAnnouncementLocaleText(item: AnnouncementItem, field: "title" | "body" | "actionText"): string {
@@ -45852,7 +45882,7 @@ index ddeb77f..d8b8b20 100644
  }
  
  function getSeenAnnouncementsSet(): Set<string> {
-@@ -5303,6 +5439,8 @@ function renderGlobalNoticeStrip(mode: "desktop" | "mobile"): string {
+@@ -5303,6 +5446,8 @@ function renderGlobalNoticeStrip(mode: "desktop" | "mobile"): string {
        </div>
      `;
    }
@@ -45861,7 +45891,7 @@ index ddeb77f..d8b8b20 100644
    const lt = welfareState.lottery;
    const dismissed = new Set(loadStringSetStorage(DISMISSED_LOTTERY_BANNER_KEY));
    const openEntry = getLotteryRounds(lt).find(
-@@ -5310,7 +5448,7 @@ function renderGlobalNoticeStrip(mode: "desktop" | "mobile"): string {
+@@ -5310,7 +5455,7 @@ function renderGlobalNoticeStrip(mode: "desktop" | "mobile"): string {
    );
    if (openEntry) {
      const round = openEntry.round;
@@ -45870,7 +45900,7 @@ index ddeb77f..d8b8b20 100644
      return `
        <div class="global-notice-strip is-lottery ${mode === "mobile" ? "is-mobile" : ""}" role="status">
          <span class="global-notice-icon">🎁</span>
-@@ -5328,7 +5466,9 @@ function renderGlobalNoticeStrip(mode: "desktop" | "mobile"): string {
+@@ -5328,7 +5473,9 @@ function renderGlobalNoticeStrip(mode: "desktop" | "mobile"): string {
  function maybeTriggerGlobalAlert(): void {
    if (modal.kind !== "none") return;
    const seenWins = getSeenWinsSet();
@@ -45881,7 +45911,7 @@ index ddeb77f..d8b8b20 100644
    if (pendingWin) {
      markWinSeen(pendingWin.id);
      void setModal({ kind: "announcement-alert", mode: "win", win: pendingWin });
-@@ -5771,6 +5911,7 @@ function resolveSponsorBannerUrl(sp: SponsorItem, mode: "desktop" | "mobile"): s
+@@ -5771,6 +5918,7 @@ function resolveSponsorBannerUrl(sp: SponsorItem, mode: "desktop" | "mobile"): s
  }
  
  function renderSponsorBannerStrip(mode: "desktop" | "mobile"): string {
@@ -45889,7 +45919,7 @@ index ddeb77f..d8b8b20 100644
    const items = getVisibleBannerSponsorsForMode(mode);
    if (items.length === 0) return "";
    if (sponsorBannerIndex >= items.length) sponsorBannerIndex = 0;
-@@ -5955,6 +6096,7 @@ function renderSidebarSponsorCardHtml(
+@@ -5955,6 +6103,7 @@ function renderSidebarSponsorCardHtml(
  }
  
  function renderDesktopSidebarSponsorZone(): string {
@@ -45897,7 +45927,7 @@ index ddeb77f..d8b8b20 100644
    const items = getVisibleSidebarSponsors();
    if (items.length === 0) return "";
    if (sponsorSidebarIndex >= items.length) sponsorSidebarIndex = 0;
-@@ -6347,6 +6489,7 @@ function patchSponsorBannerStripInPlace(): void {
+@@ -6347,6 +6496,7 @@ function patchSponsorBannerStripInPlace(): void {
  }
  
  function renderMobileMineSponsorZone(): string {
@@ -45905,7 +45935,7 @@ index ddeb77f..d8b8b20 100644
    const items = getVisibleSidebarSponsors();
    if (items.length === 0) return "";
    const ids = items.map((it) => it.id).join(",");
-@@ -6515,7 +6658,41 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
+@@ -6515,7 +6665,41 @@ function formatWelfareDateTime(ms: number | null | undefined): string {
  let welfareRefreshSeq = 0;
  let welfareRefreshInFlight: Promise<void> | null = null;
  
@@ -45947,7 +45977,7 @@ index ddeb77f..d8b8b20 100644
    if (welfareRefreshInFlight && !force) {
      return welfareRefreshInFlight;
    }
-@@ -6626,6 +6803,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
+@@ -6626,6 +6810,7 @@ async function refreshWelfareData(force = false, silent = true): Promise<void> {
  }
  
  async function openSponsorsModal(force = false): Promise<void> {
@@ -45955,7 +45985,7 @@ index ddeb77f..d8b8b20 100644
    const initialItems = shuffleSponsorsForDisplay(getActiveWelfareSponsors());
    trackSponsorImpressions(initialItems, "welfare");
    await setModal({
-@@ -6738,7 +6916,7 @@ function renderTurnstileBlock(slot: TurnstileSlot, action: TurnstileAction): str
+@@ -6738,7 +6923,7 @@ function renderTurnstileBlock(slot: TurnstileSlot, action: TurnstileAction): str
    if (!isTurnstileRequiredForSlot(slot)) return "";
    const st = turnstileState[slot];
    const cfg = st.config!;
@@ -45964,7 +45994,7 @@ index ddeb77f..d8b8b20 100644
    const theme = effectiveTheme() === "dark" ? "dark" : "light";
    const params = new URLSearchParams({
      action,
-@@ -6795,6 +6973,7 @@ if (typeof window !== "undefined") {
+@@ -6795,6 +6980,7 @@ if (typeof window !== "undefined") {
  }
  
  async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false): Promise<void> {
@@ -45972,7 +46002,7 @@ index ddeb77f..d8b8b20 100644
    const hasRound = hasActiveLotteryRound();
    const unclaimed = getUnclaimedWinsCount();
    const forceWinsAllowed = preferredTab === "wins";
-@@ -6834,6 +7013,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
+@@ -6834,6 +7020,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
  }
  
  function renderSponsorsTopbarChip(): string {
@@ -45980,7 +46010,7 @@ index ddeb77f..d8b8b20 100644
    const entry = getSponsorsEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -6843,6 +7023,7 @@ function renderSponsorsTopbarChip(): string {
+@@ -6843,6 +7030,7 @@ function renderSponsorsTopbarChip(): string {
  }
  
  function renderWelfareTopbarChip(): string {
@@ -45988,7 +46018,7 @@ index ddeb77f..d8b8b20 100644
    const entry = getWelfareEntryDisplay();
    if (!entry) return "";
    const badgeHtml = entry.badge
-@@ -6852,6 +7033,7 @@ function renderWelfareTopbarChip(): string {
+@@ -6852,6 +7040,7 @@ function renderWelfareTopbarChip(): string {
  }
  
  function renderMobileWelfareEntry(): string {
@@ -45996,7 +46026,7 @@ index ddeb77f..d8b8b20 100644
    const spEntry = getSponsorsEntryDisplay();
    const wfEntry = getWelfareEntryDisplay();
    const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
-@@ -7027,6 +7209,8 @@ const inlineProxySponsorState: Record<
+@@ -7027,6 +7216,8 @@ const inlineProxySponsorState: Record<
  };
  
  function getInlineProxySponsors(slot: InlineProxySponsorSlot): SponsorItem[] {
@@ -46005,7 +46035,7 @@ index ddeb77f..d8b8b20 100644
    return slot === "account_proxy"
      ? getActiveAccountProxySponsors()
      : getActiveProxyPoolSponsors();
-@@ -7270,7 +7454,11 @@ function bindInlineProxySponsorRoots(): void {
+@@ -7270,7 +7461,11 @@ function bindInlineProxySponsorRoots(): void {
  }
  
  function renderAppLogoSvg(className: string): string {
@@ -46018,7 +46048,7 @@ index ddeb77f..d8b8b20 100644
  }
  
  function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
-@@ -7490,6 +7678,9 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
+@@ -7490,6 +7685,9 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
                 </button>`
              : ""
          }
@@ -46028,7 +46058,7 @@ index ddeb77f..d8b8b20 100644
          <button id="github-btn" class="wx-rail-util-btn" title="${tHtml("GitHub 开源仓库")}" type="button">
            ${ICON_GITHUB}
          </button>
-@@ -7583,6 +7774,9 @@ function renderDesktopSplitSocialListCol(
+@@ -7583,6 +7781,9 @@ function renderDesktopSplitSocialListCol(
    socialExtTab: DesktopExtensionTab,
    splitExtCtx: DesktopExtensionContext
  ): string {
@@ -46038,7 +46068,7 @@ index ddeb77f..d8b8b20 100644
    if (!computeDesktopSplitLayout().effectiveListVisible) return "";
    const listHtml = socialExtTab.renderList({
      ...splitExtCtx,
-@@ -7640,7 +7834,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+@@ -7640,7 +7841,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
      <header class="glass-topbar" data-wx-drag="1">
        <div class="glass-topbar-left" data-wx-drag="1">
          ${renderAppLogoSvg("glass-topbar-brand-img")}
@@ -46047,7 +46077,7 @@ index ddeb77f..d8b8b20 100644
          <div class="lg-topbar-nav-chips">
            <button class="lg-topbar-chip ${desktopTab === "contacts" ? "active" : ""}" data-desktop-tab="contacts" type="button">${tHtml("通讯录")}</button>
            <button class="lg-topbar-chip ${desktopTab === "pools" ? "active" : ""}" data-desktop-tab="pools" type="button">${tHtml("代理池")}</button>
-@@ -7671,7 +7865,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
+@@ -7671,7 +7872,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
                : `<span class="computer-control-dot" aria-hidden="true"></span>`;
            return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
          })()}
@@ -46056,7 +46086,7 @@ index ddeb77f..d8b8b20 100644
          <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
            <span>${tHtml("命令")}</span>
            <span class="glass-cmd-kbd">${kbdText}</span>
-@@ -7896,9 +8090,8 @@ function formatPoolPurityBadgeText(report: IpPurityReport): string {
+@@ -7896,9 +8097,8 @@ function formatPoolPurityBadgeText(report: IpPurityReport): string {
  }
  
  function formatPoolPurityTooltip(report: IpPurityReport): string {
@@ -46067,7 +46097,7 @@ index ddeb77f..d8b8b20 100644
      t("出口 IP：{0}", report.ip),
    ];
    const net = [report.asn, report.org || report.isp].filter(Boolean).join(" · ");
-@@ -7906,8 +8099,10 @@ function formatPoolPurityTooltip(report: IpPurityReport): string {
+@@ -7906,8 +8106,10 @@ function formatPoolPurityTooltip(report: IpPurityReport): string {
    const flags = [
      report.isProxy || report.isVpn ? "Proxy/VPN" : "",
      report.isTor ? "Tor" : "",
@@ -46080,7 +46110,7 @@ index ddeb77f..d8b8b20 100644
    ].filter(Boolean);
    if (flags.length) lines.push(flags.join(" · "));
    return lines.join("\n");
-@@ -7921,7 +8116,7 @@ function renderPoolNodePurityControls(nodeId: string, poolId: string | null | un
+@@ -7921,7 +8123,7 @@ function renderPoolNodePurityControls(nodeId: string, poolId: string | null | un
    const badgeHtml = entry?.report
      ? `<span class="pool-node-purity-badge is-${escapeHtml(entry.report.level)}" title="${escapeHtml(formatPoolPurityTooltip(entry.report))}">${escapeHtml(formatPoolPurityBadgeText(entry.report))}</span>`
      : entry?.error
@@ -46089,7 +46119,7 @@ index ddeb77f..d8b8b20 100644
        : "";
    const disAttr = busy || !poolId ? "disabled" : "";
    const titleText = poolId ? t("检测该节点 IP 纯净度") : t("请先保存代理池后再检测该节点 IP 纯净度");
-@@ -8143,7 +8338,7 @@ function renderMuseVideoQuotaCard(acc: AccountRecord): string {
+@@ -8143,7 +8345,7 @@ function renderMuseVideoQuotaCard(acc: AccountRecord): string {
          <span class="wx-video-quota-badge ${badgeCls}">${escapeHtml(info.statusLabel)}</span>
        </div>
        <div class="wx-video-quota-bar-row">
@@ -46098,7 +46128,7 @@ index ddeb77f..d8b8b20 100644
          <span class="wx-video-quota-metric">${escapeHtml(rightMetric)}</span>
        </div>
        <div class="wx-video-quota-meta">
-@@ -9349,7 +9544,7 @@ function renderDesktopDetailDrawer(
+@@ -9349,7 +9551,7 @@ function renderDesktopDetailDrawer(
            ? `<div class="wx-task-deliverables">${(card.deliverables ?? [])
                .map(
                  (d) =>
@@ -46107,7 +46137,7 @@ index ddeb77f..d8b8b20 100644
                )
                .join("")}</div>`
            : "";
-@@ -9366,10 +9561,10 @@ function renderDesktopDetailDrawer(
+@@ -9366,10 +9568,10 @@ function renderDesktopDetailDrawer(
              </div>
              <div class="wx-task-card-meta">
                <span>${escapeHtml(card.currentOwnerName || t("未指派"))}</span>
@@ -46120,7 +46150,7 @@ index ddeb77f..d8b8b20 100644
              ${delivHtml}
              <div class="wx-task-card-ops">
                ${card.rootUserMsgId ? `<button class="mini-btn" data-save-task-template-id="${escapeHtml(card.id)}" type="button" title="${tHtml("将该任务接力链路保存为模板")}">${tHtml("存为模板")}</button>` : ""}
-@@ -9579,9 +9774,9 @@ function renderDesktopDetailDrawer(
+@@ -9579,9 +9781,9 @@ function renderDesktopDetailDrawer(
                  ? t("重新检测")
                  : t("检测 IP 纯净度");
              const cardHtml = pEntry?.report
@@ -46132,7 +46162,7 @@ index ddeb77f..d8b8b20 100644
                  : "";
              return `
                <div class="drawer-purity-row">
-@@ -11059,7 +11254,7 @@ function renderQuotaDetailPanel(
+@@ -11059,7 +11261,7 @@ function renderQuotaDetailPanel(
        : null;
    const barHtml =
      clamped !== null
@@ -46141,7 +46171,7 @@ index ddeb77f..d8b8b20 100644
        : `<div class="quota-compact-spacer"></div>`;
  
    const rawReset = tBackend(detail.planSubtext ?? "");
-@@ -12249,13 +12444,85 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12249,13 +12451,85 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
    if (modal.kind === "update") {
      return renderUpdateModal();
    }
@@ -46229,7 +46259,7 @@ index ddeb77f..d8b8b20 100644
        const gridHtml =
          items.length === 0
            ? `<div class="thanks-empty">${tHtml("虚位以待，欢迎支持加入名单")}</div>`
-@@ -12263,7 +12530,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12263,7 +12537,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <div class="thanks-avatar-grid">
                ${items
                  .map((item) => {
@@ -46239,7 +46269,7 @@ index ddeb77f..d8b8b20 100644
                    const tip = item.note ? `${item.name} · ${item.note}` : item.name;
                    return `
                      <div class="thanks-avatar-card" title="${escapeHtml(tip)}">
-@@ -12288,6 +12556,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12288,6 +12563,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <span class="thanks-cat-count">${tHtml("{0} 位", items.length)}</span>
            </div>
            ${gridHtml}
@@ -46247,7 +46277,7 @@ index ddeb77f..d8b8b20 100644
          </div>
        `;
      };
-@@ -12297,10 +12566,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12297,10 +12573,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>`
          : `
            <div class="thanks-sections-wrap">
@@ -46263,7 +46293,7 @@ index ddeb77f..d8b8b20 100644
            </div>
          `;
      return `
-@@ -12311,8 +12581,17 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12311,8 +12588,17 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${bodyHtml}
            <div class="community-tip-box">${escapeHtml(t(info?.footerTip || "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。"))}</div>
            ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
@@ -46281,7 +46311,7 @@ index ddeb77f..d8b8b20 100644
              <button id="thanks-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新名单")}</button>
            </div>
          </div>
-@@ -12416,7 +12695,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12416,7 +12702,11 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      };
  
      const pickLocalizedText = (primary: string, en?: string): string =>
@@ -46294,7 +46324,7 @@ index ddeb77f..d8b8b20 100644
      const revealedSet = new Set(wfModal.revealedWinIds ?? []);
  
      const renderWinCard = (w: LotteryWinItem, isCurrent: boolean) => {
-@@ -12829,7 +13112,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -12829,7 +13119,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            ${modalSubtitle ? `<div class="modal-desc">${escapeHtml(modalSubtitle)}</div>` : ""}
            ${tabsHtml}
            ${modal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>` : ""}
@@ -46303,7 +46333,7 @@ index ddeb77f..d8b8b20 100644
            <div class="welfare-modal-scroll">${bodyHtml}</div>
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-@@ -13390,7 +13673,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13390,7 +13680,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <div class="sync-section-title">${tHtml("WebDAV 私有云配置")}</div>
              <div class="modal-hint">${tHtml("支持坚果云、Nextcloud、AList / OpenList、NAS 等标准 WebDAV，所有数据均在本机 AES-256-GCM 端到端加密后上传。")}</div>
              ${providerTabsHtml}
@@ -46312,7 +46342,7 @@ index ddeb77f..d8b8b20 100644
              <div class="sync-inline-row">
                <input id="sync-webdav-user" class="modal-input" maxlength="128" placeholder="${tHtml("用户名 / 邮箱")}" value="${escapeHtml(modal.webdavUserDraft)}" autocomplete="off" spellcheck="false" ${busyAny ? "disabled" : ""} />
                <input id="sync-webdav-pass" class="modal-input" type="password" maxlength="256" placeholder="${tHtml("应用密码")}" value="${escapeHtml(modal.webdavPassDraft)}" autocomplete="off" ${busyAny ? "disabled" : ""} />
-@@ -13599,6 +13882,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13599,6 +13889,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <select id="modal-language-select" class="modal-input setting-select">
            <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
            <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
@@ -46320,7 +46350,7 @@ index ddeb77f..d8b8b20 100644
          </select>
        </label>
        <div class="appearance-section">
-@@ -13631,6 +13915,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13631,6 +13922,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <label class="setting-row" for="modal-translation-lang">
            <span class="setting-label">${tHtml("接收消息默认译为")}</span>
            <select id="modal-translation-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
@@ -46328,7 +46358,7 @@ index ddeb77f..d8b8b20 100644
              <option value="zh-CN" ${modal.translationTargetLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>English (en)</option>
              <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
-@@ -13642,6 +13927,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -13642,6 +13934,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <span class="setting-label">${tHtml("已是默认语言时互译为（含输入框）")}</span>
            <select id="modal-translation-secondary-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
              <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>English (en)</option>
@@ -46336,7 +46366,7 @@ index ddeb77f..d8b8b20 100644
              <option value="zh-CN" ${modal.translationSecondaryLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
              <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
              <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
-@@ -14171,8 +14457,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14171,8 +14464,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        <div class="appearance-section">
          <label class="setting-row" style="padding:0;" for="appearance-social-enabled">
            <div>
@@ -46347,16 +46377,24 @@ index ddeb77f..d8b8b20 100644
            </div>
            <input id="appearance-social-enabled" class="setting-checkbox" type="checkbox" ${desktopSocialEnabled ? "checked" : ""} />
          </label>
-@@ -14221,7 +14507,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14221,7 +14514,15 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            </div>
            <input id="appearance-perf-mode" class="setting-checkbox" type="checkbox" ${appearanceConfig.performanceMode ? "checked" : ""} />
          </label>
 -        ${isSponsorBannerDismissible() && (getActiveBannerSponsors().length > 0 || getActiveSidebarSponsors().length > 0 || isSponsorBannerPermanentlyHidden()) ? `
++        ${!isMobile ? `
++        <label class="setting-row" style="padding:4px 0 0;" for="appearance-transparent-mode">
++          <div>
++            <div class="appearance-title">Mode Transparan</div>
++            <div class="appearance-sub">Panel kaca tembus pandang seperti MAAM, khusus PC. Bawaan mati (solid); Mode Performa mematikannya</div>
++          </div>
++          <input id="appearance-transparent-mode" class="setting-checkbox" type="checkbox" ${appearanceConfig.transparentMode ? "checked" : ""} ${appearanceConfig.performanceMode ? "disabled" : ""} />
++        </label>` : ""}
 +        ${!MULTIMORA_HIDE_UPSTREAM_WELFARE && isSponsorBannerDismissible() && (getActiveBannerSponsors().length > 0 || getActiveSidebarSponsors().length > 0 || isSponsorBannerPermanentlyHidden()) ? `
          <label class="setting-row" style="padding:4px 0 0;" for="appearance-sponsor-banner-enabled">
            <div>
              <div class="appearance-title">${tHtml("显示赞助专区与横幅")}</div>
-@@ -14258,9 +14544,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14258,9 +14559,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      const broadcastPreviewNames = broadcastTargets
        .slice(0, 6)
        .map((a) => a.alias || a.uuid)
@@ -46368,7 +46406,7 @@ index ddeb77f..d8b8b20 100644
      const defaultBroadcastPrompt = getDefaultBroadcastPrompt();
      const broadcastPromptIsDefault = modal.broadcastPrompt === defaultBroadcastPrompt;
      const broadcastTabHtml = `
-@@ -14328,7 +14614,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14328,7 +14629,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                </div>
                ${
                  broadcastProg.errors.length > 0
@@ -46377,7 +46415,7 @@ index ddeb77f..d8b8b20 100644
                    : ""
                }
              `
-@@ -14432,7 +14718,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14432,7 +14733,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                const testBadge = testRes
                  ? testRes.ok
                    ? `<div class="mcp-test-ok">${tHtml("已发现 {0} 个工具：{1}", testRes.tools.length, escapeHtml(testRes.tools.map((x) => x.name).slice(0, 6).join(", ")))}</div>`
@@ -46386,7 +46424,7 @@ index ddeb77f..d8b8b20 100644
                  : "";
                return `
                  <div class="ext-agent-card mcp-server-row">
-@@ -14481,7 +14767,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14481,7 +14782,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <button id="mcp-local-regen-btn" class="mini-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("重置密钥")}</button>
            <button id="mcp-local-copy-cfg-btn" class="mini-btn" type="button">${tHtml("复制 Claude / Codex 配置")}</button>
          </div>
@@ -46395,7 +46433,7 @@ index ddeb77f..d8b8b20 100644
        </div>
  
        <div class="mcp-section-box">
-@@ -14560,7 +14846,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14560,7 +14861,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                const testHtml = testRes
                  ? testRes.ok
                    ? `<div class="mcp-test-ok">${tHtml("连通正常：{0}（{1}ms）· {2}", escapeHtml(testRes.accountLabel || ""), testRes.latencyMs, escapeHtml(testRes.replyPreview || "OK"))}</div>`
@@ -46404,7 +46442,7 @@ index ddeb77f..d8b8b20 100644
                  : "";
                const membersHtml = pool.accountKeys
                  .map((k) => {
-@@ -14667,7 +14953,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14667,7 +14968,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
            <button id="gw-regen-key-btn" class="mini-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("重置密钥")}</button>
            <button id="gw-copy-curl-btn" class="mini-btn" type="button">${tHtml("复制 curl 示例")}</button>
          </div>
@@ -46413,7 +46451,7 @@ index ddeb77f..d8b8b20 100644
        </div>
  
        <div class="mcp-section-box">
-@@ -14766,6 +15052,14 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -14766,6 +15067,14 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                    )
                    .join("")}
                  <div class="settings-nav-footer">
@@ -46428,7 +46466,7 @@ index ddeb77f..d8b8b20 100644
                    <button id="settings-github-btn" class="settings-nav-link" type="button" title="${tHtml("GitHub 开源仓库")}">
                      <span class="settings-nav-link-icon">${ICON_GITHUB}</span>
                      <span>GitHub</span>
-@@ -15033,9 +15327,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -15033,9 +15342,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                  networkDiag: testRes?.networkDiag ?? null,
                  testRunId: testRes?.testRunId,
                  ok: testRes?.ok,
@@ -46440,7 +46478,7 @@ index ddeb77f..d8b8b20 100644
              })()}
              <div class="modal-hint">${
                selectedPool
-@@ -15398,7 +15692,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -15398,7 +15707,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        `;
      } else if (kModal.tab === "skills") {
        const presetsHtml = GROUP_SKILL_PRESETS.map((p, idx) => {
@@ -46449,7 +46487,7 @@ index ddeb77f..d8b8b20 100644
          return `<button class="skill-preset-chip" data-add-skill-preset="${idx}" type="button" title="${escapeHtml(t(p.description))}" ${saving || added ? "disabled" : ""}>${added ? "✓" : "+"} ${escapeHtml(t(p.name))}</button>`;
        }).join("");
  
-@@ -15406,23 +15700,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -15406,23 +15715,28 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          kModal.skillsDraft.length === 0
            ? `<div class="group-picker-empty">${tHtml("暂未添加共享技能，可点击上方预设或下方自定义添加。")}</div>`
            : kModal.skillsDraft
@@ -46484,7 +46522,7 @@ index ddeb77f..d8b8b20 100644
                .join("");
  
        tabBody = `
-@@ -16149,7 +16448,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -16149,7 +16463,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      const visibleSubNodes = ppModal.subNodes.filter((n) => matchesSubFilter(n.name));
      const enabledSubCount = ppModal.subNodes.filter((n) => n.enabled).length;
      const hasSubLatencies = Object.keys(ppModal.subTestMap ?? {}).length > 0;
@@ -46493,7 +46531,7 @@ index ddeb77f..d8b8b20 100644
      const latencyBarPct = (ms: number): number => {
        if (!Number.isFinite(ms) || ms <= 0) return 18;
        if (ms <= 80) return 100;
-@@ -16158,7 +16457,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -16158,7 +16472,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
      };
      const renderGeoTag = (raw: string): string => {
        if (/[\u{1F1E6}-\u{1F1FF}]{2}/u.test(raw)) return "";
@@ -46502,7 +46540,7 @@ index ddeb77f..d8b8b20 100644
        if (!geo) return "";
        return `<span class="pool-geo-tag" title="${escapeHtml(geo.shortLabel)}">${geo.flag}</span>`;
      };
-@@ -16180,7 +16479,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -16180,7 +16494,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        if (result.ok) {
          const cls = result.latencyMs < 300 ? "fast" : result.latencyMs <= 1000 ? "medium" : "slow";
          const pct = latencyBarPct(result.latencyMs);
@@ -46511,7 +46549,7 @@ index ddeb77f..d8b8b20 100644
        }
        const shortErr = /403|451|受限|封锁|拦截/.test(result.message)
          ? t("受限")
-@@ -16191,7 +16490,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -16191,7 +16505,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              : /\btimeout\b(?!\s*=)|超时/i.test(result.message)
                ? t("超时")
                : t("失败");
@@ -46520,7 +46558,7 @@ index ddeb77f..d8b8b20 100644
      };
  
      const relayPool = ppModal.relayPoolIdDraft
-@@ -16270,7 +16569,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -16270,7 +16584,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          relayLabel: relaySummaryLabel,
          items,
          activeGeoFilter: activeTab === "sub" ? ppModal.subFilterDraft : "",
@@ -46529,7 +46567,7 @@ index ddeb77f..d8b8b20 100644
          networkDiag: ppModal.poolTestProgress?.networkDiag ?? null,
        });
      };
-@@ -16450,7 +16749,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -16450,7 +16764,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                                  .map((r) => {
                                    const cls = r.latencyMs < 300 ? "fast" : r.latencyMs <= 1000 ? "medium" : "slow";
                                    const pct = latencyBarPct(r.latencyMs);
@@ -46538,7 +46576,7 @@ index ddeb77f..d8b8b20 100644
                                  })
                                  .join("")}
                              </div>`
-@@ -17291,6 +17590,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -17291,6 +17605,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
        { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
        { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
        { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
@@ -46547,7 +46585,7 @@ index ddeb77f..d8b8b20 100644
        { label: t("打开 GitHub 开源仓库"), tag: "GitHub", action: "open-github" },
      ];
      for (const qc of quickCmds) {
-@@ -17493,21 +17794,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -17493,21 +17809,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
              <button id="account-refresh-btn" class="mini-btn" type="button" ${anyBusy ? "disabled" : ""}>${aModal.devicesBusy ? tHtml("刷新中") : tHtml("刷新")}</button>
            </div>
  
@@ -46569,7 +46607,7 @@ index ddeb77f..d8b8b20 100644
  
            ${
              proPluginAvailable && showProUi
-@@ -17827,7 +18113,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -17827,7 +18128,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                  ? `
                    <div class="global-notice-strip is-lottery in-modal">
                      <span class="global-notice-icon">🎁</span>
@@ -46578,7 +46616,7 @@ index ddeb77f..d8b8b20 100644
                      <button class="global-notice-act" data-open-lottery-from-notice="" type="button">${unclaimed > 0 ? tHtml("立即领奖") : tHtml("去报名")}</button>
                    </div>
                  `
-@@ -17867,7 +18153,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -17867,7 +18168,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
    if (modal.kind === "announcement-alert") {
      if (modal.mode === "win" && modal.win) {
        const win = modal.win;
@@ -46587,7 +46625,7 @@ index ddeb77f..d8b8b20 100644
        return `
          <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
            <div class="modal-card win-celebrate-card">
-@@ -17912,8 +18198,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
+@@ -17912,8 +18213,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
          <div class="modal-card">
            <div class="modal-title">${tHtml("清理「{0}」会话并重登", escapeHtml(modal.account.alias))}</div>
            <div class="modal-desc">${tHtml("将清除该账号本机 Cookie 与浏览器会话并重新登录。执行前会自动探测当前会话是否仍有效，防止误清。")}</div>
@@ -46598,7 +46636,7 @@ index ddeb77f..d8b8b20 100644
            <div class="modal-footer">
              <button id="modal-cancel-btn" class="btn" type="button"${modal.saving ? " disabled" : ""}>${tHtml("取消")}</button>
              <button id="modal-confirm-btn" class="btn danger" type="button"${modal.saving ? " disabled" : ""}>${escapeHtml(btnLabel)}</button>
-@@ -17990,11 +18276,11 @@ function renderAccountRowHtml(
+@@ -17990,11 +18291,11 @@ function renderAccountRowHtml(
      } else if (health.ok) {
        const msText = typeof health.latencyMs === "number" ? `${health.latencyMs}ms` : t("已连通");
        const label = boundPool
@@ -46612,7 +46650,7 @@ index ddeb77f..d8b8b20 100644
        proxyBadgeHtml = `<span class="proxy-status-icon is-err" title="${escapeHtml(label)}">${ICON_PROXY_STATUS}</span>`;
      }
    }
-@@ -18056,7 +18342,7 @@ function renderAccountRowHtml(
+@@ -18056,7 +18357,7 @@ function renderAccountRowHtml(
            : "account-sub";
        const barHtml =
          typeof acc.quotaPercent === "number"
@@ -46621,7 +46659,7 @@ index ddeb77f..d8b8b20 100644
            : "";
        compactSubHtml = `<div class="${subClass}">${barHtml}<span class="quota-label-text">${escapeHtml(quotaLabel)}</span></div>`;
      }
-@@ -18533,7 +18819,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
+@@ -18533,7 +18834,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
  
    return `
      <div class="mobile-im-header wx-mob-header">
@@ -46630,7 +46668,7 @@ index ddeb77f..d8b8b20 100644
        <div class="mobile-im-header-actions">
          ${renderAnnouncementsTopbarBtn(true)}
          <button id="mobile-chat-multiselect-btn" class="ghost-icon-btn ${chatMultiSelectMode ? "active" : ""}" type="button" title="${tHtml("多选管理")}" aria-label="${tHtml("多选管理")}">${ICON_MULTI_SELECT}</button>
-@@ -19027,11 +19313,35 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
+@@ -19027,11 +19328,35 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
              <span class="me-cell-arrow">›</span>
            </button>
@@ -46667,7 +46705,7 @@ index ddeb77f..d8b8b20 100644
              </span>
              <span class="me-cell-arrow">›</span>
            </button>
-@@ -19050,7 +19360,7 @@ function renderDownloadToast(): string {
+@@ -19050,7 +19375,7 @@ function renderDownloadToast(): string {
      ? t("正在下载：{0}", downloadToast.filename)
      : isDone
        ? t("下载完成：{0}", downloadToast.filename)
@@ -46676,7 +46714,7 @@ index ddeb77f..d8b8b20 100644
    return `
      <div id="download-toast" class="download-toast ${isFail ? "error" : isDone ? "success" : ""}" role="status" aria-live="polite">
        <span class="download-toast-text" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
-@@ -19062,7 +19372,7 @@ function renderDownloadToast(): string {
+@@ -19062,7 +19387,7 @@ function renderDownloadToast(): string {
  
  function formatDesktopControlLabel(p: DesktopControlProgressPayload): string {
    const name = p.targetName || t("助手");
@@ -46685,7 +46723,7 @@ index ddeb77f..d8b8b20 100644
    return p.maxSteps > 0
      ? t("正在控制电脑（{0} · 第 {1}/{2} 步）：{3}", name, p.step, p.maxSteps, action)
      : t("正在控制电脑（{0} · 第 {1} 步）：{2}", name, p.step, action);
-@@ -19226,14 +19536,14 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
+@@ -19226,14 +19551,14 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
    edges?: Array<{ from: string; to: string; [k: string]: unknown }>;
    rawJson: string;
  }> {
@@ -46702,7 +46740,7 @@ index ddeb77f..d8b8b20 100644
    let m: RegExpExecArray | null;
    while ((m = re.exec(text)) !== null) {
      const raw = (m[1] ?? "").trim();
-@@ -19246,7 +19556,7 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
+@@ -19246,7 +19571,7 @@ function extractDiehaoWorkflowSpecs(text: string): Array<{
        };
        if (Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
          results.push({
@@ -46711,7 +46749,7 @@ index ddeb77f..d8b8b20 100644
            nodes: parsed.nodes as Array<{ kind: string; title?: string; prompt?: string }>,
            edges: Array.isArray(parsed.edges) ? (parsed.edges as Array<{ from: string; to: string }>) : undefined,
            rawJson: raw,
-@@ -19614,12 +19924,12 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
+@@ -19614,12 +19939,12 @@ function renderDirectChatShell(state: ManagerSnapshot, cfg: DirectShellConfig):
                  msg.status === "waiting_approval" && msg.pendingApproval
                    ? `<div class="direct-approval-card">
                        <div class="direct-approval-title">${tHtml("需要授权确认")}</div>
@@ -46726,7 +46764,7 @@ index ddeb77f..d8b8b20 100644
                            )
                            .join("")}
                          ${cfg.canSwitchWebView ? `<button class="btn mini-test-btn direct-switch-webview-btn" type="button" ${cueStageBusy ? "disabled" : ""}>${tHtml("切回网页端处理")}</button>` : ""}
-@@ -20792,7 +21102,7 @@ function isAsciiWordChar(ch: string | undefined): boolean {
+@@ -20792,7 +21117,7 @@ function isAsciiWordChar(ch: string | undefined): boolean {
    return Boolean(ch && /^[A-Za-z0-9_]$/.test(ch));
  }
  
@@ -46735,7 +46773,7 @@ index ddeb77f..d8b8b20 100644
  
  function memberProviderTag(providerId: string): string {
    if (providerId === "muse") return "Muse";
-@@ -21295,6 +21605,43 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
+@@ -21295,6 +21620,43 @@ function renderMessageTextWithMentions(content: string, memberAliases: string[])
    return out || renderPlainTextWithMentions(normalized, memberAliases);
  }
  
@@ -46779,7 +46817,7 @@ index ddeb77f..d8b8b20 100644
  function formatReviewStageChain(labels: string[]): string {
    if (labels.length < 2) return "";
    return labels
-@@ -21347,11 +21694,11 @@ function formatComposerHintText(
+@@ -21347,11 +21709,11 @@ function formatComposerHintText(
        }
      }
      if (extraAuto.length > 0) {
@@ -46794,7 +46832,7 @@ index ddeb77f..d8b8b20 100644
    }
    const hasExplicit = selectedTargets.length > 0;
    const hasAuto = selectedAutoChannels.length > 0;
-@@ -21368,7 +21715,7 @@ function formatComposerHintText(
+@@ -21368,7 +21730,7 @@ function formatComposerHintText(
      if (workflowMode === "review" && parts.length >= 2) {
        return t("评审流顺序：{0}", formatReviewStageChain(parts));
      }
@@ -46803,7 +46841,7 @@ index ddeb77f..d8b8b20 100644
    }
    if (workflowMode === "commander") {
      return t("指挥官模式：默认由指挥官拆解任务并并行派发给其他成员执行，完成后自动汇总验收（最多 {0} 轮）；可用 @ 手动直达指定成员", maxRelayHops);
-@@ -21749,7 +22096,7 @@ function renderSingleGroupMessageHtml(
+@@ -21749,7 +22111,7 @@ function renderSingleGroupMessageHtml(
                  ? `<span class="group-status-pill err">${unconfirmed ? tHtml("提交待确认") : tHtml("发送受阻")}</span>`
                  : "";
    const stagePill = msg.stageLabel
@@ -46812,7 +46850,7 @@ index ddeb77f..d8b8b20 100644
      : "";
  
    const mediaItems = msg.media ?? [];
-@@ -21834,13 +22181,13 @@ function renderSingleGroupMessageHtml(
+@@ -21834,13 +22196,13 @@ function renderSingleGroupMessageHtml(
            return `
              <div class="direct-approval-card">
                <div class="direct-approval-title">${inputMode ? tHtml("需要输入信息继续") : tHtml("需要授权确认")}</div>
@@ -46828,7 +46866,7 @@ index ddeb77f..d8b8b20 100644
                    )
                    .join("")}
                  ${senderKey && !meta?.isExternal ? `<button class="btn mini-test-btn" type="button" ${jumpAttrs}>${tHtml("切回网页端")}</button>` : ""}
-@@ -22827,7 +23174,12 @@ function render(): void {
+@@ -22827,7 +23189,12 @@ function render(): void {
                        </section>
                        ${renderDesktopSplitSocialListCol(socialExtTab, splitExtCtx)}
                      `;
@@ -46842,7 +46880,7 @@ index ddeb77f..d8b8b20 100644
                           <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg>
                         </button>`;
                    return `
-@@ -25275,10 +25627,78 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -25275,10 +25642,78 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      rerenderPreservingScroll();
    });
  
@@ -46922,7 +46960,7 @@ index ddeb77f..d8b8b20 100644
    document.querySelector("#settings-github-btn")?.addEventListener("click", () => {
      void invoke("open_external_url", { url: PROJECT_GITHUB_URL }).catch(() => {});
    });
-@@ -25308,6 +25728,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -25308,6 +25743,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      }
    });
  
@@ -46933,7 +46971,7 @@ index ddeb77f..d8b8b20 100644
    document.querySelectorAll<HTMLElement>("[data-open-announcements]").forEach((btn) => {
      btn.addEventListener("click", (ev) => {
        ev.stopPropagation();
-@@ -27285,7 +27709,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27285,7 +27724,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
            {
              label: t("全体成员"),
              sub: t("向全部有效成员转发"),
@@ -46942,7 +46980,7 @@ index ddeb77f..d8b8b20 100644
            },
            ...groupByMemberCategory(
              state,
-@@ -27622,7 +28046,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27622,7 +28061,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        tab: resolvedTab,
        minimizeToTray: state.settings.minimizeToTray,
        preventSleep: Boolean(state.settings.preventSleep),
@@ -46951,7 +46989,7 @@ index ddeb77f..d8b8b20 100644
        diagSummary: "",
        diagPreview: null,
        diagBusy: false,
-@@ -27680,7 +28104,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27680,7 +28119,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        imWechatQrStatus: null,
        imWechatQrPolling: false,
        translationEngine: state.settings.translationEngine || "free",
@@ -46960,7 +46998,7 @@ index ddeb77f..d8b8b20 100644
        translationSecondaryLang: state.settings.translationSecondaryLang || "en",
        translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
        broadcastChannel: (() => {
-@@ -27694,6 +28118,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27694,6 +28133,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          const def = getDefaultBroadcastPrompt();
          try {
            const saved = localStorage.getItem(BROADCAST_PROMPT_STORAGE_KEY);
@@ -46968,7 +47006,7 @@ index ddeb77f..d8b8b20 100644
            if (saved === null || (saved === "你好" && def !== "你好")) return def;
            return saved;
          } catch {
-@@ -27826,9 +28251,11 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27826,9 +28266,11 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      }
    }
  
@@ -46983,7 +47021,7 @@ index ddeb77f..d8b8b20 100644
    document.querySelectorAll<HTMLElement>("[data-open-im-settings]").forEach((btn) => {
      btn.addEventListener("click", () => {
        void openSettingsModal("integrations");
-@@ -27855,7 +28282,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -27855,7 +28297,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
  
    document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
      const value = (event.currentTarget as HTMLSelectElement).value;
@@ -46992,7 +47030,7 @@ index ddeb77f..d8b8b20 100644
      setLanguage(value);
      void syncNativeLanguage();
      rerenderPreservingScroll();
-@@ -33597,7 +34024,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -33597,7 +34039,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        const idx = Number(btn.dataset.addSkillPreset ?? "-1");
        const preset = GROUP_SKILL_PRESETS[idx];
        if (!preset) return;
@@ -47001,7 +47039,7 @@ index ddeb77f..d8b8b20 100644
        if (modal.skillsDraft.length >= 30) {
          modal.error = t("单个群聊最多支持 30 个共享技能");
          render();
-@@ -33605,9 +34032,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -33605,9 +34047,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
        }
        modal.skillsDraft.push({
          id: `skill_${Date.now()}_${idx}`,
@@ -47014,7 +47052,7 @@ index ddeb77f..d8b8b20 100644
          enabled: true,
        });
        modal.error = undefined;
-@@ -34424,7 +34851,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -34424,7 +34866,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
      const jsonSnippet = JSON.stringify(
        {
          mcpServers: {
@@ -47023,7 +47061,17 @@ index ddeb77f..d8b8b20 100644
              type: "http",
              url: endpoint,
              headers: token ? { Authorization: `Bearer ${token}` } : {},
-@@ -36994,6 +37421,12 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+@@ -36951,6 +37393,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
+   document.querySelector<HTMLInputElement>("#appearance-perf-mode")?.addEventListener("change", (ev) => {
+     updateAppearanceConfig({ performanceMode: Boolean((ev.currentTarget as HTMLInputElement).checked) }, false);
+   });
++  document.querySelector<HTMLInputElement>("#appearance-transparent-mode")?.addEventListener("change", (ev) => {
++    updateAppearanceConfig({ transparentMode: Boolean((ev.currentTarget as HTMLInputElement).checked) }, false);
++  });
+   document.querySelector<HTMLInputElement>("#appearance-sponsor-banner-enabled")?.addEventListener("change", (ev) => {
+     setSponsorBannerPermanentlyHidden(!Boolean((ev.currentTarget as HTMLInputElement).checked));
+   });
+@@ -36994,6 +37439,12 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
          await openSettingsModal("appearance");
        } else if (act === "cycle-theme") {
          cycleThemeMode();
@@ -47036,7 +47084,7 @@ index ddeb77f..d8b8b20 100644
        } else if (act === "open-github") {
          await invoke("open_external_url", { url: PROJECT_GITHUB_URL }).catch(() => {});
        } else if (act && snapshot && !isMobilePlatform(snapshot.platform)) {
-@@ -37924,7 +38357,7 @@ async function bootstrap(): Promise<void> {
+@@ -37924,7 +38375,7 @@ async function bootstrap(): Promise<void> {
      if (p.kind !== "test" && p.onlyWhenBackground && isFocused && (viewingSameGroup || viewingSameDirect || viewingInFocusedExtPane)) {
        return;
      }
@@ -47045,7 +47093,7 @@ index ddeb77f..d8b8b20 100644
        playReplyNotificationSound(p.kind === "test");
      }
        }),
-@@ -38092,11 +38525,11 @@ async function bootstrap(): Promise<void> {
+@@ -38092,11 +38543,11 @@ async function bootstrap(): Promise<void> {
        );
        if (inputEl) {
          const tpl = [
@@ -47061,7 +47109,7 @@ index ddeb77f..d8b8b20 100644
          ].join("\n");
          inputEl.value = inputEl.value.trim() ? `${inputEl.value.trim()}\n\n${tpl}` : tpl;
          inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-@@ -38309,7 +38742,6 @@ async function bootstrap(): Promise<void> {
+@@ -38309,7 +38760,6 @@ async function bootstrap(): Promise<void> {
      poolTelemetryPatchTimer = null;
      if (modal.kind !== "proxy-pool") return;
      const curModal = modal;
@@ -47069,7 +47117,7 @@ index ddeb77f..d8b8b20 100644
      const host = document.querySelector<HTMLElement>("#pool-telemetry-host");
      if (host) {
        const items: PoolTelemetryItem[] =
-@@ -38357,7 +38789,7 @@ async function bootstrap(): Promise<void> {
+@@ -38357,7 +38807,7 @@ async function bootstrap(): Promise<void> {
          relayLabel: relayLbl,
          items,
          activeGeoFilter: curModal.sourceTab === "sub" ? curModal.subFilterDraft : "",
@@ -47078,7 +47126,7 @@ index ddeb77f..d8b8b20 100644
          networkDiag: curModal.poolTestProgress?.networkDiag ?? null,
        });
        host.querySelectorAll<HTMLButtonElement>("[data-pool-geo-filter]").forEach((btn) => {
-@@ -38452,7 +38884,7 @@ async function bootstrap(): Promise<void> {
+@@ -38452,7 +38902,7 @@ async function bootstrap(): Promise<void> {
      };
      const host = document.querySelector<HTMLElement>("#proxy-hop-trace-host");
      if (host) {
@@ -47087,7 +47135,7 @@ index ddeb77f..d8b8b20 100644
      }
    });
    void listen<{
-@@ -38494,7 +38926,7 @@ async function bootstrap(): Promise<void> {
+@@ -38494,7 +38944,7 @@ async function bootstrap(): Promise<void> {
      }
      const host = document.querySelector<HTMLElement>("#proxy-hop-trace-host");
      if (host) {
@@ -47096,7 +47144,7 @@ index ddeb77f..d8b8b20 100644
      }
    });
    void listen<{
-@@ -39134,7 +39566,7 @@ function renderImChannelsSettingsCard(
+@@ -39134,7 +39584,7 @@ function renderImChannelsSettingsCard(
            .map((ch) => {
              const st = statusMap.get(ch.id);
              const pillCls = st?.connected ? "ok" : st?.lastError ? "err" : "";
@@ -47105,7 +47153,7 @@ index ddeb77f..d8b8b20 100644
              const kindLbl = ch.kind === "wechat_ilink" ? t("微信 iLink") : t("QQ 机器人");
              let targetDesc = t("绑定：未选择目标");
              if (ch.targetKind === "group" && ch.targetGroupId) {
-@@ -39156,7 +39588,7 @@ function renderImChannelsSettingsCard(
+@@ -39156,7 +39606,7 @@ function renderImChannelsSettingsCard(
                    <div class="im-channel-item-meta">
                      <strong>${escapeHtml(ch.name)}</strong>
                      <span class="shortcut-status-pill">${escapeHtml(kindLbl)}</span>
@@ -47114,7 +47162,7 @@ index ddeb77f..d8b8b20 100644
                    </div>
                    <div class="bridge-actions-row">
                      <button class="btn mini-test-btn" data-im-toggle-id="${escapeHtml(ch.id)}" type="button" ${saving ? "disabled" : ""}>${ch.enabled ? t("停用") : t("启用")}</button>
-@@ -39179,7 +39611,7 @@ function renderImChannelsSettingsCard(
+@@ -39179,7 +39629,7 @@ function renderImChannelsSettingsCard(
                        : ""
                    }
                  </div>
@@ -47123,7 +47171,7 @@ index ddeb77f..d8b8b20 100644
                </div>
              `;
            })
-@@ -39242,11 +39674,11 @@ function renderImChannelsSettingsCard(
+@@ -39242,11 +39692,11 @@ function renderImChannelsSettingsCard(
                ? `<div class="im-qr-box">
                    <img src="${escapeHtml(m.imWechatQr.qrSvgDataUrl)}" alt="WeChat QR" />
                    <div>
@@ -47137,7 +47185,7 @@ index ddeb77f..d8b8b20 100644
                : ""
            }
            <div>
-@@ -39336,7 +39768,7 @@ function renderImChannelsSettingsCard(
+@@ -39336,7 +39786,7 @@ function renderImChannelsSettingsCard(
        </div>
        ${listHtml}
        ${editorHtml}
@@ -47926,7 +47974,7 @@ index 7bab0cf..b5d5f9b 100644
                  .join("")}
              </div>`
 diff --git a/src/styles.css b/src/styles.css
-index 23994e6..eee9467 100644
+index 23994e6..de5e925 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -1217,40 +1217,65 @@ body,
@@ -47954,6 +48002,10 @@ index 23994e6..eee9467 100644
    border-radius: 999px;
    background: var(--primary);
 -  transition: width 0.25s ease;
+-}
+-
+-.quota-bar-fill.has-fill {
+-  min-width: 4px;
 +  transform-origin: left center;
 +  transition: transform 0.25s ease;
  }
@@ -47961,10 +48013,6 @@ index 23994e6..eee9467 100644
 +.quota-bar-fill.low { background: #f59e0b; }
 +.quota-bar-fill.critical { background: var(--danger); }
  
--.quota-bar-fill.has-fill {
--  min-width: 4px;
--}
--
 -.quota-bar-fill.extra {
 -  background: #8b5cf6;
 +/* Bar kuota SVG: proporsi dari atribut width rect, bukan inline style/transform
@@ -48170,7 +48218,41 @@ index 23994e6..eee9467 100644
    border-color: var(--glass-border);
  }
  
-@@ -14531,7 +14520,18 @@ body.wx-col-resizing * {
+@@ -14523,6 +14512,33 @@ body.wx-col-resizing * {
+   box-shadow: none !important;
+ }
+ 
++/* Multimora: Mode Transparan (desktop saja, bawaan solid).
++   Menimpa aturan solid Windows/perf di atas hanya saat pengguna
++   menyalakannya di Pengaturan Tampilan dan Mode Performa mati.
++   Ter-scope .wx-desktop sehingga HP tidak pernah transparan. */
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-rail,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-middle-col,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-split-social-list-col,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-split-social-pane,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-rail.wx-split-right-rail.lg-dock-rail,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-stage,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .glass-topbar,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .glass-split-left-card {
++  background: var(--glass-surface);
++  backdrop-filter: blur(var(--glass-blur, 28px)) saturate(var(--glass-sat, 180%));
++  -webkit-backdrop-filter: blur(var(--glass-blur, 28px)) saturate(var(--glass-sat, 180%));
++}
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop > .inline-modal .modal-card,
++:root[data-transparent-mode="true"][data-perf-mode="false"] .wx-desktop .wx-plus-menu {
++  background: rgba(255, 255, 255, 0.72);
++  backdrop-filter: blur(calc(var(--glass-blur, 28px) + 6px)) saturate(var(--glass-sat, 180%));
++  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 28px) + 6px)) saturate(var(--glass-sat, 180%));
++}
++:root[data-transparent-mode="true"][data-perf-mode="false"][data-theme="dark"] .wx-desktop > .inline-modal .modal-card,
++:root[data-transparent-mode="true"][data-perf-mode="false"][data-theme="dark"] .wx-desktop .wx-plus-menu {
++  background: rgba(28, 30, 38, 0.72);
++}
++
+ /* Appearance Tab Controls */
+ .appearance-section {
+   display: flex;
+@@ -14531,7 +14547,18 @@ body.wx-col-resizing * {
    padding: 10px 12px;
    border-radius: 12px;
    border: 1px solid var(--border);
@@ -48190,7 +48272,7 @@ index 23994e6..eee9467 100644
  }
  
  .appearance-row-head {
-@@ -16154,7 +16154,10 @@ body.wx-col-resizing * {
+@@ -16154,7 +16181,10 @@ body.wx-col-resizing * {
    margin: 0;
    overflow-y: auto;
    border-radius: 24px 24px 0 0;
@@ -48202,7 +48284,7 @@ index 23994e6..eee9467 100644
    border: 1px solid var(--glass-border);
    border-bottom: none;
    box-shadow: var(--glass-modal-shadow);
-@@ -16172,12 +16175,17 @@ body.wx-col-resizing * {
+@@ -16172,12 +16202,17 @@ body.wx-col-resizing * {
  :root[data-platform="android"] .wx-mobile .mobile-quick-menu {
    backdrop-filter: none !important;
    -webkit-backdrop-filter: none !important;
@@ -48222,7 +48304,7 @@ index 23994e6..eee9467 100644
  }
  
  .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card::before {
-@@ -16205,9 +16213,13 @@ body.wx-col-resizing * {
+@@ -16205,9 +16240,13 @@ body.wx-col-resizing * {
  }
  
  .wx-mobile .mobile-quick-menu {
@@ -48237,7 +48319,7 @@ index 23994e6..eee9467 100644
    padding: 6px;
    box-shadow: var(--glass-modal-shadow);
    backdrop-filter: blur(var(--lg-mob-blur)) saturate(170%);
-@@ -16249,7 +16261,11 @@ body.wx-col-resizing * {
+@@ -16249,7 +16288,11 @@ body.wx-col-resizing * {
  :root[data-perf-mode="true"] .wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
    backdrop-filter: none !important;
    -webkit-backdrop-filter: none !important;
@@ -48250,7 +48332,7 @@ index 23994e6..eee9467 100644
  }
  
  .wx-desktop .wx-split-social-pane {
-@@ -16969,6 +16985,74 @@ body.wx-split-dragging {
+@@ -16969,6 +17012,74 @@ body.wx-split-dragging {
    color: #f472b6;
  }
  
@@ -48325,7 +48407,7 @@ index 23994e6..eee9467 100644
  .thanks-modal-card,
  .wx-desktop > .inline-modal .thanks-modal-card {
    width: min(640px, calc(100vw - 48px));
-@@ -17008,35 +17092,40 @@ body.wx-split-dragging {
+@@ -17008,35 +17119,40 @@ body.wx-split-dragging {
    border-radius: 999px;
  }
  
@@ -48375,7 +48457,7 @@ index 23994e6..eee9467 100644
    color: #60a5fa;
  }
  
-@@ -17084,22 +17173,26 @@ body.wx-split-dragging {
+@@ -17084,22 +17200,26 @@ body.wx-split-dragging {
    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
  }
  
@@ -48408,10 +48490,19 @@ index 23994e6..eee9467 100644
    width: 100%;
    height: 100%;
 diff --git a/src/types.ts b/src/types.ts
-index 4adc2ee..3f6988e 100644
+index 4adc2ee..ecaf647 100644
 --- a/src/types.ts
 +++ b/src/types.ts
-@@ -1220,10 +1220,12 @@ export interface SpecialThanksInfo {
+@@ -421,6 +421,8 @@ export interface AppearanceConfig {
+   glassBlurPx: number;
+   reduceMotion: boolean;
+   performanceMode: boolean;
++  // Multimora: mode transparan kaca ala MAAM, desktop saja.
++  transparentMode?: boolean;
+ }
+ 
+ export interface AiReplyNotificationPayload {
+@@ -1220,10 +1222,12 @@ export interface SpecialThanksInfo {
    subtitle: string;
    footerTip: string;
    updatedAt?: string | null;
